@@ -1,0 +1,308 @@
+{
+  "fund": "Fund III (fictional)",
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "companies": [
+    {
+      "id": "pc-001",
+      "name": "Harbor Dental Group",
+      "sector": "Healthcare",
+      "riskScore": 78,
+      "vendors": [
+        {
+          "name": "CloudNimbus",
+          "category": "Cloud",
+          "critical": 1
+        },
+        {
+          "name": "KeyGate ID",
+          "category": "Identity",
+          "critical": 1
+        },
+        {
+          "name": "PayLedger",
+          "category": "Payroll",
+          "critical": false
+        },
+        {
+          "name": "Northbridge IT",
+          "category": "MSP",
+          "critical": 1
+        }
+      ],
+      "findings": [
+        {
+          "id": "f1",
+          "title": "Unpatched VPN appliance",
+          "severity": "critical",
+          "category": "Patching",
+          "cve": "CVE-2026-10001"
+        },
+        {
+          "id": "f2",
+          "title": "No MFA on admin accounts",
+          "severity": "high",
+          "category": "Access control"
+        }
+      ]
+    },
+    {
+      "id": "pc-002",
+      "name": "Ridgeline Logistics",
+      "sector": "Industrials",
+      "riskScore": 62,
+      "vendors": [
+        {
+          "name": "CloudNimbus",
+          "category": "Cloud",
+          "critical": 1
+        },
+        {
+          "name": "KeyGate ID",
+          "category": "Identity",
+          "critical": 1
+        },
+        {
+          "name": "Pipeline CRM",
+          "category": "CRM",
+          "critical": false
+        },
+        {
+          "name": "VaultSafe Backup",
+          "category": "Backup",
+          "critical": false
+        }
+      ],
+      "findings": [
+        {
+          "id": "f3",
+          "title": "Unpatched VPN appliance",
+          "severity": "critical",
+          "category": "Patching",
+          "cve": "CVE-2026-10001"
+        },
+        {
+          "id": "f4",
+          "title": "Stale offboarded user accounts",
+          "severity": "medium",
+          "category": "Access control"
+        }
+      ]
+    },
+    {
+      "id": "pc-003",
+      "name": "Bluefin Software",
+      "sector": "Technology",
+      "riskScore": 35,
+      "vendors": [
+        {
+          "name": "CloudNimbus",
+          "category": "Cloud",
+          "critical": 1
+        },
+        {
+          "name": "KeyGate ID",
+          "category": "Identity",
+          "critical": 1
+        },
+        {
+          "name": "Pipeline CRM",
+          "category": "CRM",
+          "critical": 1
+        }
+      ],
+      "findings": [
+        {
+          "id": "f5",
+          "title": "Outdated TLS configuration",
+          "severity": "low",
+          "category": "Configuration"
+        }
+      ]
+    },
+    {
+      "id": "pc-004",
+      "name": "Copperleaf Foods",
+      "sector": "Consumer",
+      "riskScore": 71,
+      "vendors": [
+        {
+          "name": "CloudNimbus",
+          "category": "Cloud",
+          "critical": 1
+        },
+        {
+          "name": "PayLedger",
+          "category": "Payroll",
+          "critical": 1
+        },
+        {
+          "name": "Northbridge IT",
+          "category": "MSP",
+          "critical": 1
+        },
+        {
+          "name": "PostBox Mail",
+          "category": "Email",
+          "critical": false
+        }
+      ],
+      "findings": [
+        {
+          "id": "f6",
+          "title": "Phishing-prone email setup (no DMARC)",
+          "severity": "high",
+          "category": "Email security"
+        },
+        {
+          "id": "f7",
+          "title": "Backups not tested",
+          "severity": "high",
+          "category": "Resilience"
+        }
+      ]
+    },
+    {
+      "id": "pc-005",
+      "name": "Summit Home Services",
+      "sector": "Consumer",
+      "riskScore": 54,
+      "vendors": [
+        {
+          "name": "CloudNimbus",
+          "category": "Cloud",
+          "critical": 1
+        },
+        {
+          "name": "KeyGate ID",
+          "category": "Identity",
+          "critical": false
+        },
+        {
+          "name": "PayLedger",
+          "category": "Payroll",
+          "critical": false
+        },
+        {
+          "name": "Northbridge IT",
+          "category": "MSP",
+          "critical": 1
+        }
+      ],
+      "findings": [
+        {
+          "id": "f8",
+          "title": "Unpatched VPN appliance",
+          "severity": "critical",
+          "category": "Patching",
+          "cve": "CVE-2026-10001"
+        }
+      ]
+    },
+    {
+      "id": "pc-006",
+      "name": "Lakeview Clinics",
+      "sector": "Healthcare",
+      "riskScore": 83,
+      "vendors": [
+        {
+          "name": "CloudNimbus",
+          "category": "Cloud",
+          "critical": 1
+        },
+        {
+          "name": "PayLedger",
+          "category": "Payroll",
+          "critical": 1
+        },
+        {
+          "name": "PostBox Mail",
+          "category": "Email",
+          "critical": false
+        },
+        {
+          "name": "VaultSafe Backup",
+          "category": "Backup",
+          "critical": false
+        }
+      ],
+      "findings": [
+        {
+          "id": "f9",
+          "title": "Patient data share open to internet",
+          "severity": "critical",
+          "category": "Data exposure"
+        },
+        {
+          "id": "f10",
+          "title": "File-transfer server vulnerability",
+          "severity": "high",
+          "category": "Patching",
+          "cve": "CVE-2026-20417"
+        }
+      ]
+    },
+    {
+      "id": "pc-007",
+      "name": "Orion Precision",
+      "sector": "Industrials",
+      "riskScore": 41,
+      "vendors": [
+        {
+          "name": "CloudNimbus",
+          "category": "Cloud",
+          "critical": 1
+        },
+        {
+          "name": "KeyGate ID",
+          "category": "Identity",
+          "critical": 1
+        },
+        {
+          "name": "VaultSafe Backup",
+          "category": "Backup",
+          "critical": 1
+        }
+      ],
+      "findings": [
+        {
+          "id": "f11",
+          "title": "File-transfer server vulnerability",
+          "severity": "high",
+          "category": "Patching",
+          "cve": "CVE-2026-20417"
+        }
+      ]
+    },
+    {
+      "id": "pc-008",
+      "name": "Meridian Education",
+      "sector": "Education",
+      "riskScore": 29,
+      "vendors": [
+        {
+          "name": "Pipeline CRM",
+          "category": "CRM",
+          "critical": false
+        },
+        {
+          "name": "PostBox Mail",
+          "category": "Email",
+          "critical": 1
+        },
+        {
+          "name": "PayLedger",
+          "category": "Payroll",
+          "critical": false
+        }
+      ],
+      "findings": [
+        {
+          "id": "f12",
+          "title": "Weak password policy",
+          "severity": "medium",
+          "category": "Access control"
+        }
+      ]
+    }
+  ]
+}

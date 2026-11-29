@@ -1,0 +1,200 @@
+{
+  "companyId": "pc-003",
+  "name": "Harbor Financial Services",
+  "sector": "Financial services",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "scores": {
+    "software": 17,
+    "crypto": 18.1,
+    "overall": 18,
+    "band": "low"
+  },
+  "actions": [
+    {
+      "id": "sw-vuln:pkg:npm/jsonwebtoken@8.5.1",
+      "area": "software",
+      "title": "jsonwebtoken 8.5.1 has 1 known vulnerability",
+      "action": "Upgrade jsonwebtoken to 9.0.0",
+      "effort": "low",
+      "scoreReduction": 6.5,
+      "priority": 6.5
+    },
+    {
+      "id": "cr-expiring:batch.harbor-financial.example",
+      "area": "crypto",
+      "title": "Certificate at batch.harbor-financial.example expires in 19 days",
+      "action": "Renew the certificate at batch.harbor-financial.example before it expires",
+      "effort": "low",
+      "scoreReduction": 3.9,
+      "priority": 3.9
+    },
+    {
+      "id": "sw-vuln:pkg:npm/express@4.17.1",
+      "area": "software",
+      "title": "express 4.17.1 has 1 known vulnerability",
+      "action": "Upgrade express to 4.18.2",
+      "effort": "low",
+      "scoreReduction": 2.5,
+      "priority": 2.5
+    },
+    {
+      "id": "cr-pqc:online.harbor-financial.example",
+      "area": "crypto",
+      "title": "RSA key at online.harbor-financial.example is vulnerable to future quantum attacks",
+      "action": "Add online.harbor-financial.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 1.5,
+      "priority": 0.5
+    },
+    {
+      "id": "cr-pqc:payments.harbor-financial.example",
+      "area": "crypto",
+      "title": "ECDSA key at payments.harbor-financial.example is vulnerable to future quantum attacks",
+      "action": "Add payments.harbor-financial.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 1.5,
+      "priority": 0.5
+    },
+    {
+      "id": "cr-pqc:batch.harbor-financial.example",
+      "area": "crypto",
+      "title": "RSA key at batch.harbor-financial.example is vulnerable to future quantum attacks",
+      "action": "Add batch.harbor-financial.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.7,
+      "priority": 0.2
+    }
+  ],
+  "vulnerablePurls": [],
+  "dependencies": {
+    "total": 4,
+    "clean": 2,
+    "fixable": 2,
+    "noFixPath": 0,
+    "eol": 0,
+    "readyPct": 50
+  },
+  "vendors": [
+    {
+      "vendor": "Auth0 maintainers",
+      "components": [
+        "jsonwebtoken@8.5.1"
+      ],
+      "componentCount": 1,
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "internet-facing",
+          "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+        },
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "node-postgres contributors",
+      "components": [
+        "pg@8.11.3"
+      ],
+      "componentCount": 1,
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "OpenJS Foundation",
+      "components": [
+        "express@4.17.1",
+        "lodash@4.17.21"
+      ],
+      "componentCount": 2,
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "internet-facing",
+          "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+        },
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    }
+  ],
+  "crypto": {
+    "endpointCount": 3,
+    "ready": 1,
+    "partial": 2,
+    "remediate": 0,
+    "readyPct": 33,
+    "pqcPlanned": 3,
+    "endpoints": [
+      {
+        "location": "online.harbor-financial.example",
+        "exposure": "internet",
+        "tls": "1.2",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 2048,
+          "expiresAt": "2027-02-10T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM",
+          "AES-128-CBC"
+        ],
+        "readiness": "partial",
+        "steps": [
+          "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+          "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+          "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305",
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "payments.harbor-financial.example",
+        "exposure": "internet",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "ECDSA",
+          "bits": 256,
+          "expiresAt": "2027-05-01T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": [
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "batch.harbor-financial.example",
+        "exposure": "internal",
+        "tls": "1.2",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 2048,
+          "expiresAt": "2026-12-18T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "partial",
+        "steps": [
+          "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+          "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+          "Renew the certificate; it expires in 19 days"
+        ]
+      }
+    ]
+  }
+}

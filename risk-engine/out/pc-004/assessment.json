@@ -1,0 +1,161 @@
+{
+  "companyId": "pc-004",
+  "name": "Lumen Retail",
+  "sector": "Retail",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "scores": {
+    "software": 33,
+    "crypto": 7.7,
+    "overall": 22,
+    "band": "low"
+  },
+  "actions": [
+    {
+      "id": "sw-vuln:pkg:npm/axios@0.21.1",
+      "area": "software",
+      "title": "axios 0.21.1 has 1 known vulnerability",
+      "action": "Upgrade axios to 0.21.4",
+      "effort": "low",
+      "scoreReduction": 14.6,
+      "priority": 14.6
+    },
+    {
+      "id": "sw-vuln:pkg:npm/lodash@4.17.20",
+      "area": "software",
+      "title": "lodash 4.17.20 has 1 known vulnerability",
+      "action": "Upgrade lodash to 4.17.21",
+      "effort": "low",
+      "scoreReduction": 2.5,
+      "priority": 2.5
+    },
+    {
+      "id": "cr-pqc:shop.lumen-retail.example",
+      "area": "crypto",
+      "title": "ECDSA key at shop.lumen-retail.example is vulnerable to future quantum attacks",
+      "action": "Add shop.lumen-retail.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 1.7,
+      "priority": 0.6
+    },
+    {
+      "id": "cr-pqc:checkout.lumen-retail.example",
+      "area": "crypto",
+      "title": "ECDSA key at checkout.lumen-retail.example is vulnerable to future quantum attacks",
+      "action": "Add checkout.lumen-retail.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 1.7,
+      "priority": 0.6
+    }
+  ],
+  "vulnerablePurls": [
+    "pkg:npm/axios@0.21.1"
+  ],
+  "dependencies": {
+    "total": 4,
+    "clean": 2,
+    "fixable": 2,
+    "noFixPath": 0,
+    "eol": 0,
+    "readyPct": 50
+  },
+  "vendors": [
+    {
+      "vendor": "Matt Zabriskie and contributors",
+      "components": [
+        "axios@0.21.1"
+      ],
+      "componentCount": 1,
+      "criticalComponents": 1,
+      "tier": "watch",
+      "options": [
+        {
+          "kind": "internet-facing",
+          "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+        },
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "OpenJS Foundation",
+      "components": [
+        "express@4.18.2",
+        "lodash@4.17.20"
+      ],
+      "componentCount": 2,
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "internet-facing",
+          "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+        },
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "Stripe, Inc.",
+      "components": [
+        "stripe@12.0.0"
+      ],
+      "componentCount": 1,
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    }
+  ],
+  "crypto": {
+    "endpointCount": 2,
+    "ready": 2,
+    "partial": 0,
+    "remediate": 0,
+    "readyPct": 100,
+    "pqcPlanned": 2,
+    "endpoints": [
+      {
+        "location": "shop.lumen-retail.example",
+        "exposure": "internet",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "ECDSA",
+          "bits": 256,
+          "expiresAt": "2027-08-01T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": [
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "checkout.lumen-retail.example",
+        "exposure": "internet",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "ECDSA",
+          "bits": 256,
+          "expiresAt": "2027-08-01T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": [
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      }
+    ]
+  }
+}

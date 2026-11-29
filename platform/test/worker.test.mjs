@@ -1,0 +1,437 @@
+// Run from the repo root:  node --test platform/test/worker.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { build } from "../build.mjs";
+import { ROOT } from "../../risk-engine/src/assess.mjs";
+
+build();
+const { default: worker } = await import("../worker/index.mjs");
+const { MemoryKV } = await import("../dev/memory-kv.mjs");
+const { hashPassword, verifyPassword, signToken } = await import("../worker/auth.mjs");
+
+const SECRET = "s".repeat(40);
+const ORIGIN = "https://app.test";
+const DEMO_PE = "demo-pe@demo.tranche.example";
+const DEMO_CO = "demo-company@demo.tranche.example";
+
+function makeEnv(extra = {}) {
+  return {
+    DATA: new MemoryKV(),
+    SESSION_SECRET: SECRET,
+    DEMO_PASSWORD: "demo-pass-123",
+    SIGNUP_CODE: "invite-123",
+    ASSETS: { fetch: async (req) => new Response(`asset:${new URL(req.url).pathname}`, { headers: { "Content-Type": "text/plain" } }) },
+    ...extra,
+  };
+}
+
+async function call(env, method, path, { body, cookie, origin = ORIGIN, raw, headers = {} } = {}) {
+  const h = { ...headers };
+  if (cookie) h.Cookie = cookie;
+  if (origin && method !== "GET") h.Origin = origin;
+  if (body !== undefined || raw !== undefined) h["Content-Type"] = "application/json";
+  const res = await worker.fetch(new Request(ORIGIN + path, { method, headers: h, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined) }), env);
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch { /* not json */ }
+  return { res, status: res.status, data, text };
+}
+
+const cookieOf = (res) => (res.headers.getSetCookie()[0] ?? "").split(";")[0];
+
+async function signIn(env, email, password) {
+  const r = await call(env, "POST", "/api/login", { body: { email, password } });
+  assert.equal(r.status, 200, r.text);
+  return cookieOf(r.res);
+}
+
+async function signUp(env, kind, email, orgName = "Test Org") {
+  const r = await call(env, "POST", "/api/signup", { body: { kind, orgName, sector: "Healthcare", email, password: "a-long-password-1", inviteCode: "invite-123" } });
+  assert.equal(r.status, 201, r.text);
+  return cookieOf(r.res);
+}
+
+const fx = (company, file) => JSON.parse(readFileSync(join(ROOT, "risk-engine", "fixtures", company, file), "utf8"));
+const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tlsScan: fx(company, "tls-scan.json"), vulns: fx(company, "vulns.json") });
+
+// ---- Gating -------------------------------------------------------------------
+
+test("without a session, pages and private scripts redirect to the login page", async () => {
+  const env = makeEnv();
+  for (const path of ["/", "/app", "/app.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+    const r = await call(env, "GET", path);
+    assert.equal(r.status, 303, path);
+    assert.equal(r.res.headers.get("Location"), "/login", path);
+  }
+});
+
+test("the login page and its assets are public, and the login page is served at /login", async () => {
+  const env = makeEnv();
+  assert.equal((await call(env, "GET", "/login")).text, "asset:/login.html");
+  for (const path of ["/login.js", "/editorial.css", "/platform.css"]) assert.equal((await call(env, "GET", path)).status, 200, path);
+});
+
+test("API routes other than login, signup, logout, and health require a session", async () => {
+  const env = makeEnv();
+  for (const path of ["/api/me", "/api/workspace", "/api/companies/main"]) assert.equal((await call(env, "GET", path)).status, 401, path);
+  assert.equal((await call(env, "POST", "/api/companies", { body: { meta: { name: "x" } } })).status, 401);
+  assert.equal((await call(env, "GET", "/api/health")).status, 200);
+});
+
+test("every response carries the security headers", async () => {
+  const env = makeEnv();
+  for (const r of [await call(env, "GET", "/login"), await call(env, "GET", "/api/me"), await call(env, "GET", "/")]) {
+    assert.match(r.res.headers.get("Content-Security-Policy"), /script-src 'self'/);
+    assert.match(r.res.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
+    assert.equal(r.res.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(r.res.headers.get("X-Frame-Options"), "DENY");
+  }
+});
+
+test("with no session secret configured, the server fails closed", async () => {
+  const env = makeEnv({ SESSION_SECRET: undefined });
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "demo-pass-123" } })).status, 500);
+  assert.equal((await call(env, "GET", "/")).status, 303);
+});
+
+// ---- Login --------------------------------------------------------------------
+
+test("an unknown email and a wrong password give the same answer", async () => {
+  const env = makeEnv();
+  await signUp(env, "company", "real@acme.example");
+  const a = await call(env, "POST", "/api/login", { body: { email: "nobody@acme.example", password: "whatever-123456" } });
+  const b = await call(env, "POST", "/api/login", { body: { email: "real@acme.example", password: "wrong-password-1" } });
+  assert.equal(a.status, 401);
+  assert.equal(b.status, 401);
+  assert.equal(a.data.error, b.data.error);
+});
+
+test("demo login works with the shared password and sets a hardened cookie", async () => {
+  const env = makeEnv();
+  const r = await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "demo-pass-123" } });
+  assert.equal(r.status, 200);
+  const cookie = r.res.headers.getSetCookie()[0];
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /SameSite=Lax/);
+  assert.match(cookie, /Secure/); // the test origin is https
+});
+
+test("demo login is off when no demo password is set", async () => {
+  const env = makeEnv({ DEMO_PASSWORD: undefined });
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "undefined" } })).status, 401);
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "" } })).status, 401);
+});
+
+test("five wrong passwords lock the account for a while, even against the right password", async () => {
+  const env = makeEnv();
+  for (let i = 0; i < 5; i++) assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_CO, password: `wrong-${i}` } })).status, 401);
+  const locked = await call(env, "POST", "/api/login", { body: { email: DEMO_CO, password: "demo-pass-123" } });
+  assert.equal(locked.status, 429);
+  assert.equal(locked.res.headers.get("Retry-After"), "900");
+});
+
+test("a tampered or expired session cookie is rejected", async () => {
+  const env = makeEnv();
+  const good = await signIn(env, DEMO_PE, "demo-pass-123");
+  assert.equal((await call(env, "GET", "/api/me", { cookie: good })).status, 200);
+
+  const [body, sig] = good.split("=")[1].split(".");
+  const forgedBody = Buffer.from(JSON.stringify({ sub: DEMO_PE, role: "company", org: "org-x", exp: 9999999999 })).toString("base64url");
+  assert.equal((await call(env, "GET", "/api/me", { cookie: `tr_session=${forgedBody}.${sig}` })).status, 401);
+  assert.equal((await call(env, "GET", "/api/me", { cookie: `tr_session=${body}.AAAA` })).status, 401);
+
+  const expired = await signToken({ sub: DEMO_PE, role: "demo-pe", org: "demo", exp: Math.floor(Date.now() / 1000) - 5 }, SECRET);
+  assert.equal((await call(env, "GET", "/api/me", { cookie: `tr_session=${expired}` })).status, 401);
+  const otherKey = await signToken({ sub: DEMO_PE, role: "demo-pe", org: "demo", exp: Math.floor(Date.now() / 1000) + 600 }, "x".repeat(40));
+  assert.equal((await call(env, "GET", "/api/me", { cookie: `tr_session=${otherKey}` })).status, 401);
+});
+
+test("writes without a same-site Origin header are refused", async () => {
+  const env = makeEnv();
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: "a", password: "b" }, origin: null })).status, 403);
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: "a", password: "b" }, origin: "https://evil.example" })).status, 403);
+});
+
+test("logout clears the cookie", async () => {
+  const env = makeEnv();
+  const r = await call(env, "POST", "/api/logout");
+  assert.match(r.res.headers.getSetCookie()[0], /Max-Age=0/);
+});
+
+test("password hashing: salted, verifiable, and rejects a wrong password", async () => {
+  const a = await hashPassword("correct horse battery");
+  const b = await hashPassword("correct horse battery");
+  assert.notEqual(a, b);
+  assert.match(a, /^pbkdf2-sha256\$100000\$/);
+  assert.equal(await verifyPassword(a, "correct horse battery"), true);
+  assert.equal(await verifyPassword(a, "correct horse batterY"), false);
+  assert.equal(await verifyPassword("garbage", "x"), false);
+});
+
+// ---- Signup -------------------------------------------------------------------
+
+test("signup is closed without an invite code secret, and checks the code, email, and password", async () => {
+  const body = { kind: "company", orgName: "Acme", email: "a@acme.example", password: "a-long-password-1", inviteCode: "invite-123" };
+  assert.equal((await call(makeEnv({ SIGNUP_CODE: undefined }), "POST", "/api/signup", { body })).status, 403);
+
+  const env = makeEnv();
+  assert.equal((await call(env, "POST", "/api/signup", { body: { ...body, inviteCode: "nope" } })).status, 403);
+  assert.equal((await call(env, "POST", "/api/signup", { body: { ...body, password: "short" } })).status, 400);
+  assert.equal((await call(env, "POST", "/api/signup", { body: { ...body, email: "not-an-email" } })).status, 400);
+  assert.equal((await call(env, "POST", "/api/signup", { body: { ...body, email: "x@demo.tranche.example" } })).status, 400);
+  assert.equal((await call(env, "POST", "/api/signup", { body: { ...body, kind: "other" } })).status, 400);
+  assert.equal((await call(env, "POST", "/api/signup", { body })).status, 201);
+  assert.equal((await call(env, "POST", "/api/signup", { body })).status, 409);
+});
+
+test("repeated wrong invite codes are rate limited", async () => {
+  const env = makeEnv();
+  const body = { kind: "company", orgName: "Acme", email: "a@acme.example", password: "a-long-password-1", inviteCode: "wrong" };
+  for (let i = 0; i < 10; i++) assert.equal((await call(env, "POST", "/api/signup", { body })).status, 403);
+  assert.equal((await call(env, "POST", "/api/signup", { body })).status, 429);
+});
+
+// ---- Company workspace ---------------------------------------------------------
+
+test("a new company starts empty, then scores once inputs are uploaded", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example", "Acme Health");
+
+  const me = await call(env, "GET", "/api/me", { cookie });
+  assert.equal(me.data.kind, "company");
+  assert.equal(me.data.demo, false);
+  assert.equal(me.data.orgName, "Acme Health");
+  assert.equal(me.data.guidance, null);
+
+  const empty = await call(env, "GET", "/api/workspace", { cookie });
+  assert.equal(empty.data.companies.length, 1);
+  assert.deepEqual(empty.data.companies[0].coverage, { sbom: false, cbom: false, vulns: false });
+  assert.equal(empty.data.portfolio, null);
+
+  const put = await call(env, "PUT", "/api/companies/main", { cookie, body: { meta: { name: "Acme Health", sector: "Healthcare", internetFacing: ["express"] }, ...inputs("acme-health") } });
+  assert.equal(put.status, 200, put.text);
+
+  const full = await call(env, "GET", "/api/companies/main", { cookie });
+  assert.deepEqual(full.data.coverage, { sbom: true, cbom: true, vulns: true });
+  assert.equal(full.data.assessment.dependencies.total, 5);
+  assert.equal(full.data.assessment.crypto.endpointCount, 3);
+  assert.ok(full.data.assessment.scores.overall > 0);
+  assert.equal(full.data.sbom.components.find((c) => c.name === "express").exposure, "internet");
+});
+
+test("a later update that sends only a TLS scan keeps the earlier software inputs", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example", "Acme");
+  await call(env, "PUT", "/api/companies/main", { cookie, body: { packageLock: fx("acme-health", "package-lock.json") } });
+  await call(env, "PUT", "/api/companies/main", { cookie, body: { tlsScan: fx("acme-health", "tls-scan.json") } });
+  const r = await call(env, "GET", "/api/companies/main", { cookie });
+  assert.equal(r.data.sbom.components.length, 5);
+  assert.equal(r.data.cbom.cryptoAssets.length > 0, true);
+});
+
+test("a company workspace cannot add a second company or delete one", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example");
+  assert.equal((await call(env, "POST", "/api/companies", { cookie, body: { meta: { name: "Another" } } })).status, 403);
+  assert.equal((await call(env, "DELETE", "/api/companies/main", { cookie })).status, 404);
+});
+
+test("no API response ever contains a password hash", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example");
+  for (const path of ["/api/me", "/api/workspace", "/api/companies/main"]) assert.ok(!(await call(env, "GET", path, { cookie })).text.includes("pbkdf2"), path);
+});
+
+// ---- Input validation ----------------------------------------------------------
+
+test("bad uploads are rejected with a clear message", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example");
+  const put = (body, extra = {}) => call(env, "PUT", "/api/companies/main", { cookie, body, ...extra });
+
+  assert.equal((await put({})).status, 400);
+  const old = await put({ packageLock: { dependencies: { a: {} } } });
+  assert.equal(old.status, 400);
+  assert.match(old.data.error, /version 2 or 3/);
+  assert.equal((await put({ packageLock: {}, sbom: { components: [] } })).status, 400);
+  assert.equal((await put({ tlsScan: { hosts: [] } })).status, 400);
+  assert.equal((await put({ sbom: { components: "nope" } })).status, 400);
+  assert.equal((await put(null, { raw: "{not json" })).status, 400);
+  assert.equal((await put({ meta: { name: "x".repeat(5), sector: 7 } })).status, 400);
+});
+
+test("an oversized upload is refused", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example");
+  const r = await call(env, "PUT", "/api/companies/main", { cookie, raw: JSON.stringify({ vulns: { pad: "x".repeat(4_100_000) } }) });
+  assert.equal(r.status, 413);
+});
+
+test("hostile strings are stored as text and bounded in length", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example");
+  const evil = "<img src=x onerror=alert(1)>";
+  const r = await call(env, "PUT", "/api/companies/main", {
+    cookie,
+    body: {
+      meta: { name: evil + "a".repeat(200), sector: evil },
+      sbom: { components: [{ name: evil, version: "1.0.0", supplier: "s".repeat(500), exposure: "internet", license: "L".repeat(500) }, { name: 5, version: {} }] },
+      vulns: { "pkg:npm/x@1": { vulns: [{ id: "a".repeat(500), severity: "critical" }, { id: "bad", severity: "catastrophic" }] }, "not-a-purl": {} },
+    },
+  });
+  assert.equal(r.status, 200, r.text);
+  const got = (await call(env, "GET", "/api/companies/main", { cookie })).data;
+  assert.ok(got.assessment.name.length <= 80);
+  assert.equal(got.sbom.components.length, 1);
+  assert.ok(got.sbom.components[0].supplier.length <= 120);
+  assert.ok(got.sbom.components[0].license.length <= 64);
+});
+
+test("real lockfile entries that are not third-party packages are skipped", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example");
+  const lock = { lockfileVersion: 3, packages: {
+    "": { name: "root", version: "1.0.0" },
+    "packages/app": { version: "1.0.0" },
+    "node_modules/app": { resolved: "packages/app", link: true },
+    "node_modules/express": { version: "4.18.2", license: "MIT" },
+    "node_modules/express/node_modules/qs": { version: "6.11.0" },
+  } };
+  await call(env, "PUT", "/api/companies/main", { cookie, body: { packageLock: lock } });
+  const got = (await call(env, "GET", "/api/companies/main", { cookie })).data;
+  assert.deepEqual(got.sbom.components.map((c) => c.name).sort(), ["express", "qs"]);
+});
+
+// ---- PE workspace and isolation --------------------------------------------------
+
+test("a PE workspace adds companies and returns the cross-portfolio view", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "pe", "partner@fund.example", "Fund IV");
+  assert.equal((await call(env, "GET", "/api/workspace", { cookie })).data.companies.length, 0);
+
+  const ids = [];
+  for (const [name, dir] of [["Acme Health", "acme-health"], ["Harbor", "harbor-financial"], ["Lumen", "lumen-retail"]]) {
+    const r = await call(env, "POST", "/api/companies", { cookie, body: { meta: { name, sector: "x", suppliers: fx(dir, "meta.json").suppliers }, ...inputs(dir) } });
+    assert.equal(r.status, 201, r.text);
+    ids.push(r.data.id);
+  }
+  const ws = (await call(env, "GET", "/api/workspace", { cookie })).data;
+  assert.equal(ws.companies.length, 3);
+  assert.equal(ws.portfolio.companyCount, 3);
+  assert.equal(ws.portfolio.suppliers[0].vendor, "OpenJS Foundation");
+  assert.equal(ws.portfolio.suppliers[0].companies.length, 3);
+  assert.ok(ws.portfolio.sharedComponents.some((s) => s.component === "axios@0.21.1" && s.critical));
+
+  assert.equal((await call(env, "DELETE", `/api/companies/${ids[0]}`, { cookie })).status, 200);
+  assert.equal((await call(env, "GET", "/api/workspace", { cookie })).data.companies.length, 2);
+  assert.equal((await call(env, "GET", `/api/companies/${ids[0]}`, { cookie })).status, 404);
+});
+
+test("one customer cannot read or change another customer's companies", async () => {
+  const env = makeEnv();
+  const a = await signUp(env, "pe", "a@fund-a.example", "Fund A");
+  const b = await signUp(env, "pe", "b@fund-b.example", "Fund B");
+  const made = await call(env, "POST", "/api/companies", { cookie: a, body: { meta: { name: "Secret Co" }, ...inputs("acme-health") } });
+  const id = made.data.id;
+
+  assert.equal((await call(env, "GET", `/api/companies/${id}`, { cookie: b })).status, 404);
+  assert.equal((await call(env, "PUT", `/api/companies/${id}`, { cookie: b, body: { meta: { name: "Hijack" } } })).status, 404);
+  assert.equal((await call(env, "DELETE", `/api/companies/${id}`, { cookie: b })).status, 404);
+  const wsB = (await call(env, "GET", "/api/workspace", { cookie: b })).data;
+  assert.equal(wsB.companies.length, 0);
+  assert.ok(!JSON.stringify(wsB).includes("Secret Co"));
+  assert.equal((await call(env, "GET", `/api/companies/${id}`, { cookie: a })).status, 200);
+});
+
+test("a portfolio holds at most 50 companies", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "pe", "partner@fund.example");
+  for (let i = 0; i < 50; i++) assert.equal((await call(env, "POST", "/api/companies", { cookie, body: { meta: { name: `Co ${i}` } } })).status, 201);
+  assert.equal((await call(env, "POST", "/api/companies", { cookie, body: { meta: { name: "One too many" } } })).status, 400);
+});
+
+// ---- Demo accounts ---------------------------------------------------------------
+
+test("demo accounts show fictional data, guidance, and are read-only", async () => {
+  const env = makeEnv();
+  const co = await signIn(env, DEMO_CO, "demo-pass-123");
+  const me = (await call(env, "GET", "/api/me", { cookie: co })).data;
+  assert.equal(me.demo, true);
+  assert.ok(me.guidance.headline && me.guidance.steps.length >= 3);
+  const ws = (await call(env, "GET", "/api/workspace", { cookie: co })).data;
+  assert.deepEqual(ws.companies.map((c) => c.assessment.name), ["Acme Health", "Northwind Logistics"]);
+  assert.equal(ws.portfolio, null);
+  assert.equal((await call(env, "PUT", "/api/companies/pc-001", { cookie: co, body: { meta: { name: "x" } } })).status, 403);
+
+  const pe = await signIn(env, DEMO_PE, "demo-pass-123");
+  const wsPe = (await call(env, "GET", "/api/workspace", { cookie: pe })).data;
+  assert.equal(wsPe.companies.length, 4);
+  assert.equal(wsPe.portfolio.companyCount, 4);
+  assert.equal((await call(env, "POST", "/api/companies", { cookie: pe, body: { meta: { name: "x" } } })).status, 403);
+  assert.equal((await call(env, "DELETE", "/api/companies/pc-001", { cookie: pe })).status, 403);
+});
+
+test("the demo company account cannot open the PE companies", async () => {
+  const env = makeEnv();
+  const co = await signIn(env, DEMO_CO, "demo-pass-123");
+  assert.equal((await call(env, "GET", "/api/companies/pc-003", { cookie: co })).status, 404);
+  assert.equal((await call(env, "GET", "/api/companies/pc-001", { cookie: co })).status, 200);
+});
+
+test("the demo guidance matches what the engine computes", async () => {
+  const env = makeEnv();
+  const co = await signIn(env, DEMO_CO, "demo-pass-123");
+  const acme = (await call(env, "GET", "/api/companies/pc-001", { cookie: co })).data.assessment;
+  const north = (await call(env, "GET", "/api/companies/pc-002", { cookie: co })).data.assessment;
+  const g = (await call(env, "GET", "/api/me", { cookie: co })).data.guidance;
+  assert.equal(acme.scores.overall, 55);
+  assert.equal(north.scores.overall, 9);
+  assert.match(g.standfirst, /Acme Health scores 55 and Northwind Logistics scores 9/);
+  assert.match(acme.actions[0].action, /axios/);
+  assert.equal(acme.actions[0].scoreReduction, 6.6);
+  assert.match(g.steps[0].text, /6\.6 points/);
+  assert.equal(acme.crypto.remediate, 2);
+  assert.equal(acme.crypto.endpointCount, 3);
+  assert.ok(acme.vendors.find((v) => v.vendor === "Community maintainers").tier === "act");
+
+  const pe = await signIn(env, DEMO_PE, "demo-pass-123");
+  const p = (await call(env, "GET", "/api/workspace", { cookie: pe })).data.portfolio;
+  const gp = (await call(env, "GET", "/api/me", { cookie: pe })).data.guidance;
+  assert.equal(p.suppliers[0].vendor, "OpenJS Foundation");
+  assert.equal(Math.round(p.suppliers[0].share * 100), 75);
+  assert.equal(p.averageOverall, 26);
+  assert.deepEqual(p.ledger.map((l) => l.overall), [55, 22, 18, 9]);
+  const axios = p.sharedComponents.find((s) => s.component === "axios@0.21.1");
+  assert.deepEqual(axios.companies, ["Acme Health", "Lumen Retail"]);
+  assert.equal(axios.critical, true);
+  assert.match(gp.headline, /Three of four portcos/);
+  assert.match(gp.standfirst, /75%/);
+  assert.match(gp.steps[0].text, /between 9 and 22/);
+  assert.match(gp.steps[0].text, /26/);
+});
+
+// ---- Copy rules ------------------------------------------------------------------
+
+const BANNED = ["delve", "underscore", "tapestry", "landscape", "testament", "realm", "pivotal", "leverage", "unlock", "streamline", "empower", "actionable insights", "holistic", "seamless", "cyber-hygiene", "bad actors", "next-generation", "single pane of glass", "zero-trust journey", "mission-critical synergy"];
+
+test("user-facing copy avoids the style guide's banned vocabulary", async () => {
+  const demo = await import("../worker/demo.mjs");
+  const files = ["login.html", "login.js", "app.js", "portfolio.js"].map((f) => readFileSync(join(ROOT, "platform", "public", f), "utf8"));
+  files.push(readFileSync(join(ROOT, "company-dashboard", "dossier.js"), "utf8"));
+  files.push(JSON.stringify(demo.GUIDANCE));
+  for (const text of files) {
+    const lower = text.toLowerCase();
+    for (const word of BANNED) assert.ok(!lower.includes(word), `banned word "${word}"`);
+  }
+});
+
+test("the browser code uses no inline event handlers or style attributes that a strict CSP would block", () => {
+  for (const f of ["login.html", "app.html"]) {
+    const html = readFileSync(join(ROOT, "platform", "public", f), "utf8");
+    assert.ok(!/\sstyle="/.test(html), `${f} has an inline style attribute`);
+    assert.ok(!/\son[a-z]+="/.test(html), `${f} has an inline event handler`);
+    assert.ok(!/<script>[^<]/.test(html), `${f} has an inline script`);
+  }
+});

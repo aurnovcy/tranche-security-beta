@@ -1,0 +1,346 @@
+// Tranche Security platform: a Cloudflare Worker that serves the web app behind a login.
+//
+// Bindings and secrets (see platform/DEPLOY.md):
+//   DATA            KV namespace: accounts, workspaces, login rate limits
+//   ASSETS          static files from platform/dist (served only through this Worker)
+//   SESSION_SECRET  at least 32 random characters, signs session cookies
+//   DEMO_PASSWORD   shared password for the demo accounts. Unset = demo login off
+//   SIGNUP_CODE     invite code for creating a workspace. Unset = signup off
+
+import { assess } from "../../risk-engine/src/core.mjs";
+import { portfolioView } from "../../risk-engine/src/portfolio.mjs";
+import { CONNECTORS } from "../../customer-agents/connectors/registry.mjs";
+import {
+  SESSION_SECONDS, SESSION_COOKIE, clearCookie, hashPassword, readCookie, safeEqualStrings,
+  sessionCookie, signToken, verifyPassword, verifyToken,
+} from "./auth.mjs";
+import { DEMO_ACCOUNTS, DEMO_AS_OF, GUIDANCE, demoRecords } from "./demo.mjs";
+import { ValidationError, LIMITS, applyUpdate } from "./validate.mjs";
+
+const MAX_BODY = 4_000_000;
+const LOCK_SECONDS = 900;
+const LIMIT_PER_EMAIL = 5;
+const LIMIT_PER_IP = 30;
+const MIN_PASSWORD = 12;
+
+const PUBLIC_ASSETS = new Set(["/login.html", "/login.js", "/editorial.css", "/platform.css"]);
+const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/dossier.js", "/portfolio.js"]);
+
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+
+// ---- Response helpers --------------------------------------------------------
+
+function withHeaders(resp, extra = {}) {
+  const r = new Response(resp.body, resp);
+  r.headers.set("Content-Security-Policy", CSP);
+  r.headers.set("X-Content-Type-Options", "nosniff");
+  r.headers.set("X-Frame-Options", "DENY");
+  r.headers.set("Referrer-Policy", "same-origin");
+  r.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  r.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  for (const [k, v] of Object.entries(extra)) r.headers.set(k, v);
+  return r;
+}
+const json = (data, status = 200, headers = {}) =>
+  withHeaders(new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers } }));
+const redirect = (to) => withHeaders(new Response(null, { status: 303, headers: { Location: to, "Cache-Control": "no-store" } }));
+const fail = (status, error, headers) => json({ error }, status, headers);
+
+// ---- Request helpers ---------------------------------------------------------
+
+async function readJson(request) {
+  if (!(request.headers.get("Content-Type") ?? "").includes("application/json")) throw new ValidationError("Send JSON.");
+  const declared = Number(request.headers.get("Content-Length") ?? 0);
+  if (declared > MAX_BODY) throw Object.assign(new ValidationError("That upload is too large. The limit is 4 MB."), { status: 413 });
+  const text = await request.text();
+  if (text.length > MAX_BODY) throw Object.assign(new ValidationError("That upload is too large. The limit is 4 MB."), { status: 413 });
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new ValidationError("That is not valid JSON.");
+  }
+}
+
+function sameOrigin(request, url) {
+  const origin = request.headers.get("Origin");
+  return Boolean(origin) && origin === url.origin;
+}
+
+const normEmail = (v) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+const randomHex = (bytes) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// ---- Sessions ----------------------------------------------------------------
+
+async function getSession(request, env) {
+  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return null; // fail closed
+  return verifyToken(readCookie(request, SESSION_COOKIE), env.SESSION_SECRET);
+}
+
+async function startSession(env, request, { sub, role, org }, secure) {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
+  const token = await signToken({ sub, role, org, exp }, env.SESSION_SECRET);
+  return { "Set-Cookie": sessionCookie(token, secure) };
+}
+
+// ---- Login rate limits (best effort: KV is eventually consistent) ------------
+
+async function lockedFor(env, key, limit) {
+  const rec = await env.DATA.get(key, "json");
+  return rec && rec.count >= limit;
+}
+async function addFailure(env, key) {
+  const rec = (await env.DATA.get(key, "json")) ?? { count: 0 };
+  await env.DATA.put(key, JSON.stringify({ count: rec.count + 1 }), { expirationTtl: LOCK_SECONDS });
+}
+
+// ---- Storage -----------------------------------------------------------------
+
+const getUser = (env, email) => env.DATA.get(`user:${email}`, "json");
+const getOrg = (env, id) => env.DATA.get(`org:${id}`, "json");
+const putOrg = (env, org) => env.DATA.put(`org:${org.id}`, JSON.stringify(org));
+const getRecord = (env, org, id) => env.DATA.get(`co:${org}:${id}`, "json");
+const putRecord = (env, org, id, rec) => env.DATA.put(`co:${org}:${id}`, JSON.stringify(rec));
+
+// ---- Views -------------------------------------------------------------------
+
+function companyView(id, rec, now) {
+  const assessment = assess({
+    meta: { id, name: rec.meta.name, sector: rec.meta.sector ?? "" },
+    sbom: rec.sbom,
+    cbom: rec.cbom,
+    vulns: rec.vulns ?? {},
+    now,
+  });
+  const coverage = {
+    sbom: rec.sbom.components.length > 0,
+    cbom: rec.cbom.cryptoAssets.length > 0,
+    vulns: Object.keys(rec.vulns ?? {}).length > 0,
+  };
+  return { id, assessment, sbom: rec.sbom, cbom: rec.cbom, coverage };
+}
+
+/** Records and the clock for the signed-in account. Demo accounts use fixed data and a fixed date. */
+async function loadRecords(env, session) {
+  if (session.role.startsWith("demo-")) {
+    return { now: new Date(DEMO_AS_OF), records: demoRecords(session.role).map((c) => [c.id, c]), org: null };
+  }
+  const org = await getOrg(env, session.org);
+  if (!org) return { now: new Date(), records: [], org: null };
+  const records = [];
+  for (const id of org.companies) {
+    const rec = await getRecord(env, org.id, id);
+    if (rec) records.push([id, rec]);
+  }
+  return { now: new Date(), records, org };
+}
+
+// ---- Handlers ----------------------------------------------------------------
+
+async function handleLogin(request, env, url) {
+  const body = await readJson(request);
+  const email = normEmail(body.email);
+  const password = typeof body.password === "string" ? body.password : "";
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return fail(500, "The server is not configured.");
+
+  const eKey = `rl:e:${email}`;
+  const iKey = `rl:i:${ip}`;
+  if ((await lockedFor(env, eKey, LIMIT_PER_EMAIL)) || (await lockedFor(env, iKey, LIMIT_PER_IP))) {
+    return fail(429, "Too many attempts. Try again in 15 minutes.", { "Retry-After": String(LOCK_SECONDS) });
+  }
+
+  let identity = null;
+  if (email && password && password.length <= 200) {
+    const demo = DEMO_ACCOUNTS[email];
+    if (demo) {
+      if (env.DEMO_PASSWORD && (await safeEqualStrings(password, env.DEMO_PASSWORD))) identity = { sub: email, role: demo.role, org: "demo" };
+    } else {
+      const user = await getUser(env, email);
+      // Hash even when the account does not exist, so response time does not reveal which emails are registered.
+      const ok = await verifyPassword(user?.password ?? (await dummyHash()), password);
+      if (user && ok) identity = { sub: email, role: user.role, org: user.org };
+    }
+  }
+  if (!identity) {
+    await Promise.all([addFailure(env, eKey), addFailure(env, iKey)]);
+    return fail(401, "Email or password is incorrect.");
+  }
+  await env.DATA.delete(eKey);
+  return json({ ok: true }, 200, await startSession(env, request, identity, url.protocol === "https:"));
+}
+
+let dummy;
+const dummyHash = async () => (dummy ??= await hashPassword("not-a-real-password"));
+
+async function handleSignup(request, env, url) {
+  const body = await readJson(request);
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return fail(500, "The server is not configured.");
+  if (!env.SIGNUP_CODE) return fail(403, "Workspace creation is closed. Ask for an invite code.");
+
+  const sKey = `rl:s:${ip}`;
+  if (await lockedFor(env, sKey, 10)) return fail(429, "Too many attempts. Try again in 15 minutes.", { "Retry-After": String(LOCK_SECONDS) });
+  if (!(await safeEqualStrings(String(body.inviteCode ?? ""), env.SIGNUP_CODE))) {
+    await addFailure(env, sKey);
+    return fail(403, "That invite code is not valid.");
+  }
+
+  const email = normEmail(body.email);
+  const password = typeof body.password === "string" ? body.password : "";
+  const kind = body.kind === "pe" ? "pe" : body.kind === "company" ? "company" : null;
+  const orgName = typeof body.orgName === "string" ? body.orgName.trim().slice(0, 80) : "";
+  if (!EMAIL.test(email) || email.endsWith("@demo.tranche.example")) return fail(400, "Enter a valid work email.");
+  if (password.length < MIN_PASSWORD || password.length > 200) return fail(400, `Use a password of at least ${MIN_PASSWORD} characters.`);
+  if (!kind) return fail(400, "Choose a company or a private equity firm.");
+  if (orgName.length < 2) return fail(400, kind === "pe" ? "Enter your firm's name." : "Enter your company's name.");
+  if (await getUser(env, email)) return fail(409, "An account with that email already exists.");
+
+  const org = { id: `org-${randomHex(8)}`, name: orgName, kind, companies: [], createdAt: new Date().toISOString() };
+  if (kind === "company") {
+    const sector = typeof body.sector === "string" ? body.sector.trim().slice(0, 60) : "";
+    org.companies = ["main"];
+    await putRecord(env, org.id, "main", { meta: { name: orgName, sector, internetFacing: [], suppliers: {} }, sbom: { components: [] }, cbom: { cryptoAssets: [] }, vulns: {}, updatedAt: org.createdAt });
+  }
+  await putOrg(env, org);
+  const role = kind;
+  await env.DATA.put(`user:${email}`, JSON.stringify({ email, role, org: org.id, password: await hashPassword(password), createdAt: org.createdAt }));
+  return json({ ok: true }, 201, await startSession(env, request, { sub: email, role, org: org.id }, url.protocol === "https:"));
+}
+
+async function handleMe(env, session) {
+  const demo = session.role.startsWith("demo-");
+  const org = demo ? null : await getOrg(env, session.org);
+  return json({
+    email: session.sub,
+    role: session.role,
+    kind: session.role.endsWith("pe") ? "pe" : "company",
+    demo,
+    orgName: demo ? DEMO_ACCOUNTS[session.sub]?.orgName ?? "Demo" : org?.name ?? "",
+    guidance: demo ? GUIDANCE[session.role] : null,
+  });
+}
+
+async function handleWorkspace(env, session) {
+  const { now, records } = await loadRecords(env, session);
+  const views = records.map(([id, rec]) => companyView(id, rec, now));
+  const isPe = session.role.endsWith("pe");
+  return json({
+    generatedAt: now.toISOString(),
+    connectors: CONNECTORS,
+    companies: views.map((v) => ({ id: v.id, assessment: v.assessment, coverage: v.coverage })),
+    portfolio: isPe && views.length ? portfolioView(views.map((v) => v.assessment)) : null,
+  });
+}
+
+async function handleCompanyGet(env, session, id) {
+  const { now, records } = await loadRecords(env, session);
+  const found = records.find(([rid]) => rid === id);
+  if (!found) return fail(404, "Company not found.");
+  return json({ generatedAt: now.toISOString(), connectors: CONNECTORS, ...companyView(id, found[1], now) });
+}
+
+function requireWriter(session) {
+  if (session.role.startsWith("demo-")) return fail(403, "Demo accounts are read-only. Create a workspace to add your own data.");
+  return null;
+}
+
+async function handleCompanyWrite(request, env, session, id) {
+  const denied = requireWriter(session);
+  if (denied) return denied;
+  const org = await getOrg(env, session.org);
+  if (!org) return fail(404, "Workspace not found.");
+  const body = await readJson(request);
+
+  let companyId = id;
+  let existing = null;
+  if (id) {
+    if (!org.companies.includes(id)) return fail(404, "Company not found.");
+    existing = await getRecord(env, org.id, id);
+  } else {
+    if (org.kind !== "pe") return fail(403, "A company workspace has one company.");
+    if (org.companies.length >= LIMITS.companies) return fail(400, `A portfolio holds up to ${LIMITS.companies} companies.`);
+    companyId = `c-${randomHex(4)}`;
+  }
+  const record = applyUpdate(body, existing);
+  await putRecord(env, org.id, companyId, record);
+  if (!id) {
+    org.companies.push(companyId);
+    await putOrg(env, org);
+  }
+  return json({ ok: true, id: companyId }, id ? 200 : 201);
+}
+
+async function handleCompanyDelete(env, session, id) {
+  const denied = requireWriter(session);
+  if (denied) return denied;
+  const org = await getOrg(env, session.org);
+  if (!org || org.kind !== "pe" || !org.companies.includes(id)) return fail(404, "Company not found.");
+  org.companies = org.companies.filter((c) => c !== id);
+  await putOrg(env, org);
+  await env.DATA.delete(`co:${org.id}:${id}`);
+  return json({ ok: true });
+}
+
+// ---- Routing -----------------------------------------------------------------
+
+async function asset(env, url, path, { isPublic }) {
+  const resp = await env.ASSETS.fetch(new Request(new URL(path, url.origin)));
+  return withHeaders(resp, { "Cache-Control": isPublic ? "public, max-age=300" : "private, no-store" });
+}
+
+async function handleApi(request, env, url, session) {
+  const { pathname: path } = url;
+  const method = request.method;
+
+  if (path === "/api/health" && method === "GET") return json({ ok: true });
+
+  if (method !== "GET" && method !== "HEAD" && !sameOrigin(request, url)) return fail(403, "Cross-site requests are not allowed.");
+
+  if (path === "/api/login" && method === "POST") return handleLogin(request, env, url);
+  if (path === "/api/signup" && method === "POST") return handleSignup(request, env, url);
+  if (path === "/api/logout" && method === "POST") return json({ ok: true }, 200, { "Set-Cookie": clearCookie(url.protocol === "https:") });
+
+  if (!session) return fail(401, "Sign in to continue.");
+
+  if (path === "/api/me" && method === "GET") return handleMe(env, session);
+  if (path === "/api/workspace" && method === "GET") return handleWorkspace(env, session);
+  if (path === "/api/companies" && method === "POST") return handleCompanyWrite(request, env, session, null);
+
+  const m = /^\/api\/companies\/([A-Za-z0-9_-]{1,40})$/.exec(path);
+  if (m) {
+    if (method === "GET") return handleCompanyGet(env, session, m[1]);
+    if (method === "PUT") return handleCompanyWrite(request, env, session, m[1]);
+    if (method === "DELETE") return handleCompanyDelete(env, session, m[1]);
+  }
+  return fail(404, "Not found.");
+}
+
+async function route(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const session = await getSession(request, env);
+
+  if (path.startsWith("/api/")) return handleApi(request, env, url, session);
+  if (request.method !== "GET" && request.method !== "HEAD") return fail(405, "Method not allowed.");
+
+  if (path === "/login") return session ? redirect("/") : asset(env, url, "/login.html", { isPublic: false });
+  if (PUBLIC_ASSETS.has(path)) return asset(env, url, path, { isPublic: true });
+
+  if (!session) return redirect("/login");
+  if (path === "/" || path === "/app") return asset(env, url, "/app.html", { isPublic: false });
+  if (PRIVATE_ASSETS.has(path)) return asset(env, url, path, { isPublic: false });
+  return withHeaders(new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain" } }));
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await route(request, env);
+    } catch (err) {
+      if (err instanceof ValidationError) return fail(err.status ?? 400, err.message);
+      console.error("Unhandled error", err?.stack ?? err);
+      return fail(500, "Something went wrong. Try again.");
+    }
+  },
+};

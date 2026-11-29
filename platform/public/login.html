@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign in · Tranche Security</title>
+<link rel="stylesheet" href="/editorial.css">
+<link rel="stylesheet" href="/platform.css">
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <p class="kicker">Tranche Security</p>
+    <h1>Cyber risk for private equity portfolios</h1>
+    <p class="standfirst">Software and cryptographic bills of materials, scored and ranked by what each fix retires. Sign in, or create a workspace for a company or a firm.</p>
+  </header>
+
+  <div class="auth-grid">
+    <section class="auth-main" aria-labelledby="signin-title">
+      <nav class="tabs" role="tablist" aria-label="Account">
+        <button class="tab" type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="form-signin">Sign in</button>
+        <button class="tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="form-signup">Create a workspace</button>
+      </nav>
+
+      <form id="form-signin" role="tabpanel" aria-labelledby="tab-signin" class="mt-20" novalidate>
+        <h2 id="signin-title" class="headline">Sign in</h2>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+        <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <p class="form-error" id="signin-error" role="alert"></p>
+      </form>
+
+      <form id="form-signup" role="tabpanel" aria-labelledby="tab-signup" class="mt-20" hidden novalidate>
+        <h2 class="headline">Create a workspace</h2>
+        <p class="small muted">Workspace creation needs an invite code from your Tranche contact.</p>
+        <div class="radio-row" role="radiogroup" aria-label="Workspace type">
+          <label><input type="radio" name="kind" value="company" checked> A company</label>
+          <label><input type="radio" name="kind" value="pe"> A private equity firm</label>
+        </div>
+        <label class="field"><span id="orgname-label">Company name</span><input type="text" name="orgName" autocomplete="organization" required></label>
+        <label class="field" id="sector-field"><span>Sector</span><input type="text" name="sector" placeholder="For example, Healthcare"></label>
+        <label class="field"><span>Work email</span><input type="email" name="email" autocomplete="username" required></label>
+        <label class="field"><span>Password, at least 12 characters</span><input type="password" name="password" autocomplete="new-password" minlength="12" required></label>
+        <label class="field"><span>Invite code</span><input type="text" name="inviteCode" autocomplete="off" required></label>
+        <button class="btn btn-primary" type="submit">Create workspace</button>
+        <p class="form-error" id="signup-error" role="alert"></p>
+      </form>
+    </section>
+
+    <aside class="auth-side" aria-labelledby="demo-title">
+      <p class="kicker">Demo access</p>
+      <h2 id="demo-title" class="headline">Explore with fictional companies</h2>
+      <p class="small muted">Two demo accounts show the product with invented data. They are read-only. Ask your Tranche contact for the demo password. A short guide appears right after you sign in.</p>
+      <ul class="demo-list">
+        <li>
+          <strong>Company view</strong>
+          <div class="small mono">demo-company@demo.tranche.example</div>
+          <div class="small muted">One portco's dossier: ranked fixes, supplier resilience, and crypto readiness. Two example companies.</div>
+        </li>
+        <li>
+          <strong>Private equity view</strong>
+          <div class="small mono">demo-pe@demo.tranche.example</div>
+          <div class="small muted">A four-company fund: supplier concentration, shared components, and a ledger by risk.</div>
+        </li>
+      </ul>
+    </aside>
+  </div>
+</main>
+<script src="/login.js"></script>
+</body>
+</html>

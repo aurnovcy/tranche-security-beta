@@ -1,0 +1,5 @@
+dist/
+worker/demo-data.generated.mjs
+node_modules/
+.wrangler/
+.dev.vars

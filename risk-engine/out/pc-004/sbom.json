@@ -1,0 +1,36 @@
+{
+  "components": [
+    {
+      "name": "express",
+      "version": "4.18.2",
+      "purl": "pkg:npm/express@4.18.2",
+      "supplier": "OpenJS Foundation",
+      "exposure": "internet",
+      "license": "MIT"
+    },
+    {
+      "name": "lodash",
+      "version": "4.17.20",
+      "purl": "pkg:npm/lodash@4.17.20",
+      "supplier": "OpenJS Foundation",
+      "exposure": "internal",
+      "license": "MIT"
+    },
+    {
+      "name": "axios",
+      "version": "0.21.1",
+      "purl": "pkg:npm/axios@0.21.1",
+      "supplier": "Matt Zabriskie and contributors",
+      "exposure": "internet",
+      "license": "MIT"
+    },
+    {
+      "name": "stripe",
+      "version": "12.0.0",
+      "purl": "pkg:npm/stripe@12.0.0",
+      "supplier": "Stripe, Inc.",
+      "exposure": "internal",
+      "license": "MIT"
+    }
+  ]
+}

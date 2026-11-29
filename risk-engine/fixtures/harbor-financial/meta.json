@@ -1,0 +1,12 @@
+{
+  "id": "pc-003",
+  "name": "Harbor Financial Services",
+  "sector": "Financial services",
+  "internetFacing": ["express", "jsonwebtoken"],
+  "suppliers": {
+    "express": "OpenJS Foundation",
+    "lodash": "OpenJS Foundation",
+    "jsonwebtoken": "Auth0 maintainers",
+    "pg": "node-postgres contributors"
+  }
+}

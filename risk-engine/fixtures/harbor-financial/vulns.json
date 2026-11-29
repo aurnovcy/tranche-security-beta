@@ -1,0 +1,4 @@
+{
+  "pkg:npm/express@4.17.1": { "vulns": [ { "id": "FIX-0003", "severity": "medium", "fixedIn": "4.18.2" } ] },
+  "pkg:npm/jsonwebtoken@8.5.1": { "vulns": [ { "id": "FIX-0201", "severity": "high", "fixedIn": "9.0.0" } ] }
+}

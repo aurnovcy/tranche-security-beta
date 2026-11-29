@@ -258,3 +258,26 @@ tr.total td { border-top: 1px solid var(--color-ink); font-weight: 600; color: v
   .bar-row .bar-value { grid-column: 2; }
   .figure + .figure { padding-left: 0; border-left: 0; }
 }
+
+/* Notice blocks: warm insert surface, hairline top rule. Used for coverage gaps and demo guidance. */
+.callout { background: var(--color-paper-warm); border-top: 1px solid var(--color-ink); padding: 14px 18px; margin: 0 0 20px; }
+.callout ul { margin: 0; padding-left: 18px; }
+.callout li { margin-bottom: 4px; }
+.callout .headline { margin-bottom: 4px; }
+
+/* Masthead used inside the logged-in app, where the shell already shows the red flag. */
+.masthead.embedded { border-top: 0; padding-top: 8px; }
+.masthead.embedded::before { display: none; }
+
+/* Forms */
+.field { display: block; margin: 0 0 14px; }
+.field > span { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.03em; color: var(--color-ink-muted); margin-bottom: 4px; }
+input[type="text"], input[type="email"], input[type="password"], input[type="file"], textarea, select {
+  font: inherit; color: var(--color-ink); background: var(--color-canvas);
+  border: 1px solid var(--color-ink); border-radius: var(--radius-subtle); padding: 7px 10px; width: 100%; max-width: 460px;
+}
+select { width: auto; }
+input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-navy-action); outline-offset: 2px; }
+.form-error { color: var(--viz-crimson); font-size: 13px; margin: 8px 0 0; min-height: 18px; }
+.form-ok { color: var(--color-ink); font-size: 13px; margin: 8px 0 0; }
+.btn[disabled] { opacity: 0.55; cursor: default; }

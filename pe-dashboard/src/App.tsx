@@ -45,10 +45,11 @@ export default function App() {
 
   return (
     <main>
-      <header>
+      <header className="masthead">
+        <p className="kicker">Portfolio edition · {portfolio.fund}</p>
         <h1>Portfolio cyber risk</h1>
         <p className="muted">
-          {portfolio.fund} · {total} portfolio companies · mock data
+          {total} portfolio companies · mock data
         </p>
       </header>
 

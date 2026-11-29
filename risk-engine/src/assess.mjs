@@ -5,7 +5,8 @@
 // Run from the repo root:  node risk-engine/src/assess.mjs [fixturesDir] [dashboardFile] [isoNow]
 // Node 18+ is enough. No npm install needed.
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
+import { CONNECTORS } from "../../customer-agents/connectors/registry.mjs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -253,6 +254,145 @@ export function assess({ meta, sbom, cbom, vulns, now = new Date() }) {
     scores: { software: round1(swScore), crypto: round1(crScore), overall, band: band(overall) },
     actions,
     vulnerablePurls,
+    dependencies: dependencySummary(sbom, vulns),
+    vendors: vendorResilience(sbom, vulns),
+    crypto: cryptoReadiness(cbom, now),
+  };
+}
+
+// ---- CBOM readiness: where each endpoint stands and what to change -----------
+
+const READINESS_LEVEL = ["ready", "partial", "remediate"];
+const DAYS = (iso, now) => Math.floor((Date.parse(iso) - now.getTime()) / DAY_MS);
+
+function assessEndpoint(e, now) {
+  const steps = [];
+  let level = 0; // 0 ready, 1 partial, 2 remediate
+  const up = (l) => { level = Math.max(level, l); };
+
+  if (e.tls === "1.0" || e.tls === "1.1") {
+    up(2);
+    steps.push(`Disable TLS ${e.tls} and require TLS 1.2 or higher`);
+  } else if (e.tls === "1.2") {
+    up(1);
+    steps.push("Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3");
+  }
+
+  if (e.key) {
+    if (e.key.algorithm === "RSA" && e.key.bits < 2048) {
+      up(2);
+      steps.push(`Re-issue the certificate with an RSA key of at least 2048 bits (3072 preferred)`);
+    } else if (e.key.algorithm === "RSA" && e.key.bits < 3072) {
+      up(1);
+      steps.push("Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal");
+    }
+    if (e.key.expiresAt) {
+      const days = DAYS(e.key.expiresAt, now);
+      if (days < 0) { up(2); steps.push("Replace the expired certificate"); }
+      else if (days <= EXPIRY_WINDOW_DAYS) { up(1); steps.push(`Renew the certificate; it expires in ${days} days`); }
+    }
+  }
+
+  if (e.ciphers.some((c) => BROKEN_ALGORITHMS.has(c))) {
+    up(2);
+    steps.push("Remove broken ciphers such as 3DES from the cipher list");
+  } else if (e.ciphers.some((c) => /CBC/.test(c))) {
+    up(1);
+    steps.push("Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305");
+  }
+
+  if (e.exposure === "internet" && e.key && QUANTUM_VULNERABLE.has(e.key.algorithm)) {
+    steps.push("Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it");
+  }
+
+  return { location: e.location, exposure: e.exposure, tls: e.tls, key: e.key, ciphers: e.ciphers, readiness: READINESS_LEVEL[level], steps };
+}
+
+/** Fleet view of the CBOM: how many endpoints are ready, and what each one needs. */
+export function cryptoReadiness(cbom, now = new Date()) {
+  const byLoc = new Map();
+  for (const a of cbom.cryptoAssets) {
+    if (!byLoc.has(a.location)) {
+      byLoc.set(a.location, { location: a.location, exposure: a.exposure, tls: null, key: null, ciphers: [] });
+    }
+    const e = byLoc.get(a.location);
+    if (a.kind === "protocol") e.tls = a.version;
+    if (a.kind === "certificate") e.key = { algorithm: a.algorithm, bits: a.keyBits, expiresAt: a.expiresAt };
+    if (a.kind === "cipher") e.ciphers.push(a.algorithm);
+  }
+  const endpoints = [...byLoc.values()].map((e) => assessEndpoint(e, now));
+  const count = (s) => endpoints.filter((e) => e.readiness === s).length;
+  const total = endpoints.length;
+  return {
+    endpointCount: total,
+    ready: count("ready"),
+    partial: count("partial"),
+    remediate: count("remediate"),
+    readyPct: total ? Math.round((100 * count("ready")) / total) : 0,
+    pqcPlanned: endpoints.filter((e) => e.key && QUANTUM_VULNERABLE.has(e.key.algorithm)).length,
+    endpoints,
+  };
+}
+
+// ---- SBOM resilience: how exposed each supplier leaves the company --------
+
+const TIER_ORDER = { act: 0, watch: 1, stable: 2 };
+
+/** Groups dependencies by supplier and lists the options for each. */
+export function vendorResilience(sbom, vulns) {
+  const groups = new Map();
+  for (const c of sbom.components) {
+    const name = c.supplier ?? "Unknown supplier";
+    if (!groups.has(name)) {
+      groups.set(name, { vendor: name, components: [], noFixPath: [], eol: [], critical: 0, internetFacing: 0 });
+    }
+    const g = groups.get(name);
+    const entry = vulns[c.purl] ?? {};
+    const list = entry.vulns ?? [];
+    g.components.push(`${c.name}@${c.version}`);
+    if (c.exposure === "internet") g.internetFacing++;
+    if (entry.eol) g.eol.push(c.name);
+    if (list.some((v) => v.severity === "critical")) g.critical++;
+    if (list.some((v) => !v.fixedIn)) g.noFixPath.push(c.name);
+  }
+
+  return [...groups.values()]
+    .map((g) => {
+      const options = [];
+      if (g.noFixPath.length) {
+        options.push({ kind: "no-fix-path", text: `No published fix for ${g.noFixPath.join(", ")}. Isolate the component or replace it, and qualify an alternative now.` });
+      }
+      if (g.eol.length) {
+        options.push({ kind: "end-of-life", text: `End of life: ${g.eol.join(", ")}. Choose a supported successor. The owning team decides which.` });
+      }
+      if (g.internetFacing) {
+        options.push({ kind: "internet-facing", text: `${g.internetFacing} internet-facing component${g.internetFacing === 1 ? "" : "s"} depend${g.internetFacing === 1 ? "s" : ""} on this supplier. Keep a tested fallback or a second release line.` });
+      }
+      options.push({ kind: "pin", text: "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds." });
+      const tier = g.noFixPath.length || g.eol.length ? "act" : g.critical ? "watch" : "stable";
+      return { vendor: g.vendor, components: g.components, criticalComponents: g.critical, tier, options };
+    })
+    .sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || a.vendor.localeCompare(b.vendor));
+}
+
+/**
+ * Dependency readiness. "clean" means no open vulnerability and not end-of-life.
+ * "fixable" means open vulnerabilities that all have a published fix. Only "clean" counts as ready.
+ */
+export function dependencySummary(sbom, vulns) {
+  let clean = 0, fixable = 0, noFixPath = 0, eol = 0;
+  for (const c of sbom.components) {
+    const entry = vulns[c.purl] ?? {};
+    const list = entry.vulns ?? [];
+    if (entry.eol) { eol++; continue; }
+    if (!list.length) { clean++; continue; }
+    if (list.every((v) => v.fixedIn)) fixable++;
+    else noFixPath++;
+  }
+  const total = sbom.components.length;
+  return {
+    total, clean, fixable, noFixPath, eol,
+    readyPct: total ? Math.round((100 * clean) / total) : 0,
   };
 }
 
@@ -261,7 +401,11 @@ export function assess({ meta, sbom, cbom, vulns, now = new Date() }) {
 export function loadCompany(dir) {
   const read = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
   const meta = read("meta.json");
-  const sbom = sbomFromPackageLock(read("package-lock.json"), meta);
+  // A connector can write sbom.json directly (for example from GitHub's dependency graph).
+  // Otherwise the SBOM comes from the lockfile.
+  const sbom = existsSync(join(dir, "sbom.json"))
+    ? read("sbom.json")
+    : sbomFromPackageLock(read("package-lock.json"), meta);
   const cbom = cbomFromTlsScan(read("tls-scan.json"));
   const vulns = read("vulns.json");
   return { meta, sbom, cbom, vulns };
@@ -288,6 +432,7 @@ export function writeOutputs(companies, now, dashboardFile) {
   }
   const payload = {
     generatedAt: now.toISOString(),
+    connectors: CONNECTORS,
     companies: companies.map((c) => ({ assessment: c.assessment, sbom: c.sbom, cbom: c.cbom })),
   };
   writeFileSync(dashboardFile, "window.TRANCHE_DATA = " + JSON.stringify(payload, null, 2) + ";\n");

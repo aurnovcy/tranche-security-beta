@@ -1,5 +1,112 @@
 window.TRANCHE_DATA = {
   "generatedAt": "2026-11-29T00:00:00.000Z",
+  "connectors": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "Code",
+      "status": "code-ready",
+      "provides": [
+        "Software bill of materials from each repository's dependency graph"
+      ],
+      "secrets": [
+        "GITHUB_TOKEN"
+      ],
+      "setup": [
+        "Create a fine-grained personal access token, or install a GitHub App, with read-only access to Contents and Dependency graph for the repositories in scope.",
+        "Set GITHUB_TOKEN in the environment where the refresh job runs. Do not write the token into any file in this repo.",
+        "Turn on the dependency graph for each repository under Settings → Code security.",
+        "Run: node customer-agents/connectors/github.mjs <owner>/<repo> risk-engine/fixtures/<company-id>",
+        "Check that the company folder now has sbom.json, then run node customer-agents/refresh.mjs."
+      ],
+      "notes": "The SBOM parser and request code are tested against a stubbed response. Confirm one real repository before relying on it."
+    },
+    {
+      "id": "servicenow",
+      "name": "ServiceNow",
+      "category": "ITSM",
+      "status": "planned",
+      "provides": [
+        "Business services and their configuration items",
+        "Vendor owners and contract records",
+        "Open changes and incidents"
+      ],
+      "secrets": [
+        "SERVICENOW_INSTANCE",
+        "SERVICENOW_CLIENT_ID",
+        "SERVICENOW_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Ask the ServiceNow administrator for an OAuth application and an integration user.",
+        "Give the integration user read access to the configuration item and vendor tables only.",
+        "Store the client ID and secret in the refresh environment, under the names listed above.",
+        "Confirm which business services map to which companies, so each vendor can be tied to the companies that use it."
+      ],
+      "notes": "Planned. The first step is mapping ServiceNow services to portfolio companies."
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "category": "Infrastructure",
+      "status": "planned",
+      "provides": [
+        "Certificate inventory for load balancers and CloudFront",
+        "Accounts and regions in scope"
+      ],
+      "secrets": [
+        "AWS_PROFILE or an IAM role ARN"
+      ],
+      "setup": [
+        "Create a read-only IAM role for the scanner, and attach the AWS managed policy SecurityAudit.",
+        "Trust the role for the account that runs the refresh job, or create a named profile for it.",
+        "List the accounts and regions in scope.",
+        "Confirm the certificate and TLS listener settings are readable from that role."
+      ],
+      "notes": "Planned. Certificate and TLS listener data would feed the CBOM."
+    },
+    {
+      "id": "azure",
+      "name": "Azure",
+      "category": "Infrastructure",
+      "status": "planned",
+      "provides": [
+        "Certificate and TLS settings for App Service and Application Gateway",
+        "Subscriptions in scope"
+      ],
+      "secrets": [
+        "AZURE_TENANT_ID",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Register an application in Microsoft Entra ID for the scanner.",
+        "Assign the built-in Reader role to that application at each subscription in scope.",
+        "Create a client secret or certificate, and store it in the refresh environment under the names above.",
+        "List the subscriptions in scope."
+      ],
+      "notes": "Planned. Reader access is enough for certificate and TLS inventory."
+    },
+    {
+      "id": "gcp",
+      "name": "Google Cloud",
+      "category": "Infrastructure",
+      "status": "planned",
+      "provides": [
+        "Certificate and TLS settings for load balancers",
+        "Projects in scope"
+      ],
+      "secrets": [
+        "GOOGLE_APPLICATION_CREDENTIALS (path to a service account key)"
+      ],
+      "setup": [
+        "Create a service account for the scanner in one project.",
+        "Grant it the Viewer role and the Security Center Viewer role on each project or folder in scope.",
+        "Create a key for the service account and store the file path in GOOGLE_APPLICATION_CREDENTIALS. Keep the key file out of this repo.",
+        "List the projects in scope."
+      ],
+      "notes": "Planned. Prefer workload identity federation over a long-lived key where the refresh job runs on Google Cloud."
+    }
+  ],
   "companies": [
     {
       "assessment": {
@@ -134,7 +241,149 @@ window.TRANCHE_DATA = {
         ],
         "vulnerablePurls": [
           "pkg:npm/axios@0.21.1"
-        ]
+        ],
+        "dependencies": {
+          "total": 5,
+          "clean": 1,
+          "fixable": 3,
+          "noFixPath": 0,
+          "eol": 1,
+          "readyPct": 20
+        },
+        "vendors": [
+          {
+            "vendor": "Community maintainers",
+            "components": [
+              "request@2.88.2"
+            ],
+            "criticalComponents": 0,
+            "tier": "act",
+            "options": [
+              {
+                "kind": "end-of-life",
+                "text": "End of life: request. Choose a supported successor. The owning team decides which."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Matt Zabriskie and contributors",
+            "components": [
+              "axios@0.21.1"
+            ],
+            "criticalComponents": 1,
+            "tier": "watch",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "OpenJS Foundation",
+            "components": [
+              "express@4.17.1",
+              "lodash@4.17.20"
+            ],
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "internet-facing",
+                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Unknown supplier",
+            "components": [
+              "@acme/logger@2.1.0"
+            ],
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          }
+        ],
+        "crypto": {
+          "endpointCount": 3,
+          "ready": 0,
+          "partial": 1,
+          "remediate": 2,
+          "readyPct": 0,
+          "pqcPlanned": 3,
+          "endpoints": [
+            {
+              "location": "portal.acme-health.example",
+              "exposure": "internet",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-06-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "api.acme-health.example",
+              "exposure": "internet",
+              "tls": "1.0",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 1024,
+                "expiresAt": "2026-12-10T00:00:00Z"
+              },
+              "ciphers": [
+                "3DES"
+              ],
+              "readiness": "remediate",
+              "steps": [
+                "Disable TLS 1.0 and require TLS 1.2 or higher",
+                "Re-issue the certificate with an RSA key of at least 2048 bits (3072 preferred)",
+                "Renew the certificate; it expires in 11 days",
+                "Remove broken ciphers such as 3DES from the cipher list",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "internal.acme-health.example",
+              "exposure": "internal",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2026-11-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-128-GCM"
+              ],
+              "readiness": "remediate",
+              "steps": [
+                "Replace the expired certificate"
+              ]
+            }
+          ]
+        }
       },
       "sbom": {
         "components": [
@@ -307,7 +556,110 @@ window.TRANCHE_DATA = {
             "priority": 0.3
           }
         ],
-        "vulnerablePurls": []
+        "vulnerablePurls": [],
+        "dependencies": {
+          "total": 3,
+          "clean": 2,
+          "fixable": 1,
+          "noFixPath": 0,
+          "eol": 0,
+          "readyPct": 67
+        },
+        "vendors": [
+          {
+            "vendor": "Fastify maintainers",
+            "components": [
+              "fastify@4.26.0"
+            ],
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "internet-facing",
+                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "node-postgres contributors",
+            "components": [
+              "pg@8.11.3"
+            ],
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Unknown supplier",
+            "components": [
+              "@northwind/tracking-sdk@1.4.2"
+            ],
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          }
+        ],
+        "crypto": {
+          "endpointCount": 2,
+          "ready": 1,
+          "partial": 1,
+          "remediate": 0,
+          "readyPct": 50,
+          "pqcPlanned": 2,
+          "endpoints": [
+            {
+              "location": "track.northwind-logistics.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 4096,
+                "expiresAt": "2027-03-15T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "ops.northwind-logistics.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2026-12-20T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-128-CBC"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Renew the certificate; it expires in 21 days",
+                "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305"
+              ]
+            }
+          ]
+        }
       },
       "sbom": {
         "components": [

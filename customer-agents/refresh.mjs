@@ -37,6 +37,33 @@ export function diffAssessments(prev, next) {
   };
 }
 
+/**
+ * Draft plan for the people who own each company. The agent writes it and does not act on it:
+ * vendor changes and production changes need an owner's approval.
+ */
+export function resiliencePlan(assessments, now) {
+  const lines = [
+    "# Supplier resilience plan (draft)",
+    "",
+    `Generated ${now.toISOString()}. For review by the owning team. Nothing here has been applied.`,
+    "",
+  ];
+  for (const a of assessments) {
+    const needs = a.vendors.filter((v) => v.tier !== "stable");
+    lines.push(`## ${a.name}`, "", `Overall ${a.scores.overall} (${a.scores.band}). Dependencies ready: ${a.dependencies.readyPct}%. Endpoints ready: ${a.crypto.readyPct}%.`, "");
+    if (!needs.length) {
+      lines.push("No supplier needs action this cycle.", "");
+      continue;
+    }
+    for (const v of needs) {
+      lines.push(`### ${v.vendor} (${v.tier === "act" ? "action needed" : "watch"})`, "");
+      for (const o of v.options) lines.push(`- ${o.text}`);
+      lines.push("");
+    }
+  }
+  return lines.join("\n");
+}
+
 function main() {
   const [inputsArg, nowArg, tprmArg] = process.argv.slice(2);
   const inputsDir = resolve(inputsArg ?? join(ROOT, "risk-engine", "fixtures"));
@@ -51,11 +78,15 @@ function main() {
   writeOutputs(companies, now, join(ROOT, "company-dashboard", "data.js"));
 
   const network = JSON.parse(readFileSync(tprmFile, "utf8"));
-  const alerts = buildAlerts(network, companies.map((c) => c.assessment));
+  const statusFile = join(ROOT, "customer-agents", "fixtures", "vendor-status.json");
+  const status = existsSync(statusFile) ? JSON.parse(readFileSync(statusFile, "utf8")) : {};
+  const assessments = companies.map((c) => c.assessment);
+  const alerts = buildAlerts(network, assessments, status);
 
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "changes.json"), JSON.stringify({ generatedAt: now.toISOString(), changes }, null, 2) + "\n");
   writeFileSync(join(OUT, "alerts.json"), JSON.stringify({ generatedAt: now.toISOString(), alerts }, null, 2) + "\n");
+  writeFileSync(join(OUT, "resilience-plan.md"), resiliencePlan(assessments, now));
 
   for (const ch of changes) {
     if (ch.status === "new") console.log(`${ch.name}: new, overall ${ch.overall}`);

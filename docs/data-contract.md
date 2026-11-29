@@ -100,3 +100,35 @@ Written by the risk engine from a TLS scan. Each endpoint becomes one or more as
 - Should the risk engine also emit CycloneDX, for interop with other tools? The first version uses a simpler JSON.
 - Where does the third-party (TPRM) vendor network live? The prototype uses `customer-agents/fixtures/tprm-network.json`.
 - Vulnerability feed: fixtures use placeholder IDs (`FIX-0001`), not real CVEs. Which live feed do we use?
+
+## Proposal v0.2 addendum: readiness, supplier options, connectors
+
+**Status: proposed.** These fields are added to `CompanyAssessment`. They are computed by the risk engine and do not change the portfolio-level types.
+
+### `CompanyAssessment.crypto` (CBOM readiness)
+```json
+{ "endpointCount": 3, "ready": 0, "partial": 1, "remediate": 2, "readyPct": 0, "pqcPlanned": 3,
+  "endpoints": [ { "location": "api.example.com", "exposure": "internet", "tls": "1.0",
+    "key": { "algorithm": "RSA", "bits": 1024, "expiresAt": "2026-12-10T00:00:00Z" },
+    "ciphers": ["3DES"], "readiness": "remediate", "steps": ["Disable TLS 1.0 and require TLS 1.2 or higher"] } ] }
+```
+- Endpoint readiness is the worst of its checks: `remediate` (TLS 1.0/1.1, RSA under 2048, broken cipher, expired certificate), `partial` (TLS 1.2 only, RSA 2048 to 3071, CBC cipher, certificate expiring within 30 days), or `ready`.
+- `pqcPlanned` counts endpoints with quantum-vulnerable keys (RSA, ECDSA, ECDH, DH). Internet-facing ones get a step to plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203).
+
+### `CompanyAssessment.vendors` (SBOM supplier resilience)
+```json
+[ { "vendor": "OpenJS Foundation", "components": ["express@4.17.1"], "criticalComponents": 0,
+    "tier": "watch",
+    "options": [ { "kind": "internet-facing", "text": "..." }, { "kind": "pin", "text": "..." } ] } ]
+```
+- `tier`: `act` (a dependency has no fix path or is end-of-life), `watch` (a critical vulnerability has a fix), or `stable`.
+- `options[].kind` is one of `no-fix-path`, `end-of-life`, `internet-facing`, `pin`. Options are recommendations, and the owning team decides.
+
+### `CompanyAssessment.dependencies`
+`{ total, clean, fixable, noFixPath, eol, readyPct }`. `clean` means no open vulnerability and not end-of-life. `readyPct` counts only clean dependencies.
+
+### Connector catalog (`customer-agents/connectors/registry.mjs`)
+Each connector has `id`, `name`, `category` (`Code`, `ITSM`, or `Infrastructure`), `status` (`code-ready` or `planned`), `provides`, `secrets` (names only), `setup` (ordered steps), and `notes`. Secret values never appear in the repo.
+
+### Vendor status and alerts
+`customer-agents/fixtures/vendor-status.json` holds each vendor's incidents. In production, a connector would read these from the vendor's status page API. TPRM alerts now include `vendor-incident` and `vendor-needs-action`.

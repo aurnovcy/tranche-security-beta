@@ -1,0 +1,260 @@
+/* Editorial Intelligence design system, applied to the Tranche Security dashboards.
+   Source: "Editorial Intelligence: Stylistic Guide for an AI-Native PE Cyber-Risk Platform".
+   Rules: no drop shadows, no gradients, radius 0 except filter chips and the global primary CTA,
+   1px hairlines, red reserved for materiality and editorial flags. */
+
+:root {
+  /* Surfaces */
+  --color-canvas: #FFFFFF;
+  --color-paper-warm: #EBE9E0;
+  --color-paper-cool: #F5F5F5;
+  --color-hairline: #D9D9D6;
+
+  /* Ink */
+  --color-ink: #0D0D0D;
+  --color-ink-body: #222222;
+  --color-ink-muted: #595959;
+  --color-ink-subtle: #758D99;
+
+  /* Voltage */
+  --color-signal-red: #E3120B;
+  --color-navy-action: #1F2E7A;
+  --color-navy-hover: #141E52;
+
+  /* Data visualization */
+  --viz-econ-blue: #006BA2;
+  --viz-cyan: #3EBCD2;
+  --viz-teal: #379A8B;
+  --viz-crimson: #DB444B;
+  --viz-amber: #EBB434;
+  --viz-plum: #9A607F;
+  --viz-sand: #D1B07C;
+
+  /* Geometry */
+  --radius-none: 0px;
+  --radius-subtle: 2px;
+  --radius-pill: 20px;
+
+  /* Type stacks. Proprietary faces are replaced by open-source equivalents from the guide. */
+  --font-serif: "Source Serif 4", "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-condensed: "IBM Plex Sans Condensed", "Barlow Condensed", "Arial Narrow", var(--font-sans);
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink-body);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+main { max-width: 1320px; margin: 0 auto; padding: 0 24px 64px; }
+
+/* Masthead: the only place the signal-red flag appears at the top of a page. */
+.masthead { border-top: 1px solid var(--color-hairline); padding: 20px 0 16px; }
+.masthead::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 6px;
+  background: var(--color-signal-red);
+  margin-bottom: 14px;
+}
+.kicker {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-signal-red);
+  margin: 0 0 6px;
+}
+.kicker.neutral { color: var(--color-ink-muted); }
+h1, h2, h3 { font-weight: 400; color: var(--color-ink); margin: 0; }
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+}
+h2 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 21px;
+  letter-spacing: -0.01em;
+}
+.headline {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  margin: 0 0 6px;
+}
+.standfirst { font-size: 16px; line-height: 23px; color: var(--color-ink-muted); margin: 0 0 12px; max-width: 66ch; }
+.muted { color: var(--color-ink-muted); }
+.small { font-size: 13px; line-height: 18px; }
+.source { font-size: 11px; line-height: 15px; color: var(--color-ink-muted); opacity: 0.75; margin-top: 8px; }
+.mono { font-family: var(--font-mono); font-size: 12.5px; }
+.num { font-family: var(--font-condensed); font-variant-numeric: tabular-nums; }
+
+/* Sections and hairlines. Sections are separated by a 1px rule, not a card. */
+.section { padding: 32px 0 8px; border-top: 1px solid var(--color-hairline); margin-top: 32px; }
+.section:first-of-type { border-top: 2px solid var(--color-ink); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.scope { font-family: var(--font-sans); font-size: 12px; color: var(--color-ink-muted); border: 1px solid var(--color-hairline); border-radius: var(--radius-none); padding: 1px 8px; white-space: nowrap; }
+
+/* Two-column editorial layout: lead story plus briefing column, separated by a vertical hairline. */
+.editorial-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; }
+.editorial-grid > .lead { padding-right: 24px; }
+.editorial-grid > .briefing { padding-left: 24px; border-left: 1px solid var(--color-hairline); }
+@media (max-width: 900px) {
+  .editorial-grid { grid-template-columns: 1fr; }
+  .editorial-grid > .lead { padding-right: 0; }
+  .editorial-grid > .briefing { padding-left: 0; border-left: 0; border-top: 1px solid var(--color-hairline); margin-top: 24px; padding-top: 16px; }
+}
+
+/* KPI strip: direct, financial-style figures with a label above. */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: 1px solid var(--color-ink); }
+.figure { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--color-hairline); }
+.figure + .figure { padding-left: 16px; border-left: 1px solid var(--color-hairline); }
+.figure .label { font-size: 12px; color: var(--color-ink-muted); letter-spacing: 0.03em; }
+.figure .value { font-family: var(--font-condensed); font-size: 32px; line-height: 36px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+
+/* Risk tags: sharp rectangles, never colorful pills. */
+.tag {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: var(--radius-none);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tag-material { color: var(--viz-crimson); border: 1px solid var(--viz-crimson); background: var(--color-canvas); }
+.tag-monitored { color: var(--color-ink); background: var(--color-paper-warm); border: 1px solid transparent; }
+.tag-clear { color: var(--color-ink-muted); border: 1px solid var(--color-hairline); background: var(--color-canvas); }
+
+/* Buttons: primary is navy; secondary is outlined. Radius 2px. */
+.btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  padding: 7px 14px;
+  border-radius: var(--radius-subtle);
+  border: 1px solid var(--color-ink);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.btn:hover { background: var(--color-paper-cool); }
+.btn-primary { background: var(--color-navy-action); border-color: var(--color-navy-action); color: #FFFFFF; }
+.btn-primary:hover { background: var(--color-navy-hover); }
+.btn:focus-visible, .tab:focus-visible, select:focus-visible { outline: 2px solid var(--color-navy-action); outline-offset: 2px; }
+
+/* Tabs: editorial sections, not an icon sidebar. */
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--color-hairline); margin-top: 20px; flex-wrap: wrap; }
+.tab {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  padding: 10px 0 9px;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab[aria-selected="true"] { color: var(--color-navy-action); border-bottom-color: var(--color-navy-action); }
+.tab:hover { color: var(--color-ink); }
+
+/* Data tables: uppercase condensed column headers, hairline rows, no zebra striping, no vertical borders. */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  font-family: var(--font-condensed);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-muted);
+  text-align: left;
+  padding: 6px 10px 6px 0;
+  border-top: 1px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-ink);
+  white-space: nowrap;
+}
+td {
+  padding: 12px 10px 12px 0;
+  border-bottom: 1px solid var(--color-hairline);
+  vertical-align: top;
+  color: var(--color-ink-body);
+}
+td.num, th.num { text-align: right; font-family: var(--font-condensed); font-variant-numeric: tabular-nums; }
+tr.total td { border-top: 1px solid var(--color-ink); font-weight: 600; color: var(--color-ink); }
+
+/* Bars: horizontal only, hairline track, no axis box. */
+.bar-row { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) 110px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-hairline); }
+.bar-track { height: 10px; background: var(--color-paper-cool); position: relative; }
+.bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--viz-econ-blue); }
+.bar-fill.flag { background: var(--viz-crimson); }
+.bar-fill.amber { background: var(--viz-amber); }
+.bar-fill.teal { background: var(--viz-teal); }
+.bar-value { text-align: right; font-family: var(--font-condensed); font-variant-numeric: tabular-nums; }
+
+/* Stacked readiness bar for fleet views. */
+.stack { display: flex; height: 14px; width: 100%; background: var(--color-paper-cool); }
+.stack > span { display: block; height: 100%; }
+.stack .ready { background: var(--viz-teal); }
+.stack .partial { background: var(--viz-amber); }
+.stack .remediate { background: var(--viz-crimson); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--color-ink-muted); margin: 6px 0 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+
+/* Briefing list: short bulletins, each with a hairline above. */
+.bulletins { list-style: none; padding: 0; margin: 0; }
+.bulletins li { padding: 12px 0; border-top: 1px solid var(--color-hairline); }
+.bulletins li:first-child { border-top: 0; padding-top: 0; }
+
+/* Connector cards: flat, hairline-bounded, with numbered setup steps. */
+.connectors { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 24px; }
+.connector { border-top: 1px solid var(--color-ink); padding: 14px 0 20px; }
+.connector h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 600; line-height: 26px; margin-bottom: 4px; }
+.connector ol { padding-left: 20px; margin: 8px 0 0; }
+.connector ol li { margin-bottom: 6px; font-size: 14px; }
+.connector details summary { cursor: pointer; font-weight: 600; color: var(--color-navy-action); font-size: 14px; margin-top: 10px; }
+.secret { font-family: var(--font-mono); font-size: 12px; background: var(--color-paper-cool); padding: 0 4px; }
+
+/* Print: strip navigation, keep the masthead footer. */
+@media print {
+  .tabs, .btn, select, .no-print { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .section { break-inside: avoid; }
+  body::after { content: "Confidential. Prepared for the Investment Committee. Generated " attr(data-generated); display: block; font-size: 10px; color: var(--color-ink-muted); margin-top: 24px; }
+}
+
+/* Phone width. */
+@media (max-width: 600px) {
+  main { padding: 0 16px 48px; }
+  h1 { font-size: 26px; line-height: 32px; }
+  .bar-row { grid-template-columns: 1fr 90px; }
+  .bar-row .bar-label { grid-column: 1 / -1; }
+  .bar-row .bar-track { grid-column: 1; }
+  .bar-row .bar-value { grid-column: 2; }
+  .figure + .figure { padding-left: 0; border-left: 0; }
+}

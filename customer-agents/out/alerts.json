@@ -27,6 +27,24 @@
       "companies": [
         "pc-001"
       ]
+    },
+    {
+      "severity": "medium",
+      "vendor": "Matt Zabriskie and contributors",
+      "type": "vendor-incident",
+      "message": "Matt Zabriskie and contributors has an open incident: Package registry mirror degraded for installs (investigating, started 2026-11-28T14:00:00Z). Check each linked company's fallback before the next release.",
+      "companies": [
+        "pc-001"
+      ]
+    },
+    {
+      "severity": "medium",
+      "vendor": "Community maintainers",
+      "type": "vendor-needs-action",
+      "message": "Community maintainers supplies dependencies that need action at 1 company. End of life: request. Choose a supported successor. The owning team decides which.",
+      "companies": [
+        "pc-001"
+      ]
     }
   ]
 }

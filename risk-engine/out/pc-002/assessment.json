@@ -56,5 +56,108 @@
       "priority": 0.3
     }
   ],
-  "vulnerablePurls": []
+  "vulnerablePurls": [],
+  "dependencies": {
+    "total": 3,
+    "clean": 2,
+    "fixable": 1,
+    "noFixPath": 0,
+    "eol": 0,
+    "readyPct": 67
+  },
+  "vendors": [
+    {
+      "vendor": "Fastify maintainers",
+      "components": [
+        "fastify@4.26.0"
+      ],
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "internet-facing",
+          "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+        },
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "node-postgres contributors",
+      "components": [
+        "pg@8.11.3"
+      ],
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "Unknown supplier",
+      "components": [
+        "@northwind/tracking-sdk@1.4.2"
+      ],
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    }
+  ],
+  "crypto": {
+    "endpointCount": 2,
+    "ready": 1,
+    "partial": 1,
+    "remediate": 0,
+    "readyPct": 50,
+    "pqcPlanned": 2,
+    "endpoints": [
+      {
+        "location": "track.northwind-logistics.example",
+        "exposure": "internet",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 4096,
+          "expiresAt": "2027-03-15T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": [
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "ops.northwind-logistics.example",
+        "exposure": "internal",
+        "tls": "1.2",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 2048,
+          "expiresAt": "2026-12-20T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-128-CBC"
+        ],
+        "readiness": "partial",
+        "steps": [
+          "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+          "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+          "Renew the certificate; it expires in 21 days",
+          "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305"
+        ]
+      }
+    ]
+  }
 }

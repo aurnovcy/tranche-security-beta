@@ -130,5 +130,147 @@
   ],
   "vulnerablePurls": [
     "pkg:npm/axios@0.21.1"
-  ]
+  ],
+  "dependencies": {
+    "total": 5,
+    "clean": 1,
+    "fixable": 3,
+    "noFixPath": 0,
+    "eol": 1,
+    "readyPct": 20
+  },
+  "vendors": [
+    {
+      "vendor": "Community maintainers",
+      "components": [
+        "request@2.88.2"
+      ],
+      "criticalComponents": 0,
+      "tier": "act",
+      "options": [
+        {
+          "kind": "end-of-life",
+          "text": "End of life: request. Choose a supported successor. The owning team decides which."
+        },
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "Matt Zabriskie and contributors",
+      "components": [
+        "axios@0.21.1"
+      ],
+      "criticalComponents": 1,
+      "tier": "watch",
+      "options": [
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "OpenJS Foundation",
+      "components": [
+        "express@4.17.1",
+        "lodash@4.17.20"
+      ],
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "internet-facing",
+          "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+        },
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    },
+    {
+      "vendor": "Unknown supplier",
+      "components": [
+        "@acme/logger@2.1.0"
+      ],
+      "criticalComponents": 0,
+      "tier": "stable",
+      "options": [
+        {
+          "kind": "pin",
+          "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+        }
+      ]
+    }
+  ],
+  "crypto": {
+    "endpointCount": 3,
+    "ready": 0,
+    "partial": 1,
+    "remediate": 2,
+    "readyPct": 0,
+    "pqcPlanned": 3,
+    "endpoints": [
+      {
+        "location": "portal.acme-health.example",
+        "exposure": "internet",
+        "tls": "1.2",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 2048,
+          "expiresAt": "2027-06-01T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "partial",
+        "steps": [
+          "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+          "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "api.acme-health.example",
+        "exposure": "internet",
+        "tls": "1.0",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 1024,
+          "expiresAt": "2026-12-10T00:00:00Z"
+        },
+        "ciphers": [
+          "3DES"
+        ],
+        "readiness": "remediate",
+        "steps": [
+          "Disable TLS 1.0 and require TLS 1.2 or higher",
+          "Re-issue the certificate with an RSA key of at least 2048 bits (3072 preferred)",
+          "Renew the certificate; it expires in 11 days",
+          "Remove broken ciphers such as 3DES from the cipher list",
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "internal.acme-health.example",
+        "exposure": "internal",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "ECDSA",
+          "bits": 256,
+          "expiresAt": "2026-11-01T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-128-GCM"
+        ],
+        "readiness": "remediate",
+        "steps": [
+          "Replace the expired certificate"
+        ]
+      }
+    ]
+  }
 }

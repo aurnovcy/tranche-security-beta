@@ -1,0 +1,18 @@
+{
+  "_note": "Fictional status feed. In production this would come from each vendor's status page API.",
+  "vendors": {
+    "OpenJS Foundation": {
+      "incidents": []
+    },
+    "Matt Zabriskie and contributors": {
+      "incidents": [
+        {
+          "title": "Package registry mirror degraded for installs",
+          "impact": "minor",
+          "status": "investigating",
+          "startedAt": "2026-11-28T14:00:00Z"
+        }
+      ]
+    }
+  }
+}

@@ -14,3 +14,9 @@ npm install
 npm run dev
 ```
 Then open http://localhost:5173.
+
+## Run the platform (login, demos, onboarding)
+```
+node platform/dev-server.mjs
+```
+Then open http://localhost:8787. See `platform/README.md`, and `platform/DEPLOY.md` to put it on a Cloudflare domain.

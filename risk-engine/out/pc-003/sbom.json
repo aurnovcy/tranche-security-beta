@@ -1,0 +1,36 @@
+{
+  "components": [
+    {
+      "name": "express",
+      "version": "4.17.1",
+      "purl": "pkg:npm/express@4.17.1",
+      "supplier": "OpenJS Foundation",
+      "exposure": "internet",
+      "license": "MIT"
+    },
+    {
+      "name": "lodash",
+      "version": "4.17.21",
+      "purl": "pkg:npm/lodash@4.17.21",
+      "supplier": "OpenJS Foundation",
+      "exposure": "internal",
+      "license": "MIT"
+    },
+    {
+      "name": "jsonwebtoken",
+      "version": "8.5.1",
+      "purl": "pkg:npm/jsonwebtoken@8.5.1",
+      "supplier": "Auth0 maintainers",
+      "exposure": "internet",
+      "license": "MIT"
+    },
+    {
+      "name": "pg",
+      "version": "8.11.3",
+      "purl": "pkg:npm/pg@8.11.3",
+      "supplier": "node-postgres contributors",
+      "exposure": "internal",
+      "license": "MIT"
+    }
+  ]
+}

@@ -132,3 +132,10 @@ Each connector has `id`, `name`, `category` (`Code`, `ITSM`, or `Infrastructure`
 
 ### Vendor status and alerts
 `customer-agents/fixtures/vendor-status.json` holds each vendor's incidents. In production, a connector would read these from the vendor's status page API. TPRM alerts now include `vendor-incident` and `vendor-needs-action`.
+
+### Platform additions (proposed)
+- **`portfolioView`** (`risk-engine/src/portfolio.mjs`): computed from `CompanyAssessment[]`. Returns `companyCount`, `averageOverall`, `materialCount`, `suppliers[]` (vendor, share, companies, needsAction), `sharedComponents[]` (component, vendor, companies, critical), `crypto` and `dependencies` fleet totals, and a `ledger[]` sorted by overall risk.
+- **Workspace storage** (platform): per company, `{ meta, sbom, cbom, vulns, updatedAt }`. The assessment is recomputed on each read, so certificate expiry stays current. `meta` holds `name`, `sector`, `internetFacing[]`, and `suppliers{}`.
+- **Scoring change:** components with no recorded supplier now produce one grouped action, capped at 25 raw points in total, so a large lockfile with no supplier data cannot saturate the score.
+- **Lockfile parsing:** workspace folders, linked packages, and entries without a version are skipped, because they are the customer's own code.
+

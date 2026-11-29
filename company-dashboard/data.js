@@ -256,6 +256,7 @@ window.TRANCHE_DATA = {
             "components": [
               "request@2.88.2"
             ],
+            "componentCount": 1,
             "criticalComponents": 0,
             "tier": "act",
             "options": [
@@ -274,6 +275,7 @@ window.TRANCHE_DATA = {
             "components": [
               "axios@0.21.1"
             ],
+            "componentCount": 1,
             "criticalComponents": 1,
             "tier": "watch",
             "options": [
@@ -289,6 +291,7 @@ window.TRANCHE_DATA = {
               "express@4.17.1",
               "lodash@4.17.20"
             ],
+            "componentCount": 2,
             "criticalComponents": 0,
             "tier": "stable",
             "options": [
@@ -307,6 +310,7 @@ window.TRANCHE_DATA = {
             "components": [
               "@acme/logger@2.1.0"
             ],
+            "componentCount": 1,
             "criticalComponents": 0,
             "tier": "stable",
             "options": [
@@ -499,6 +503,562 @@ window.TRANCHE_DATA = {
     },
     {
       "assessment": {
+        "companyId": "pc-003",
+        "name": "Harbor Financial Services",
+        "sector": "Financial services",
+        "generatedAt": "2026-11-29T00:00:00.000Z",
+        "scores": {
+          "software": 17,
+          "crypto": 18.1,
+          "overall": 18,
+          "band": "low"
+        },
+        "actions": [
+          {
+            "id": "sw-vuln:pkg:npm/jsonwebtoken@8.5.1",
+            "area": "software",
+            "title": "jsonwebtoken 8.5.1 has 1 known vulnerability",
+            "action": "Upgrade jsonwebtoken to 9.0.0",
+            "effort": "low",
+            "scoreReduction": 6.5,
+            "priority": 6.5
+          },
+          {
+            "id": "cr-expiring:batch.harbor-financial.example",
+            "area": "crypto",
+            "title": "Certificate at batch.harbor-financial.example expires in 19 days",
+            "action": "Renew the certificate at batch.harbor-financial.example before it expires",
+            "effort": "low",
+            "scoreReduction": 3.9,
+            "priority": 3.9
+          },
+          {
+            "id": "sw-vuln:pkg:npm/express@4.17.1",
+            "area": "software",
+            "title": "express 4.17.1 has 1 known vulnerability",
+            "action": "Upgrade express to 4.18.2",
+            "effort": "low",
+            "scoreReduction": 2.5,
+            "priority": 2.5
+          },
+          {
+            "id": "cr-pqc:online.harbor-financial.example",
+            "area": "crypto",
+            "title": "RSA key at online.harbor-financial.example is vulnerable to future quantum attacks",
+            "action": "Add online.harbor-financial.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 1.5,
+            "priority": 0.5
+          },
+          {
+            "id": "cr-pqc:payments.harbor-financial.example",
+            "area": "crypto",
+            "title": "ECDSA key at payments.harbor-financial.example is vulnerable to future quantum attacks",
+            "action": "Add payments.harbor-financial.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 1.5,
+            "priority": 0.5
+          },
+          {
+            "id": "cr-pqc:batch.harbor-financial.example",
+            "area": "crypto",
+            "title": "RSA key at batch.harbor-financial.example is vulnerable to future quantum attacks",
+            "action": "Add batch.harbor-financial.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.7,
+            "priority": 0.2
+          }
+        ],
+        "vulnerablePurls": [],
+        "dependencies": {
+          "total": 4,
+          "clean": 2,
+          "fixable": 2,
+          "noFixPath": 0,
+          "eol": 0,
+          "readyPct": 50
+        },
+        "vendors": [
+          {
+            "vendor": "Auth0 maintainers",
+            "components": [
+              "jsonwebtoken@8.5.1"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "internet-facing",
+                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "node-postgres contributors",
+            "components": [
+              "pg@8.11.3"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "OpenJS Foundation",
+            "components": [
+              "express@4.17.1",
+              "lodash@4.17.21"
+            ],
+            "componentCount": 2,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "internet-facing",
+                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          }
+        ],
+        "crypto": {
+          "endpointCount": 3,
+          "ready": 1,
+          "partial": 2,
+          "remediate": 0,
+          "readyPct": 33,
+          "pqcPlanned": 3,
+          "endpoints": [
+            {
+              "location": "online.harbor-financial.example",
+              "exposure": "internet",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-02-10T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM",
+                "AES-128-CBC"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "payments.harbor-financial.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-05-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "batch.harbor-financial.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2026-12-18T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Renew the certificate; it expires in 19 days"
+              ]
+            }
+          ]
+        }
+      },
+      "sbom": {
+        "components": [
+          {
+            "name": "express",
+            "version": "4.17.1",
+            "purl": "pkg:npm/express@4.17.1",
+            "supplier": "OpenJS Foundation",
+            "exposure": "internet",
+            "license": "MIT"
+          },
+          {
+            "name": "lodash",
+            "version": "4.17.21",
+            "purl": "pkg:npm/lodash@4.17.21",
+            "supplier": "OpenJS Foundation",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "jsonwebtoken",
+            "version": "8.5.1",
+            "purl": "pkg:npm/jsonwebtoken@8.5.1",
+            "supplier": "Auth0 maintainers",
+            "exposure": "internet",
+            "license": "MIT"
+          },
+          {
+            "name": "pg",
+            "version": "8.11.3",
+            "purl": "pkg:npm/pg@8.11.3",
+            "supplier": "node-postgres contributors",
+            "exposure": "internal",
+            "license": "MIT"
+          }
+        ]
+      },
+      "cbom": {
+        "cryptoAssets": [
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "online.harbor-financial.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-02-10T00:00:00Z",
+            "location": "online.harbor-financial.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "online.harbor-financial.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-128-CBC",
+            "location": "online.harbor-financial.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "payments.harbor-financial.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-05-01T00:00:00Z",
+            "location": "payments.harbor-financial.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "payments.harbor-financial.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "batch.harbor-financial.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2026-12-18T00:00:00Z",
+            "location": "batch.harbor-financial.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "batch.harbor-financial.example",
+            "exposure": "internal"
+          }
+        ]
+      }
+    },
+    {
+      "assessment": {
+        "companyId": "pc-004",
+        "name": "Lumen Retail",
+        "sector": "Retail",
+        "generatedAt": "2026-11-29T00:00:00.000Z",
+        "scores": {
+          "software": 33,
+          "crypto": 7.7,
+          "overall": 22,
+          "band": "low"
+        },
+        "actions": [
+          {
+            "id": "sw-vuln:pkg:npm/axios@0.21.1",
+            "area": "software",
+            "title": "axios 0.21.1 has 1 known vulnerability",
+            "action": "Upgrade axios to 0.21.4",
+            "effort": "low",
+            "scoreReduction": 14.6,
+            "priority": 14.6
+          },
+          {
+            "id": "sw-vuln:pkg:npm/lodash@4.17.20",
+            "area": "software",
+            "title": "lodash 4.17.20 has 1 known vulnerability",
+            "action": "Upgrade lodash to 4.17.21",
+            "effort": "low",
+            "scoreReduction": 2.5,
+            "priority": 2.5
+          },
+          {
+            "id": "cr-pqc:shop.lumen-retail.example",
+            "area": "crypto",
+            "title": "ECDSA key at shop.lumen-retail.example is vulnerable to future quantum attacks",
+            "action": "Add shop.lumen-retail.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 1.7,
+            "priority": 0.6
+          },
+          {
+            "id": "cr-pqc:checkout.lumen-retail.example",
+            "area": "crypto",
+            "title": "ECDSA key at checkout.lumen-retail.example is vulnerable to future quantum attacks",
+            "action": "Add checkout.lumen-retail.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 1.7,
+            "priority": 0.6
+          }
+        ],
+        "vulnerablePurls": [
+          "pkg:npm/axios@0.21.1"
+        ],
+        "dependencies": {
+          "total": 4,
+          "clean": 2,
+          "fixable": 2,
+          "noFixPath": 0,
+          "eol": 0,
+          "readyPct": 50
+        },
+        "vendors": [
+          {
+            "vendor": "Matt Zabriskie and contributors",
+            "components": [
+              "axios@0.21.1"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 1,
+            "tier": "watch",
+            "options": [
+              {
+                "kind": "internet-facing",
+                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "OpenJS Foundation",
+            "components": [
+              "express@4.18.2",
+              "lodash@4.17.20"
+            ],
+            "componentCount": 2,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "internet-facing",
+                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Stripe, Inc.",
+            "components": [
+              "stripe@12.0.0"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          }
+        ],
+        "crypto": {
+          "endpointCount": 2,
+          "ready": 2,
+          "partial": 0,
+          "remediate": 0,
+          "readyPct": 100,
+          "pqcPlanned": 2,
+          "endpoints": [
+            {
+              "location": "shop.lumen-retail.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-08-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "checkout.lumen-retail.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-08-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            }
+          ]
+        }
+      },
+      "sbom": {
+        "components": [
+          {
+            "name": "express",
+            "version": "4.18.2",
+            "purl": "pkg:npm/express@4.18.2",
+            "supplier": "OpenJS Foundation",
+            "exposure": "internet",
+            "license": "MIT"
+          },
+          {
+            "name": "lodash",
+            "version": "4.17.20",
+            "purl": "pkg:npm/lodash@4.17.20",
+            "supplier": "OpenJS Foundation",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "axios",
+            "version": "0.21.1",
+            "purl": "pkg:npm/axios@0.21.1",
+            "supplier": "Matt Zabriskie and contributors",
+            "exposure": "internet",
+            "license": "MIT"
+          },
+          {
+            "name": "stripe",
+            "version": "12.0.0",
+            "purl": "pkg:npm/stripe@12.0.0",
+            "supplier": "Stripe, Inc.",
+            "exposure": "internal",
+            "license": "MIT"
+          }
+        ]
+      },
+      "cbom": {
+        "cryptoAssets": [
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "shop.lumen-retail.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-08-01T00:00:00Z",
+            "location": "shop.lumen-retail.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "shop.lumen-retail.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "checkout.lumen-retail.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-08-01T00:00:00Z",
+            "location": "checkout.lumen-retail.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "checkout.lumen-retail.example",
+            "exposure": "internet"
+          }
+        ]
+      }
+    },
+    {
+      "assessment": {
         "companyId": "pc-002",
         "name": "Northwind Logistics",
         "sector": "Logistics",
@@ -571,6 +1131,7 @@ window.TRANCHE_DATA = {
             "components": [
               "fastify@4.26.0"
             ],
+            "componentCount": 1,
             "criticalComponents": 0,
             "tier": "stable",
             "options": [
@@ -589,6 +1150,7 @@ window.TRANCHE_DATA = {
             "components": [
               "pg@8.11.3"
             ],
+            "componentCount": 1,
             "criticalComponents": 0,
             "tier": "stable",
             "options": [
@@ -603,6 +1165,7 @@ window.TRANCHE_DATA = {
             "components": [
               "@northwind/tracking-sdk@1.4.2"
             ],
+            "componentCount": 1,
             "criticalComponents": 0,
             "tier": "stable",
             "options": [

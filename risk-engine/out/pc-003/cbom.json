@@ -1,0 +1,73 @@
+{
+  "cryptoAssets": [
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.2",
+      "location": "online.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 2048,
+      "expiresAt": "2027-02-10T00:00:00Z",
+      "location": "online.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "online.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-128-CBC",
+      "location": "online.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "payments.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-05-01T00:00:00Z",
+      "location": "payments.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "payments.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.2",
+      "location": "batch.harbor-financial.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 2048,
+      "expiresAt": "2026-12-18T00:00:00Z",
+      "location": "batch.harbor-financial.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "batch.harbor-financial.example",
+      "exposure": "internal"
+    }
+  ]
+}

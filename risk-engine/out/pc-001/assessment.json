@@ -145,6 +145,7 @@
       "components": [
         "request@2.88.2"
       ],
+      "componentCount": 1,
       "criticalComponents": 0,
       "tier": "act",
       "options": [
@@ -163,6 +164,7 @@
       "components": [
         "axios@0.21.1"
       ],
+      "componentCount": 1,
       "criticalComponents": 1,
       "tier": "watch",
       "options": [
@@ -178,6 +180,7 @@
         "express@4.17.1",
         "lodash@4.17.20"
       ],
+      "componentCount": 2,
       "criticalComponents": 0,
       "tier": "stable",
       "options": [
@@ -196,6 +199,7 @@
       "components": [
         "@acme/logger@2.1.0"
       ],
+      "componentCount": 1,
       "criticalComponents": 0,
       "tier": "stable",
       "options": [

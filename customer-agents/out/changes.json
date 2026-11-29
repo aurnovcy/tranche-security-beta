@@ -14,6 +14,30 @@
       "resolvedFixes": []
     },
     {
+      "companyId": "pc-003",
+      "name": "Harbor Financial Services",
+      "status": "updated",
+      "overallBefore": 18,
+      "overallAfter": 18,
+      "overallChange": 0,
+      "bandBefore": "low",
+      "bandAfter": "low",
+      "newFixes": [],
+      "resolvedFixes": []
+    },
+    {
+      "companyId": "pc-004",
+      "name": "Lumen Retail",
+      "status": "updated",
+      "overallBefore": 22,
+      "overallAfter": 22,
+      "overallChange": 0,
+      "bandBefore": "low",
+      "bandAfter": "low",
+      "newFixes": [],
+      "resolvedFixes": []
+    },
+    {
       "companyId": "pc-002",
       "name": "Northwind Logistics",
       "status": "updated",

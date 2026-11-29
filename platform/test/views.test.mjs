@@ -1,0 +1,229 @@
+// Run from the repo root:  node --test platform/test/views.test.mjs
+// Runs the real browser scripts (ui.js, dossier.js, portfolio.js, app.js) against the real Worker,
+// using a minimal fake DOM. It catches runtime errors and checks what each account sees.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { build } from "../build.mjs";
+import { ROOT } from "../../risk-engine/src/assess.mjs";
+import { installDom, findAll, byText, textOf, until } from "./dom-shim.mjs";
+
+build();
+const { default: worker } = await import("../worker/index.mjs");
+const { MemoryKV } = await import("../dev/memory-kv.mjs");
+
+const ORIGIN = "https://app.test";
+const SECRET = "s".repeat(40);
+const fixture = (c, f) => readFileSync(join(ROOT, "risk-engine", "fixtures", c, f), "utf8");
+const jsonFile = (text) => ({ text: async () => text });
+
+function makeEnv() {
+  return {
+    DATA: new MemoryKV(), SESSION_SECRET: SECRET, DEMO_PASSWORD: "demo-pass-123", SIGNUP_CODE: "invite-123",
+    ASSETS: { fetch: async () => new Response("asset") },
+  };
+}
+
+/** No visible "null", "undefined", or "NaN" anywhere on the page. */
+function assertClean(root, label = "page") {
+  const t = textOf(root);
+  for (const bad of ["null", "undefined", "NaN", "[object"]) assert.ok(!t.includes(bad), `${label} shows "${bad}"`);
+}
+
+let counter = 0;
+/** Boots the app as the given user and returns the fake root element. */
+async function boot(env, cookie) {
+  const root = installDom("app");
+  const redirects = [];
+  globalThis.location = { assign: (to) => redirects.push(to) };
+  globalThis.fetch = async (path, init = {}) => {
+    const headers = { ...(init.headers ?? {}), Cookie: cookie };
+    if ((init.method ?? "GET") !== "GET") headers.Origin = ORIGIN;
+    return worker.fetch(new Request(ORIGIN + path, { method: init.method ?? "GET", headers, body: init.body }), env);
+  };
+  const base = join(ROOT, "platform", "public");
+  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
+  for (const f of files) await import(`${f}?run=${++counter}`);
+  return { root, redirects };
+}
+
+async function login(env, email, password) {
+  const res = await worker.fetch(new Request(ORIGIN + "/api/login", { method: "POST", headers: { "Content-Type": "application/json", Origin: ORIGIN }, body: JSON.stringify({ email, password }) }), env);
+  assert.equal(res.status, 200);
+  return res.headers.getSetCookie()[0].split(";")[0];
+}
+async function signup(env, kind, email, orgName) {
+  const res = await worker.fetch(new Request(ORIGIN + "/api/signup", { method: "POST", headers: { "Content-Type": "application/json", Origin: ORIGIN }, body: JSON.stringify({ kind, orgName, sector: "Healthcare", email, password: "a-long-password-1", inviteCode: "invite-123" }) }), env);
+  assert.equal(res.status, 201);
+  return res.headers.getSetCookie()[0].split(";")[0];
+}
+
+test("demo PE: guidance on sign-in, then the portfolio view, then a dossier", async () => {
+  const env = makeEnv();
+  const { root } = await boot(env, await login(env, "demo-pe@demo.tranche.example", "demo-pass-123"));
+  await until(() => textOf(root).includes("Portfolio ledger"));
+
+  const text = textOf(root);
+  assert.match(text, /Demo · Portfolio view/);
+  assert.match(text, /Three of four portcos depend on one supplier/);
+  assert.match(text, /3 of 4 portcos depend on OpenJS Foundation/);
+  assert.match(text, /Supplier breach scenario/);
+  assert.match(text, /axios@0\.21\.1/);
+  assert.match(text, /Critical vulnerability/);
+  assert.match(text, /Fund III \(demo\)/);
+  assert.ok(!findAll(root, (n) => n.tag === "form").length, "demo accounts have no upload form");
+  assertClean(root, "portfolio view");
+
+  // The ledger lists all four portcos, highest risk first.
+  const names = ["Acme Health", "Lumen Retail", "Harbor Financial Services", "Northwind Logistics"];
+  const ledger = findAll(root, (n) => n.tag === "table")[0];
+  const rows = findAll(ledger, (n) => n.tag === "tr").slice(1);
+  assert.equal(rows.length, 4);
+  names.forEach((name, i) => assert.ok(textOf(rows[i]).startsWith(name), `${name} at row ${i}`));
+
+  // The guide can be closed and reopened.
+  await byText(root, "button", "Close guide").fire("click");
+  await until(() => !textOf(root).includes("Close guide"));
+  assert.ok(byText(root, "button", "Demo guide"));
+
+  // Open Acme's dossier from the ledger.
+  await byText(rows[0], "button", "Acme Health").fire("click");
+  await until(() => textOf(root).includes("Acme Health: 55 of 100, high risk"));
+  assert.match(textOf(root), /Back to portfolio/);
+  assert.match(textOf(root), /Upgrade axios to 0\.21\.4/);
+  assertClean(root, "PE dossier");
+  await byText(root, "button", "← Back to portfolio").fire("click");
+  await until(() => textOf(root).includes("Portfolio ledger"));
+});
+
+test("demo company: dossier with a portco picker and all four tabs", async () => {
+  const env = makeEnv();
+  const { root } = await boot(env, await login(env, "demo-company@demo.tranche.example", "demo-pass-123"));
+  await until(() => textOf(root).includes("Acme Health: 55 of 100"));
+  assert.match(textOf(root), /Demo · Portco view/);
+
+  for (const [tab, expected] of [["Dependencies", "Supplier resilience"], ["Crypto readiness", "Fleet readiness"], ["Connectors", "Connect data sources"]]) {
+    await byText(root, "button", tab).fire("click");
+    const panel = findAll(root, (n) => n.tag === "section" && n.attrs.role === "tabpanel" && !n.hidden)[0];
+    assert.match(textOf(panel), new RegExp(expected), tab);
+  }
+  assertClean(root, "company dossier");
+  const crypto = findAll(root, (n) => n.attrs?.id === "panel-crypto")[0];
+  assert.match(textOf(crypto), /2 endpoints need remediation/);
+  assert.match(textOf(crypto), /Modernization program/);
+  const connectors = findAll(root, (n) => n.attrs?.id === "panel-connectors")[0];
+  for (const name of ["GitHub", "ServiceNow", "AWS", "Azure", "Google Cloud"]) assert.match(textOf(connectors), new RegExp(name));
+
+  // Switch to the second company.
+  const picker = findAll(root, (n) => n.tag === "select")[0];
+  picker.value = "1";
+  await picker.fire("change");
+  assert.match(textOf(root), /Northwind Logistics: 9 of 100, low risk/);
+});
+
+test("a new company is guided through onboarding and lands on a scored dossier", async () => {
+  const env = makeEnv();
+  const { root } = await boot(env, await signup(env, "company", "ceo@newco.example", "NewCo Health"));
+  await until(() => textOf(root).includes("Set up NewCo Health"));
+
+  assert.match(textOf(root), /Produce your crypto inputs/);
+  assert.match(textOf(root), /scan-tls\.mjs/);
+  assert.match(textOf(root), /Connect a data source/);
+  assert.ok(!textOf(root).includes("Demo guide"));
+  const todo = findAll(root, (n) => n.tag === "span" && n.className.includes("tag") && textOf(n) === "To do");
+  assert.ok(todo.length >= 3);
+
+  // Fill the form the way a browser would, with files.
+  const form = findAll(root, (n) => n.tag === "form")[0];
+  const fileInputs = findAll(form, (n) => n.tag === "input" && n.attrs.type === "file");
+  assert.equal(fileInputs.length, 3);
+  fileInputs[0].files = [jsonFile(fixture("acme-health", "package-lock.json"))];
+  fileInputs[1].files = [jsonFile(fixture("acme-health", "tls-scan.json"))];
+  fileInputs[2].files = [jsonFile(fixture("acme-health", "vulns.json"))];
+  await form.fire("submit");
+
+  await until(() => /NewCo Health: \d+ of 100/.test(textOf(root)));
+  assert.match(textOf(root), /Upgrade axios/);
+  assert.ok(!textOf(root).includes("No software bill of materials yet"));
+  assertClean(root, "scored new company");
+});
+
+test("a bad upload shows the server's message and keeps the form usable", async () => {
+  const env = makeEnv();
+  const { root } = await boot(env, await signup(env, "company", "ceo@newco.example", "NewCo"));
+  await until(() => textOf(root).includes("Set up NewCo"));
+  const form = findAll(root, (n) => n.tag === "form")[0];
+  const [software] = findAll(form, (n) => n.tag === "input" && n.attrs.type === "file");
+  software.files = [jsonFile(JSON.stringify({ lockfileVersion: 1, dependencies: {} }))];
+  await form.fire("submit");
+  const error = findAll(form, (n) => n.className === "form-error")[0];
+  assert.match(textOf(error), /not recognized/);
+  software.files = [jsonFile("{ nope")];
+  await form.fire("submit");
+  assert.match(textOf(error), /not valid JSON/);
+  const button = findAll(form, (n) => n.tag === "button")[0];
+  assert.equal(button.disabled, false);
+});
+
+test("a coverage notice appears when a company has no vulnerability data", async () => {
+  const env = makeEnv();
+  const { root } = await boot(env, await signup(env, "company", "ceo@newco.example", "NewCo"));
+  await until(() => textOf(root).includes("Set up NewCo"));
+  const form = findAll(root, (n) => n.tag === "form")[0];
+  const [software] = findAll(form, (n) => n.tag === "input" && n.attrs.type === "file");
+  software.files = [jsonFile(fixture("harbor-financial", "package-lock.json"))];
+  await form.fire("submit");
+  await until(() => textOf(root).includes("NewCo: "));
+  assert.match(textOf(root), /No vulnerability data attached/);
+  assert.match(textOf(root), /No TLS scan yet/);
+  assertClean(root, "partial-coverage company");
+});
+
+test("a new PE firm adds companies and reads the portfolio view", async () => {
+  const env = makeEnv();
+  const { root } = await boot(env, await signup(env, "pe", "partner@fund.example", "Fund V"));
+  await until(() => textOf(root).includes("Set up Fund V"));
+  assert.match(textOf(root), /Add your first portfolio company/);
+
+  for (const [name, dir] of [["Acme", "acme-health"], ["Harbor", "harbor-financial"], ["Lumen", "lumen-retail"]]) {
+    const form = findAll(root, (n) => n.tag === "form")[0];
+    const inputs = findAll(form, (n) => n.tag === "input");
+    inputs.find((n) => n.attrs.type === "text" && n.attrs.maxlength === "80").value = name;
+    const files = inputs.filter((n) => n.attrs.type === "file");
+    files[0].files = [jsonFile(fixture(dir, "package-lock.json"))];
+    files[1].files = [jsonFile(fixture(dir, "tls-scan.json"))];
+    files[2].files = [jsonFile(fixture(dir, "vulns.json"))];
+    const suppliers = findAll(form, (n) => n.tag === "textarea")[0];
+    suppliers.value = Object.entries(JSON.parse(fixture(dir, "meta.json")).suppliers).map(([k, v]) => `${k} = ${v}`).join("\n");
+    await form.fire("submit");
+    await until(() => textOf(root).includes("Portfolio ledger"));
+    if (name !== "Lumen") await byText(root, "button", "Add a company").fire("click");
+  }
+  assert.match(textOf(root), /Fund V/);
+  assert.match(textOf(root), /3 of 3 portcos depend on OpenJS Foundation/);
+  assertClean(root, "new PE portfolio");
+  assert.match(textOf(root), /Acme/);
+  assert.ok(!textOf(root).includes("Demo guide"));
+});
+
+test("the app sends a signed-out visitor to the login page", async () => {
+  const env = makeEnv();
+  const { redirects } = await boot(env, "tr_session=bad.token");
+  await until(() => redirects.length > 0);
+  assert.equal(redirects[0], "/login");
+});
+
+test("the standalone local dashboard still renders from data.js", async () => {
+  const root = installDom("root");
+  globalThis.window = globalThis;
+  new Function("window", readFileSync(join(ROOT, "company-dashboard", "data.js"), "utf8"))(globalThis);
+  assert.ok(globalThis.TRANCHE_DATA.companies.length >= 4);
+  for (const f of [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "dossier.js"), join(ROOT, "company-dashboard", "local.js")]) {
+    await import(`${f}?local=${++counter}`);
+  }
+  assert.match(textOf(root), /Acme Health: 55 of 100, high risk/);
+  assert.match(textOf(root), /Export board packet/);
+  assertClean(root, "local dashboard");
+  delete globalThis.TRANCHE_DATA;
+});

@@ -1,0 +1,29 @@
+# Cloudflare Worker config for the Tranche Security platform. Steps are in DEPLOY.md.
+name = "tranche-security"
+main = "worker/index.mjs"
+compatibility_date = "2025-09-01"
+
+# The Worker runs first for every request, so no page or script is served without a session check.
+# html_handling "none" serves exact file paths. The Worker maps /login to login.html itself.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+
+# Accounts, workspaces, and login rate limits. Create it with:  npx wrangler kv namespace create DATA
+# then paste the id it prints in place of the placeholder below.
+[[kv_namespaces]]
+binding = "DATA"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Custom domain. Uncomment and set your hostname, or add it in the dashboard instead.
+# The domain's DNS zone must be active on Cloudflare.
+# [[routes]]
+# pattern = "app.example.com"
+# custom_domain = true
+
+# Secrets are not stored here. Set them with `npx wrangler secret put <NAME>`:
+#   SESSION_SECRET   at least 32 random characters
+#   DEMO_PASSWORD    shared password for the two demo accounts (leave unset to turn demo login off)
+#   SIGNUP_CODE      invite code for creating workspaces (leave unset to close signup)

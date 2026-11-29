@@ -1,0 +1,4 @@
+{
+  "pkg:npm/lodash@4.17.20": { "vulns": [ { "id": "FIX-0001", "severity": "high", "fixedIn": "4.17.21" } ] },
+  "pkg:npm/axios@0.21.1": { "vulns": [ { "id": "FIX-0002", "severity": "critical", "fixedIn": "0.21.4" } ] }
+}

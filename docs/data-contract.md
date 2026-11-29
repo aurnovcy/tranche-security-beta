@@ -44,3 +44,59 @@ The TypeScript version lives in `pe-dashboard/src/types.ts`.
 - How does the risk engine calculate `riskScore`?
 - Do we need history (scores over time) for trend charts?
 - How do we standardize vendor names (e.g. "MSFT 365" vs "Microsoft 365")? The engine or the dashboard?
+
+---
+
+# Proposal v0.2: SBOM, CBOM, and per-company assessment
+
+**Status: proposed, not yet agreed.** `pe-dashboard/src/types.ts` is unchanged. The customer view uses these
+shapes from `risk-engine/src/assess.mjs` and writes them to `risk-engine/out/<companyId>/`.
+
+## `Sbom` (software bill of materials)
+Written by the risk engine from a lockfile. Today the only input is `package-lock.json`.
+```json
+{ "components": [
+  { "name": "lodash", "version": "4.17.20", "purl": "pkg:npm/lodash@4.17.20",
+    "supplier": "OpenJS Foundation", "exposure": "internet", "license": "MIT" }
+] }
+```
+| Field | Type | Notes |
+|---|---|---|
+| `purl` | string | Package URL. Stable join key across companies and vulnerability feeds. Scoped npm names encode `@` as `%40` |
+| `supplier` | string or null | Null scores as a small penalty until someone confirms it |
+| `exposure` | `"internet"` or `"internal"` | Internet-facing components count double in the score |
+
+## `Cbom` (cryptographic bill of materials)
+Written by the risk engine from a TLS scan. Each endpoint becomes one or more assets.
+```json
+{ "cryptoAssets": [
+  { "kind": "certificate", "algorithm": "RSA", "keyBits": 1024, "expiresAt": "2026-12-10T00:00:00Z",
+    "location": "api.example.com", "exposure": "internet" }
+] }
+```
+| Field | Type | Notes |
+|---|---|---|
+| `kind` | `"protocol"`, `"certificate"`, or `"cipher"` | |
+| `algorithm` | string | e.g. `"TLS"`, `"RSA"`, `"ECDSA"`, `"3DES"` |
+| `version` | string, optional | Protocol version, for `kind: "protocol"` |
+| `keyBits` | number, optional | Certificate key size |
+| `expiresAt` | ISO date, optional | Certificate expiry |
+
+## `CompanyAssessment`
+```json
+{ "companyId": "pc-001", "name": "Acme Health", "sector": "Healthcare", "generatedAt": "...",
+  "scores": { "software": 42.1, "crypto": 60.3, "overall": 51, "band": "high" },
+  "actions": [ { "id": "sw-vuln:pkg:npm/axios@0.21.1", "area": "software", "title": "...",
+                 "action": "Upgrade axios to 0.21.4", "effort": "low",
+                 "scoreReduction": 12.4, "priority": 12.4 } ],
+  "vulnerablePurls": [ "pkg:npm/axios@0.21.1" ] }
+```
+- `band` is `low` (<25), `moderate` (<50), `high` (<75), or `critical` (75+).
+- `overall` = 0.55 × software + 0.45 × crypto, rounded. Both domain scores use a saturating curve, `100 × (1 − e^(−raw/50))`.
+- `scoreReduction` is the exact drop in `overall` if that action is completed. `priority` = `scoreReduction` ÷ effort (low 1, medium 2, high 3).
+
+## Open questions for proposal v0.2
+- Are the scoring weights (0.55 / 0.45) and point values right? They are a starting point for the team to debate.
+- Should the risk engine also emit CycloneDX, for interop with other tools? The first version uses a simpler JSON.
+- Where does the third-party (TPRM) vendor network live? The prototype uses `customer-agents/fixtures/tprm-network.json`.
+- Vulnerability feed: fixtures use placeholder IDs (`FIX-0001`), not real CVEs. Which live feed do we use?

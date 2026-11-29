@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranche Security: company view</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1b1f24; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .muted { color: #5b6470; font-size: 13px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 12px 0 20px; }
+  select { font-size: 15px; padding: 6px 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #fff; border-radius: 8px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .kpi .v { font-size: 28px; font-weight: 600; }
+  .band { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; color: #fff; text-transform: capitalize; }
+  .band-low { background: #2e7d32; }
+  .band-moderate { background: #b58900; }
+  .band-high { background: #d9480f; }
+  .band-critical { background: #b00020; }
+  section { background: #fff; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.06); overflow-x: auto; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eceef2; vertical-align: top; }
+  th { color: #5b6470; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .empty { color: #5b6470; font-style: italic; }
+  code { font-size: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Company view</h1>
+  <div class="muted" id="stamp">Loading assessment data…</div>
+  <div class="row">
+    <label for="company">Company</label>
+    <select id="company"></select>
+    <span class="muted">Mock data: fictional companies, placeholder vulnerability IDs.</span>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section>
+    <h2>Fixes ranked by impact</h2>
+    <p class="muted">Score reduction is the exact drop in the overall score if the fix is completed. Priority = reduction ÷ effort.</p>
+    <div id="actions"></div>
+  </section>
+
+  <section>
+    <h2>Software bill of materials (SBOM)</h2>
+    <div id="sbom"></div>
+  </section>
+
+  <section>
+    <h2>Cryptographic bill of materials (CBOM)</h2>
+    <div id="cbom"></div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script>
+  // Builds DOM with textContent so data values are never parsed as HTML.
+  function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function table(headers, rows, numericCols = []) {
+    const t = el("table");
+    const thead = el("thead");
+    const hr = el("tr");
+    headers.forEach((h) => hr.appendChild(el("th", h)));
+    thead.appendChild(hr);
+    t.appendChild(thead);
+    const tbody = el("tbody");
+    for (const r of rows) {
+      const tr = el("tr");
+      r.forEach((cell, i) => {
+        const td = el("td", cell === undefined || cell === null ? "" : String(cell));
+        if (numericCols.includes(i)) td.className = "num";
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+    t.appendChild(tbody);
+    return t;
+  }
+  function empty(text) {
+    return el("p", text, "empty");
+  }
+
+  const data = window.TRANCHE_DATA;
+  const picker = document.getElementById("company");
+  document.getElementById("stamp").textContent = data
+    ? `Generated ${new Date(data.generatedAt).toLocaleString()}`
+    : "No data.js found. Run: node risk-engine/src/assess.mjs";
+
+  if (!data) {
+    throw new Error("Missing company-dashboard/data.js");
+  }
+
+  data.companies.forEach((c, i) => {
+    const opt = el("option", c.assessment.name);
+    opt.value = String(i);
+    picker.appendChild(opt);
+  });
+
+  function render(index) {
+    const c = data.companies[index];
+    const a = c.assessment;
+
+    const kpis = document.getElementById("kpis");
+    kpis.replaceChildren();
+    const kpi = (label, value, extra) => {
+      const box = el("div", null, "kpi");
+      box.appendChild(el("div", label, "muted"));
+      box.appendChild(el("div", value, "v"));
+      if (extra) box.appendChild(extra);
+      return box;
+    };
+    const badge = el("span", a.scores.band, `band band-${a.scores.band}`);
+    kpis.appendChild(kpi("Overall risk", String(a.scores.overall), badge));
+    kpis.appendChild(kpi("Software", String(a.scores.software)));
+    kpis.appendChild(kpi("Crypto", String(a.scores.crypto)));
+    kpis.appendChild(kpi("Open fixes", String(a.actions.length)));
+
+    const actions = document.getElementById("actions");
+    actions.replaceChildren();
+    if (!a.actions.length) {
+      actions.appendChild(empty("No fixes needed. Nothing was found in the inputs."));
+    } else {
+      actions.appendChild(table(
+        ["#", "Fix", "Area", "Effort", "Score drop", "Priority"],
+        a.actions.map((x, i) => [i + 1, x.action, x.area, x.effort, x.scoreReduction, x.priority]),
+        [0, 4, 5],
+      ));
+    }
+
+    const sbom = document.getElementById("sbom");
+    sbom.replaceChildren();
+    sbom.appendChild(table(
+      ["Component", "Version", "Supplier", "Exposure", "License"],
+      c.sbom.components.map((x) => [x.name, x.version, x.supplier ?? "unknown", x.exposure, x.license ?? ""]),
+    ));
+
+    const cbom = document.getElementById("cbom");
+    cbom.replaceChildren();
+    cbom.appendChild(table(
+      ["Kind", "Algorithm", "Version / key", "Expires", "Location"],
+      c.cbom.cryptoAssets.map((x) => [
+        x.kind,
+        x.algorithm,
+        x.kind === "protocol" ? x.version : x.keyBits ? `${x.keyBits} bits` : "",
+        x.expiresAt ? x.expiresAt.slice(0, 10) : "",
+        x.location,
+      ]),
+    ));
+  }
+
+  picker.addEventListener("change", () => render(Number(picker.value)));
+  render(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "pkg:npm/fastify@4.26.0": { "vulns": [ { "id": "FIX-0101", "severity": "low", "fixedIn": "4.28.0" } ] },
+  "pkg:npm/pg@8.11.3": { "vulns": [] }
+}

@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "alerts": [
+    {
+      "severity": "high",
+      "vendor": "OpenJS Foundation",
+      "type": "portco-rated-high",
+      "message": "1 of 2 companies that depend on OpenJS Foundation are rated high or critical: Acme Health.",
+      "companies": [
+        "pc-001"
+      ]
+    },
+    {
+      "severity": "high",
+      "vendor": "Matt Zabriskie and contributors",
+      "type": "vendor-component-critical-vulnerability",
+      "message": "pkg:npm/axios@0.21.1, supplied by Matt Zabriskie and contributors, has a critical vulnerability at Acme Health.",
+      "companies": [
+        "pc-001"
+      ]
+    },
+    {
+      "severity": "medium",
+      "vendor": "Matt Zabriskie and contributors",
+      "type": "portco-rated-high",
+      "message": "1 of 1 companies that depend on Matt Zabriskie and contributors are rated high or critical: Acme Health.",
+      "companies": [
+        "pc-001"
+      ]
+    }
+  ]
+}

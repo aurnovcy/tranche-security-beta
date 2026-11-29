@@ -1,0 +1,134 @@
+{
+  "companyId": "pc-001",
+  "name": "Acme Health",
+  "sector": "Healthcare",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "scores": {
+    "software": 34.3,
+    "crypto": 80.5,
+    "overall": 55,
+    "band": "high"
+  },
+  "actions": [
+    {
+      "id": "sw-vuln:pkg:npm/axios@0.21.1",
+      "area": "software",
+      "title": "axios 0.21.1 has 1 known vulnerability",
+      "action": "Upgrade axios to 0.21.4",
+      "effort": "low",
+      "scoreReduction": 6.6,
+      "priority": 6.6
+    },
+    {
+      "id": "cr-broken:api.acme-health.example:3DES",
+      "area": "crypto",
+      "title": "3DES is offered at api.acme-health.example",
+      "action": "Disable 3DES on api.acme-health.example",
+      "effort": "low",
+      "scoreReduction": 4.3,
+      "priority": 4.3
+    },
+    {
+      "id": "cr-tls:api.acme-health.example",
+      "area": "crypto",
+      "title": "TLS 1.0 is enabled at api.acme-health.example",
+      "action": "Disable TLS 1.0 on api.acme-health.example",
+      "effort": "low",
+      "scoreReduction": 3.5,
+      "priority": 3.5
+    },
+    {
+      "id": "cr-expired:internal.acme-health.example",
+      "area": "crypto",
+      "title": "Certificate at internal.acme-health.example expired 28 days ago",
+      "action": "Replace the expired certificate at internal.acme-health.example",
+      "effort": "low",
+      "scoreReduction": 2.7,
+      "priority": 2.7
+    },
+    {
+      "id": "sw-vuln:pkg:npm/lodash@4.17.20",
+      "area": "software",
+      "title": "lodash 4.17.20 has 1 known vulnerability",
+      "action": "Upgrade lodash to 4.17.21",
+      "effort": "low",
+      "scoreReduction": 2.5,
+      "priority": 2.5
+    },
+    {
+      "id": "sw-vuln:pkg:npm/express@4.17.1",
+      "area": "software",
+      "title": "express 4.17.1 has 1 known vulnerability",
+      "action": "Upgrade express to 4.18.2",
+      "effort": "low",
+      "scoreReduction": 2,
+      "priority": 2
+    },
+    {
+      "id": "cr-expiring:api.acme-health.example",
+      "area": "crypto",
+      "title": "Certificate at api.acme-health.example expires in 11 days",
+      "action": "Renew the certificate at api.acme-health.example before it expires",
+      "effort": "low",
+      "scoreReduction": 1.9,
+      "priority": 1.9
+    },
+    {
+      "id": "cr-weak-key:api.acme-health.example",
+      "area": "crypto",
+      "title": "RSA key of 1024 bits at api.acme-health.example",
+      "action": "Re-issue the api.acme-health.example certificate with an RSA key of at least 2048 bits",
+      "effort": "medium",
+      "scoreReduction": 3.5,
+      "priority": 1.7
+    },
+    {
+      "id": "sw-eol:pkg:npm/request@2.88.2",
+      "area": "software",
+      "title": "request 2.88.2 is end-of-life",
+      "action": "Replace request with a supported package",
+      "effort": "high",
+      "scoreReduction": 3.8,
+      "priority": 1.3
+    },
+    {
+      "id": "sw-supplier:pkg:npm/%40acme/logger@2.1.0",
+      "area": "software",
+      "title": "No supplier recorded for @acme/logger",
+      "action": "Confirm who supplies @acme/logger",
+      "effort": "low",
+      "scoreReduction": 1.2,
+      "priority": 1.2
+    },
+    {
+      "id": "cr-pqc:portal.acme-health.example",
+      "area": "crypto",
+      "title": "RSA key at portal.acme-health.example is vulnerable to future quantum attacks",
+      "action": "Add portal.acme-health.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.4,
+      "priority": 0.1
+    },
+    {
+      "id": "cr-pqc:api.acme-health.example",
+      "area": "crypto",
+      "title": "RSA key at api.acme-health.example is vulnerable to future quantum attacks",
+      "action": "Add api.acme-health.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.4,
+      "priority": 0.1
+    },
+    {
+      "id": "cr-pqc:internal.acme-health.example",
+      "area": "crypto",
+      "title": "ECDSA key at internal.acme-health.example is vulnerable to future quantum attacks",
+      "action": "Add internal.acme-health.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.2,
+      "priority": 0.1
+    }
+  ],
+  "vulnerablePurls": [
+    "pkg:npm/axios@0.21.1"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "pc-001",
+  "name": "Acme Health",
+  "sector": "Healthcare",
+  "internetFacing": ["express"],
+  "suppliers": {
+    "express": "OpenJS Foundation",
+    "lodash": "OpenJS Foundation",
+    "axios": "Matt Zabriskie and contributors",
+    "request": "Community maintainers"
+  }
+}

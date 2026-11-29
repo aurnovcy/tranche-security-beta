@@ -1,0 +1,10 @@
+{
+  "id": "pc-002",
+  "name": "Northwind Logistics",
+  "sector": "Logistics",
+  "internetFacing": ["fastify"],
+  "suppliers": {
+    "fastify": "Fastify maintainers",
+    "pg": "node-postgres contributors"
+  }
+}

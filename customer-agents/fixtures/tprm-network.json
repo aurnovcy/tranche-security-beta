@@ -1,0 +1,16 @@
+{
+  "vendors": [
+    {
+      "name": "OpenJS Foundation",
+      "tier": "critical",
+      "companies": ["pc-001", "pc-002"],
+      "components": ["pkg:npm/express@4.17.1", "pkg:npm/lodash@4.17.20"]
+    },
+    {
+      "name": "Matt Zabriskie and contributors",
+      "tier": "standard",
+      "companies": ["pc-001"],
+      "components": ["pkg:npm/axios@0.21.1"]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "endpoints": [
+    { "host": "portal.acme-health.example", "internetFacing": true, "version": "1.2",
+      "keyAlgorithm": "RSA", "keyBits": 2048, "notAfter": "2027-06-01T00:00:00Z",
+      "cipherAlgorithms": ["AES-256-GCM"] },
+    { "host": "api.acme-health.example", "internetFacing": true, "version": "1.0",
+      "keyAlgorithm": "RSA", "keyBits": 1024, "notAfter": "2026-12-10T00:00:00Z",
+      "cipherAlgorithms": ["3DES"] },
+    { "host": "internal.acme-health.example", "internetFacing": false, "version": "1.3",
+      "keyAlgorithm": "ECDSA", "keyBits": 256, "notAfter": "2026-11-01T00:00:00Z",
+      "cipherAlgorithms": ["AES-128-GCM"] }
+  ]
+}

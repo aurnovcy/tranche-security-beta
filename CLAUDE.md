@@ -27,4 +27,5 @@ or the portfolio's exposure grouped by fund or sector.
 ## Commands (run inside `pe-dashboard/`)
 - `npm install`: install dependencies (first time only)
 - `npm run dev`: start the dashboard at http://localhost:5173
+- `npm run test`: run unit tests for `src/lib/` (Vitest)
 - `npm run build`: type-check and build (run before committing)

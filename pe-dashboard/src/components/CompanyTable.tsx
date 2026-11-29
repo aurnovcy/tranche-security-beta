@@ -1,18 +1,21 @@
 import type { PortfolioCompany } from "../types";
 import { countBySeverity, riskBand } from "../lib/crossPortfolio";
 
-export function CompanyTable({ companies }: { companies: PortfolioCompany[] }) {
+export function CompanyTable({ companies, scope }: { companies: PortfolioCompany[]; scope: string }) {
   const sorted = [...companies].sort((a, b) => b.riskScore - a.riskScore);
   return (
     <section className="card">
-      <h2>Portfolio companies</h2>
+      <div className="card-head">
+        <h2>Portfolio companies</h2>
+        <span className="scope">{scope}</span>
+      </div>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Company</th>
               <th>Sector</th>
-              <th>Risk</th>
+              <th>Risk (0–100)</th>
               <th>Critical</th>
               <th>High</th>
               <th>Vendors</th>

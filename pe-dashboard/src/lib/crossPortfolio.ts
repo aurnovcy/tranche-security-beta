@@ -62,3 +62,53 @@ export function averageRisk(p: Portfolio): number {
 export function riskBand(score: number): "High" | "Elevated" | "Moderate" {
   return score >= 70 ? "High" : score >= 45 ? "Elevated" : "Moderate";
 }
+
+// ---- Sector filter --------------------------------------------------------
+// The owner never looks at a sector alone; they ask "is this sector worse than the
+// portfolio?" So the helpers below keep the whole portfolio alongside the slice.
+
+/** Distinct sectors, alphabetical. */
+export function sectors(p: Portfolio): string[] {
+  return [...new Set(p.companies.map((c) => c.sector))].sort();
+}
+
+/** The same portfolio with only one sector's companies. `null` means all. */
+export function filterBySector(p: Portfolio, sector: string | null): Portfolio {
+  if (!sector) return p;
+  return { ...p, companies: p.companies.filter((c) => c.sector === sector) };
+}
+
+export function countCritical(p: Portfolio): number {
+  return p.companies.reduce((n, c) => n + c.findings.filter((f) => f.severity === "critical").length, 0);
+}
+
+export interface ScopedVendorConcentration extends VendorConcentration {
+  portfolioCount: number; // how many portcos in the WHOLE portfolio use this vendor
+}
+
+/**
+ * Vendor concentration for a slice of the portfolio, with the whole-portfolio count on each row.
+ * "2 of 2 Healthcare, 7 of 8 portfolio" tells the owner more than "100%".
+ */
+export function vendorConcentrationScoped(full: Portfolio, slice: Portfolio): ScopedVendorConcentration[] {
+  const whole = new Map(vendorConcentration(full).map((r) => [r.vendor.trim().toLowerCase(), r.companies.length]));
+  return vendorConcentration(slice).map((r) => ({
+    ...r,
+    portfolioCount: whole.get(r.vendor.trim().toLowerCase()) ?? r.companies.length,
+  }));
+}
+
+/**
+ * Shared vulnerabilities that touch at least one company in the slice, matched across the WHOLE
+ * portfolio. Filtering to Healthcare should still show that its CVE is also at two Industrials portcos,
+ * because one fix may cover all of them.
+ */
+export function sharedVulnerabilitiesTouching(full: Portfolio, slice: Portfolio): SharedVulnerability[] {
+  const inSlice = new Set(slice.companies.map((c) => c.name));
+  return sharedVulnerabilities(full).filter((r) => r.companies.some((name) => inSlice.has(name)));
+}
+
+/** Company name -> sector, for labeling companies outside the current filter. */
+export function sectorByCompany(p: Portfolio): Record<string, string> {
+  return Object.fromEntries(p.companies.map((c) => [c.name, c.sector]));
+}

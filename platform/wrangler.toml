@@ -3,6 +3,11 @@ name = "tranche-security"
 main = "worker/index.mjs"
 compatibility_date = "2025-09-01"
 
+# Wrangler runs this before every `wrangler deploy` and `wrangler dev`, including deploys started
+# by Cloudflare's GitHub integration. It creates dist/ and the generated demo data, which are not in git.
+[build]
+command = "node build.mjs"
+
 # The Worker runs first for every request, so no page or script is served without a session check.
 # html_handling "none" serves exact file paths. The Worker maps /login to login.html itself.
 [assets]
@@ -16,6 +21,9 @@ html_handling = "none"
 [[kv_namespaces]]
 binding = "DATA"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Set to false once your custom domain works, so the app is not also reachable on *.workers.dev.
+# workers_dev = false
 
 # Custom domain. Uncomment and set your hostname, or add it in the dashboard instead.
 # The domain's DNS zone must be active on Cloudflare.

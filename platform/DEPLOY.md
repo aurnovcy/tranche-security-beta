@@ -70,3 +70,32 @@ You should see a `303` redirect to `/login`, and headers including `Content-Secu
 
 ## Known gaps
 Not built yet: password reset, multi-factor sign-in or SSO, email verification, roles within a customer, an audit log, a way to disable a user, and data export or deletion. Customer inputs are stored in Workers KV, which Cloudflare encrypts at rest, but nothing here has had a security review. Do not load real customer data until it has.
+
+## Deploy from GitHub (automatic on every push)
+Cloudflare's Workers Builds connects this repository to the Worker, so a push to `main` builds and deploys it. This app is a Worker with static assets, not a Cloudflare Pages project: it needs the Worker to run first so every page checks the session. Pages cannot do that.
+
+**One-time changes in the repo (already made on this branch)**
+- `wrangler.toml` has a `[build]` command (`node build.mjs`). `dist/` and `worker/demo-data.generated.mjs` are gitignored, so Cloudflare must generate them. Without this, the deploy fails with "directory dist not found".
+- The `deploy` script is now just `wrangler deploy`. Wrangler runs the build itself.
+
+**You must still do these in the repo**
+1. Do steps 1 and 2 above once on your laptop, then replace `REPLACE_WITH_KV_NAMESPACE_ID` in `wrangler.toml` with the real id and commit it. The id is not a secret. Cloudflare's build fails while the placeholder is there.
+2. Run `npm.cmd install` in `platform\` and commit the new `package-lock.json`, so Cloudflare installs the same wrangler version you do.
+3. Optional: in `wrangler.toml`, uncomment `[[routes]]` with your hostname, and later set `workers_dev = false`. Keeping the domain in the file means every deploy re-asserts it.
+4. Merge `feature/platform-auth-onboarding` into `main` (or deploy from the branch first to try it).
+
+**In the Cloudflare dashboard**
+1. Workers & Pages, Create application, Import a repository (or, if the Worker `tranche-security` already exists from step 4 above, open it, Settings, Builds, Connect).
+2. Authorize the Cloudflare GitHub app for `aurnovcy/tranche-security-beta`. Choose only that repository.
+3. Project name: `tranche-security`. It must match `name` in `wrangler.toml`, or the build fails.
+4. Production branch: `main`.
+5. Root directory: `platform`. Cloudflare clones the whole repo, so `../risk-engine` and `../design` are still available to the build.
+6. Build command: leave empty. Deploy command: `npx wrangler deploy` (the default).
+7. Settings, Variables and Secrets: add `SESSION_SECRET`, `DEMO_PASSWORD`, `SIGNUP_CODE` as **Secrets**. These are runtime secrets. Do not put them under Build variables. Secrets set earlier with `wrangler secret put` carry over.
+8. Settings, Domains & Routes: add the custom domain, unless `[[routes]]` in the file already does.
+9. Push a commit. Watch Settings, Builds, or the Deployments tab. Branches other than `main` get a preview build and are not live.
+
+**Things to know**
+- You need the Workers Paid plan (see "Before you start").
+- A push that fails the build leaves the previous version live.
+- Cloudflare reads `wrangler.toml` as the source of truth for bindings. Edit them in the file, not the dashboard, or the next deploy overwrites the dashboard change.

@@ -8,8 +8,8 @@
     "build": "node build.mjs",
     "dev": "node dev-server.mjs",
     "test": "node --test test/worker.test.mjs test/views.test.mjs test/scan-tls.test.mjs ../risk-engine/test/assess.test.mjs ../risk-engine/test/readiness.test.mjs ../risk-engine/test/core.test.mjs",
-    "dev:cloudflare": "node build.mjs && wrangler dev",
-    "deploy": "node build.mjs && wrangler deploy"
+    "dev:cloudflare": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

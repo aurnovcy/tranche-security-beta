@@ -1,0 +1,46 @@
+{
+  "cryptoAssets": [
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "track.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 4096,
+      "expiresAt": "2027-03-15T00:00:00Z",
+      "location": "track.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "track.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.2",
+      "location": "ops.northwind-logistics.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 2048,
+      "expiresAt": "2026-12-20T00:00:00Z",
+      "location": "ops.northwind-logistics.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-128-CBC",
+      "location": "ops.northwind-logistics.example",
+      "exposure": "internal"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "changes": [
+    {
+      "companyId": "pc-001",
+      "name": "Acme Health",
+      "status": "updated",
+      "overallBefore": 55,
+      "overallAfter": 55,
+      "overallChange": 0,
+      "bandBefore": "high",
+      "bandAfter": "high",
+      "newFixes": [],
+      "resolvedFixes": []
+    },
+    {
+      "companyId": "pc-002",
+      "name": "Northwind Logistics",
+      "status": "updated",
+      "overallBefore": 9,
+      "overallAfter": 9,
+      "overallChange": 0,
+      "bandBefore": "low",
+      "bandAfter": "low",
+      "newFixes": [],
+      "resolvedFixes": []
+    }
+  ]
+}

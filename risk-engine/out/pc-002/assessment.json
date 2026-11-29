@@ -1,0 +1,60 @@
+{
+  "companyId": "pc-002",
+  "name": "Northwind Logistics",
+  "sector": "Logistics",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "scores": {
+    "software": 4.6,
+    "crypto": 14.8,
+    "overall": 9,
+    "band": "low"
+  },
+  "actions": [
+    {
+      "id": "cr-expiring:ops.northwind-logistics.example",
+      "area": "crypto",
+      "title": "Certificate at ops.northwind-logistics.example expires in 21 days",
+      "action": "Renew the certificate at ops.northwind-logistics.example before it expires",
+      "effort": "low",
+      "scoreReduction": 4,
+      "priority": 4
+    },
+    {
+      "id": "sw-supplier:pkg:npm/%40northwind/tracking-sdk@1.4.2",
+      "area": "software",
+      "title": "No supplier recorded for @northwind/tracking-sdk",
+      "action": "Confirm who supplies @northwind/tracking-sdk",
+      "effort": "low",
+      "scoreReduction": 1.8,
+      "priority": 1.8
+    },
+    {
+      "id": "sw-vuln:pkg:npm/fastify@4.26.0",
+      "area": "software",
+      "title": "fastify 4.26.0 has 1 known vulnerability",
+      "action": "Upgrade fastify to 4.28.0",
+      "effort": "low",
+      "scoreReduction": 0.7,
+      "priority": 0.7
+    },
+    {
+      "id": "cr-pqc:track.northwind-logistics.example",
+      "area": "crypto",
+      "title": "RSA key at track.northwind-logistics.example is vulnerable to future quantum attacks",
+      "action": "Add track.northwind-logistics.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 1.6,
+      "priority": 0.5
+    },
+    {
+      "id": "cr-pqc:ops.northwind-logistics.example",
+      "area": "crypto",
+      "title": "RSA key at ops.northwind-logistics.example is vulnerable to future quantum attacks",
+      "action": "Add ops.northwind-logistics.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.8,
+      "priority": 0.3
+    }
+  ],
+  "vulnerablePurls": []
+}

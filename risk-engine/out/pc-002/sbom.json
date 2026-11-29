@@ -1,0 +1,28 @@
+{
+  "components": [
+    {
+      "name": "fastify",
+      "version": "4.26.0",
+      "purl": "pkg:npm/fastify@4.26.0",
+      "supplier": "Fastify maintainers",
+      "exposure": "internet",
+      "license": "MIT"
+    },
+    {
+      "name": "pg",
+      "version": "8.11.3",
+      "purl": "pkg:npm/pg@8.11.3",
+      "supplier": "node-postgres contributors",
+      "exposure": "internal",
+      "license": "MIT"
+    },
+    {
+      "name": "@northwind/tracking-sdk",
+      "version": "1.4.2",
+      "purl": "pkg:npm/%40northwind/tracking-sdk@1.4.2",
+      "supplier": null,
+      "exposure": "internal",
+      "license": "UNLICENSED"
+    }
+  ]
+}

@@ -46,7 +46,7 @@ export default function App() {
   return (
     <main>
       <header className="masthead">
-        <p className="kicker">Portfolio edition · {portfolio.fund}</p>
+        <p className="kicker"><img className="logo-mark" src="/favicon.svg" alt="" />Portfolio edition · {portfolio.fund}</p>
         <h1>Portfolio cyber risk</h1>
         <p className="muted">
           {total} portfolio companies · mock data

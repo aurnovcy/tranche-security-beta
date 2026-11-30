@@ -38,7 +38,8 @@
   /* Type stacks. Proprietary faces are replaced by open-source equivalents from the guide. */
   --font-serif: "Source Serif 4", "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-condensed: "IBM Plex Sans Condensed", "Barlow Condensed", "Arial Narrow", var(--font-sans);
+  --font-condensed: "IBM Plex Sans Condensed", "Barlow Condensed", var(--font-sans);
+  --font-numeric: var(--font-sans); /* numbers keep their natural width: no condensed or narrow fallback */
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
@@ -106,7 +107,7 @@ h2 {
 .small { font-size: 13px; line-height: 18px; }
 .source { font-size: 11px; line-height: 15px; color: var(--color-ink-muted); opacity: 0.75; margin-top: 8px; }
 .mono { font-family: var(--font-mono); font-size: 12.5px; }
-.num { font-family: var(--font-condensed); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--font-numeric); font-stretch: normal; font-variant-numeric: tabular-nums; }
 
 /* Sections and hairlines. Sections are separated by a 1px rule, not a card. */
 .section { padding: 32px 0 8px; border-top: 1px solid var(--color-hairline); margin-top: 32px; }
@@ -129,7 +130,7 @@ h2 {
 .figure { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--color-hairline); }
 .figure + .figure { padding-left: 16px; border-left: 1px solid var(--color-hairline); }
 .figure .label { font-size: 12px; color: var(--color-ink-muted); letter-spacing: 0.03em; }
-.figure .value { font-family: var(--font-condensed); font-size: 32px; line-height: 36px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.figure .value { font-family: var(--font-numeric); font-stretch: normal; font-size: 32px; line-height: 36px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
 
 /* Risk tags: sharp rectangles, never colorful pills. */
 .tag {
@@ -205,7 +206,7 @@ td {
   vertical-align: top;
   color: var(--color-ink-body);
 }
-td.num, th.num { text-align: right; font-family: var(--font-condensed); font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: right; font-family: var(--font-numeric); font-stretch: normal; font-variant-numeric: tabular-nums; }
 tr.total td { border-top: 1px solid var(--color-ink); font-weight: 600; color: var(--color-ink); }
 
 /* Bars: horizontal only, hairline track, no axis box. */
@@ -215,7 +216,7 @@ tr.total td { border-top: 1px solid var(--color-ink); font-weight: 600; color: v
 .bar-fill.flag { background: var(--viz-crimson); }
 .bar-fill.amber { background: var(--viz-amber); }
 .bar-fill.teal { background: var(--viz-teal); }
-.bar-value { text-align: right; font-family: var(--font-condensed); font-variant-numeric: tabular-nums; }
+.bar-value { text-align: right; font-family: var(--font-numeric); font-stretch: normal; font-variant-numeric: tabular-nums; }
 
 /* Stacked readiness bar for fleet views. */
 .stack { display: flex; height: 14px; width: 100%; background: var(--color-paper-cool); }
@@ -281,3 +282,9 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-nav
 .form-error { color: var(--viz-crimson); font-size: 13px; margin: 8px 0 0; min-height: 18px; }
 .form-ok { color: var(--color-ink); font-size: 13px; margin: 8px 0 0; }
 .btn[disabled] { opacity: 0.55; cursor: default; }
+
+/* Logo mark: the red T, shown next to the wordmark. */
+.logo-mark { width: 28px; height: 28px; vertical-align: middle; margin-right: 8px; }
+.brand { display: inline-flex; align-items: center; }
+.connector-group { margin-top: 28px; }
+.connector-group:first-child { margin-top: 0; }

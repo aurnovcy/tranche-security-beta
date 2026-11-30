@@ -128,7 +128,7 @@ Written by the risk engine from a TLS scan. Each endpoint becomes one or more as
 `{ total, clean, fixable, noFixPath, eol, readyPct }`. `clean` means no open vulnerability and not end-of-life. `readyPct` counts only clean dependencies.
 
 ### Connector catalog (`customer-agents/connectors/registry.mjs`)
-Each connector has `id`, `name`, `category` (`Code`, `ITSM`, or `Infrastructure`), `status` (`code-ready` or `planned`), `provides`, `secrets` (names only), `setup` (ordered steps), and `notes`. Secret values never appear in the repo.
+Each connector has `id`, `name`, `category` (`Code`, `ITSM`, `Infrastructure`, `Security scanners`, `Identity`, or `Certificates`), `status` (`code-ready` or `planned`), `provides`, `secrets` (names only), `setup` (ordered steps), and `notes`. Secret values never appear in the repo.
 
 ### Vendor status and alerts
 `customer-agents/fixtures/vendor-status.json` holds each vendor's incidents. In production, a connector would read these from the vendor's status page API. TPRM alerts now include `vendor-incident` and `vendor-needs-action`.

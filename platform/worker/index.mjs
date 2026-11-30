@@ -29,7 +29,7 @@ const LIMIT_PER_EMAIL = 5;
 const LIMIT_PER_IP = 30;
 const MIN_PASSWORD = 12;
 
-const PUBLIC_ASSETS = new Set(["/login.html", "/login.js", "/editorial.css", "/platform.css"]);
+const PUBLIC_ASSETS = new Set(["/login.html", "/login.js", "/editorial.css", "/platform.css", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"]);
 const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/dossier.js", "/portfolio.js"]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";

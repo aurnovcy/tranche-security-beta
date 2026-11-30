@@ -51,17 +51,20 @@
     <aside class="auth-side" aria-labelledby="demo-title">
       <p class="kicker">Demo access</p>
       <h2 id="demo-title" class="headline">Explore with fictional companies</h2>
-      <p class="small muted">Two demo accounts show the product with invented data. They are read-only. Ask your Tranche contact for the demo password. A short guide appears right after you sign in.</p>
+      <p class="small muted">Two demo accounts show the product with invented data. They are read-only. A short guide appears right after you sign in.</p>
+      <p class="small" id="demo-password" hidden>Demo password: <strong class="mono" id="demo-password-value"></strong></p>
       <ul class="demo-list">
         <li>
           <strong>Company view</strong>
           <div class="small mono">demo-company@demo.tranche.example</div>
           <div class="small muted">One portco's dossier: ranked fixes, supplier resilience, and crypto readiness. Two example companies.</div>
+          <button class="btn demo-fill" type="button" data-email="demo-company@demo.tranche.example" hidden>Fill in this account</button>
         </li>
         <li>
           <strong>Private equity view</strong>
           <div class="small mono">demo-pe@demo.tranche.example</div>
           <div class="small muted">A four-company fund: supplier concentration, shared components, and a ledger by risk.</div>
+          <button class="btn demo-fill" type="button" data-email="demo-pe@demo.tranche.example" hidden>Fill in this account</button>
         </li>
       </ul>
     </aside>

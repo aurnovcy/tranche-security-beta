@@ -42,3 +42,7 @@ textarea { width: 100%; max-width: 460px; min-height: 70px; resize: vertical; }
 .mt-20 { margin-top: 20px; }
 .pt-24 { padding-top: 24px; }
 .mt-24 { margin-top: 24px; }
+
+/* Buttons and tabs set their own display, which would otherwise beat the hidden attribute. */
+[hidden] { display: none !important; }
+.demo-fill { margin-top: 8px; }

@@ -1,8 +1,13 @@
-// Demo accounts. The emails are fixed here, and the shared password comes from the DEMO_PASSWORD
-// secret, so it never appears in this repository. With no secret set, demo login is off.
-// Demo accounts are read-only and show fictional companies from risk-engine/fixtures.
+// Demo accounts. The emails and the shared password are fixed here on purpose: this is a school
+// project that shows only invented companies, so the password is public and documented in the README.
+// Setting a DEMO_PASSWORD secret overrides it. Demo accounts are read-only.
 
 import { DEMO_COMPANIES } from "./demo-data.generated.mjs";
+
+export const DEFAULT_DEMO_PASSWORD = "tranche-demo-2026";
+// Signs demo session cookies when no SESSION_SECRET is set (demo-only mode, no KV). It is public like the
+// password, so the Worker accepts a cookie signed with it only for the read-only demo roles.
+export const DEMO_ONLY_SESSION_SECRET = "demo-only-session-key-not-a-secret-0123456789";
 
 export const DEMO_AS_OF = "2026-11-29T00:00:00Z"; // fixed so certificate dates in the demo do not drift
 const NOTE = "Every company, supplier, and vulnerability ID is invented. Scores are as of November 29, 2026. This account is read-only.";

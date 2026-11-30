@@ -1,10 +1,36 @@
 # Deploy to Cloudflare
 
-This puts the platform on a Cloudflare Worker, behind a login, on your own domain. Commands are for Windows PowerShell.
+**This project is a school prototype that shows invented companies only.** The default setup needs no paid plan, no storage, and no secrets. The two demo accounts share a fixed password that is public in this repository (see `README.md`). Do not put real customer data in it.
 
-**Status.** The Worker code is tested locally (see `README.md`). I could not run `wrangler` or deploy from the environment where this was built, so the steps below follow Cloudflare's documentation and have not been run end to end. Expect to fix small things on the first deploy.
+## School demo on the Free plan (about 5 minutes)
 
-## Before you start
+**What you get:** a website with a sign-in page and the two demo accounts. No sign-ups, no stored data, no password hashing, so it fits the Free plan's 10 ms CPU limit.
+
+**Steps (all in a browser, nothing to install)**
+1. Get the code onto `main`: merge branch `feature/platform-auth-onboarding` into `main` on GitHub (open a pull request and merge it).
+2. Sign in at dash.cloudflare.com. Go to **Workers & Pages**, then **Create application**, then **Import a repository** (on some screens: Create, Workers, Import a repository).
+3. Authorize the Cloudflare GitHub app. Choose only `aurnovcy/tranche-security-beta`.
+4. Settings on the setup screen:
+   - **Project name:** `tranche-security` (must match `name` in `platform/wrangler.toml`)
+   - **Production branch:** `main`
+   - **Root directory:** `platform`
+   - **Build command:** leave empty. `wrangler.toml` already runs `node build.mjs`.
+   - **Deploy command:** `npx wrangler deploy` (the default)
+5. Click **Save and Deploy**. When it finishes, open the `https://tranche-security.<your-subdomain>.workers.dev` link.
+6. Sign in with the demo password from the README.
+
+Every push to `main` redeploys. Other branches get a preview build only.
+
+**Custom domain (optional).** Your domain's DNS must be on Cloudflare (a free plan is enough). In the Worker: **Settings, Domains & Routes, Add, Custom domain**, enter for example `app.yourdomain.com`. Without a domain, the `workers.dev` address is fine for a class demo.
+
+**If the build fails.** Open the Worker, **Deployments** (or **Builds**), and read the log. The usual causes: the project name does not match `wrangler.toml`, or the root directory is not `platform`.
+
+**Free plan limits.** The Free plan allows 100,000 Worker requests per day, which is plenty for a class. Pages and scripts are served through the Worker, so each page view counts as a few requests.
+
+## Full mode (not needed for the class project)
+Everything below turns on real workspaces: sign-up, stored data, password hashing. It needs the **Workers Paid plan** and is only for people extending the project.
+
+### Before you start
 - A Cloudflare account, and a domain whose DNS is active on Cloudflare.
 - Node 18 or later. Git.
 - **Workers Paid plan.** Cloudflare's Free plan allows 10 ms of CPU per request, and hashing a password takes longer than that. On the Free plan, sign-in is likely to fail with an error 1102 ("exceeded CPU"). The Paid plan allows 30 seconds by default.
@@ -71,15 +97,15 @@ You should see a `303` redirect to `/login`, and headers including `Content-Secu
 ## Known gaps
 Not built yet: password reset, multi-factor sign-in or SSO, email verification, roles within a customer, an audit log, a way to disable a user, and data export or deletion. Customer inputs are stored in Workers KV, which Cloudflare encrypts at rest, but nothing here has had a security review. Do not load real customer data until it has.
 
-## Deploy from GitHub (automatic on every push)
-Cloudflare's Workers Builds connects this repository to the Worker, so a push to `main` builds and deploys it. This app is a Worker with static assets, not a Cloudflare Pages project: it needs the Worker to run first so every page checks the session. Pages cannot do that.
+## Deploy from GitHub in full mode (Paid plan)
+The school demo steps above already use Cloudflare's Git connection (Workers Builds). These extra steps add storage and secrets for full mode. This app is a Worker with static assets, not a Cloudflare Pages project: it needs the Worker to run first so every page checks the session. Pages cannot do that.
 
 **One-time changes in the repo (already made on this branch)**
 - `wrangler.toml` has a `[build]` command (`node build.mjs`). `dist/` and `worker/demo-data.generated.mjs` are gitignored, so Cloudflare must generate them. Without this, the deploy fails with "directory dist not found".
 - The `deploy` script is now just `wrangler deploy`. Wrangler runs the build itself.
 
 **You must still do these in the repo**
-1. Do steps 1 and 2 above once on your laptop, then replace `REPLACE_WITH_KV_NAMESPACE_ID` in `wrangler.toml` with the real id and commit it. The id is not a secret. Cloudflare's build fails while the placeholder is there.
+1. Do steps 1 and 2 above once on your laptop, then uncomment the `[[kv_namespaces]]` block in `wrangler.toml`, replace `REPLACE_WITH_KV_NAMESPACE_ID` with the real id, and commit it. The id is not a secret. Cloudflare's build fails while the placeholder is there.
 2. Run `npm.cmd install` in `platform\` and commit the new `package-lock.json`, so Cloudflare installs the same wrangler version you do.
 3. Optional: in `wrangler.toml`, uncomment `[[routes]]` with your hostname, and later set `workers_dev = false`. Keeping the domain in the file means every deploy re-asserts it.
 4. Merge `feature/platform-auth-onboarding` into `main` (or deploy from the branch first to try it).
@@ -96,6 +122,6 @@ Cloudflare's Workers Builds connects this repository to the Worker, so a push to
 9. Push a commit. Watch Settings, Builds, or the Deployments tab. Branches other than `main` get a preview build and are not live.
 
 **Things to know**
-- You need the Workers Paid plan (see "Before you start").
+- Full mode needs the Workers Paid plan (see "Before you start").
 - A push that fails the build leaves the previous version live.
 - Cloudflare reads `wrangler.toml` as the source of truth for bindings. Edit them in the file, not the dashboard, or the next deploy overwrites the dashboard change.

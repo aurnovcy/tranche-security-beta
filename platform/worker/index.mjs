@@ -1,11 +1,17 @@
 // Tranche Security platform: a Cloudflare Worker that serves the web app behind a login.
 //
 // Bindings and secrets (see platform/DEPLOY.md):
-//   DATA            KV namespace: accounts, workspaces, login rate limits
-//   ASSETS          static files from platform/dist (served only through this Worker)
-//   SESSION_SECRET  at least 32 random characters, signs session cookies
-//   DEMO_PASSWORD   shared password for the demo accounts. Unset = demo login off
-//   SIGNUP_CODE     invite code for creating a workspace. Unset = signup off
+//   ASSETS          static files from platform/dist (served only through this Worker). Always present.
+//
+// Two modes:
+//   Demo-only (default, no DATA binding): nothing to configure. The two demo accounts sign in with the
+//     fixed password in demo.mjs. No storage, no password hashing, so it runs on Cloudflare's Free plan.
+//   Full (DATA bound): accounts and workspaces are stored in KV and passwords are hashed with PBKDF2,
+//     which needs the Paid plan. Also set these secrets:
+//       DATA            KV namespace: accounts, workspaces, login rate limits
+//       SESSION_SECRET  at least 32 random characters, signs session cookies
+//       DEMO_PASSWORD   optional, replaces the fixed demo password
+//       SIGNUP_CODE     invite code for creating a workspace. Unset = signup off
 
 import { assess } from "../../risk-engine/src/core.mjs";
 import { portfolioView } from "../../risk-engine/src/portfolio.mjs";
@@ -14,7 +20,7 @@ import {
   SESSION_SECONDS, SESSION_COOKIE, clearCookie, hashPassword, readCookie, safeEqualStrings,
   sessionCookie, signToken, verifyPassword, verifyToken,
 } from "./auth.mjs";
-import { DEMO_ACCOUNTS, DEMO_AS_OF, GUIDANCE, demoRecords } from "./demo.mjs";
+import { DEFAULT_DEMO_PASSWORD, DEMO_ACCOUNTS, DEMO_AS_OF, DEMO_ONLY_SESSION_SECRET, GUIDANCE, demoRecords } from "./demo.mjs";
 import { ValidationError, LIMITS, applyUpdate } from "./validate.mjs";
 
 const MAX_BODY = 4_000_000;
@@ -72,24 +78,38 @@ const randomHex = (bytes) => [...crypto.getRandomValues(new Uint8Array(bytes))].
 
 // ---- Sessions ----------------------------------------------------------------
 
+const demoOnly = (env) => !env.DATA;
+
+/** The signing key, or null when the server is half-configured (KV bound but no usable secret). */
+function sessionSecret(env) {
+  if (env.SESSION_SECRET && env.SESSION_SECRET.length >= 32) return env.SESSION_SECRET;
+  return demoOnly(env) ? DEMO_ONLY_SESSION_SECRET : null; // fail closed when real accounts exist
+}
+
 async function getSession(request, env) {
-  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return null; // fail closed
-  return verifyToken(readCookie(request, SESSION_COOKIE), env.SESSION_SECRET);
+  const secret = sessionSecret(env);
+  if (!secret) return null;
+  const session = await verifyToken(readCookie(request, SESSION_COOKIE), secret);
+  // With no storage there are no real accounts. The key may be public, so accept only demo roles.
+  if (session && demoOnly(env) && !(DEMO_ACCOUNTS[session.sub] && DEMO_ACCOUNTS[session.sub].role === session.role)) return null;
+  return session;
 }
 
 async function startSession(env, request, { sub, role, org }, secure) {
   const exp = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
-  const token = await signToken({ sub, role, org, exp }, env.SESSION_SECRET);
+  const token = await signToken({ sub, role, org, exp }, sessionSecret(env));
   return { "Set-Cookie": sessionCookie(token, secure) };
 }
 
 // ---- Login rate limits (best effort: KV is eventually consistent) ------------
 
 async function lockedFor(env, key, limit) {
+  if (!env.DATA) return false;
   const rec = await env.DATA.get(key, "json");
   return rec && rec.count >= limit;
 }
 async function addFailure(env, key) {
+  if (!env.DATA) return;
   const rec = (await env.DATA.get(key, "json")) ?? { count: 0 };
   await env.DATA.put(key, JSON.stringify({ count: rec.count + 1 }), { expirationTtl: LOCK_SECONDS });
 }
@@ -142,7 +162,7 @@ async function handleLogin(request, env, url) {
   const email = normEmail(body.email);
   const password = typeof body.password === "string" ? body.password : "";
   const ip = request.headers.get("CF-Connecting-IP") ?? "local";
-  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return fail(500, "The server is not configured.");
+  if (!sessionSecret(env)) return fail(500, "The server is not configured.");
 
   const eKey = `rl:e:${email}`;
   const iKey = `rl:i:${ip}`;
@@ -154,8 +174,8 @@ async function handleLogin(request, env, url) {
   if (email && password && password.length <= 200) {
     const demo = DEMO_ACCOUNTS[email];
     if (demo) {
-      if (env.DEMO_PASSWORD && (await safeEqualStrings(password, env.DEMO_PASSWORD))) identity = { sub: email, role: demo.role, org: "demo" };
-    } else {
+      if (await safeEqualStrings(password, env.DEMO_PASSWORD || DEFAULT_DEMO_PASSWORD)) identity = { sub: email, role: demo.role, org: "demo" };
+    } else if (!demoOnly(env)) {
       const user = await getUser(env, email);
       // Hash even when the account does not exist, so response time does not reveal which emails are registered.
       const ok = await verifyPassword(user?.password ?? (await dummyHash()), password);
@@ -166,7 +186,7 @@ async function handleLogin(request, env, url) {
     await Promise.all([addFailure(env, eKey), addFailure(env, iKey)]);
     return fail(401, "Email or password is incorrect.");
   }
-  await env.DATA.delete(eKey);
+  if (env.DATA) await env.DATA.delete(eKey);
   return json({ ok: true }, 200, await startSession(env, request, identity, url.protocol === "https:"));
 }
 
@@ -176,7 +196,8 @@ const dummyHash = async () => (dummy ??= await hashPassword("not-a-real-password
 async function handleSignup(request, env, url) {
   const body = await readJson(request);
   const ip = request.headers.get("CF-Connecting-IP") ?? "local";
-  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return fail(500, "The server is not configured.");
+  if (demoOnly(env)) return fail(403, "This site is in demo-only mode. Sign in with a demo account.");
+  if (!sessionSecret(env)) return fail(500, "The server is not configured.");
   if (!env.SIGNUP_CODE) return fail(403, "Workspace creation is closed. Ask for an invite code.");
 
   const sKey = `rl:s:${ip}`;
@@ -293,7 +314,10 @@ async function handleApi(request, env, url, session) {
   const { pathname: path } = url;
   const method = request.method;
 
-  if (path === "/api/health" && method === "GET") return json({ ok: true });
+  if (path === "/api/health" && method === "GET") {
+    // The login page reads this to hide workspace creation in demo-only mode and to show the demo password.
+    return json({ ok: true, mode: demoOnly(env) ? "demo-only" : "full", demoPassword: env.DEMO_PASSWORD ? null : DEFAULT_DEMO_PASSWORD });
+  }
 
   if (method !== "GET" && method !== "HEAD" && !sameOrigin(request, url)) return fail(403, "Cross-site requests are not allowed.");
 

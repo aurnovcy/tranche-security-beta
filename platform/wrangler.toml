@@ -1,5 +1,5 @@
 # Cloudflare Worker config for the Tranche Security platform. Steps are in DEPLOY.md.
-name = "tranche-security"
+name = "tranche-security-beta"   # must equal the Worker name Cloudflare created (it uses the repository name)
 main = "worker/index.mjs"
 compatibility_date = "2025-09-01"
 

@@ -11,17 +11,19 @@
 2. Sign in at dash.cloudflare.com. Go to **Workers & Pages**, then **Create application**, then **Import a repository** (on some screens: Create, Workers, Import a repository).
 3. Authorize the Cloudflare GitHub app. Choose only `aurnovcy/tranche-security-beta`.
 4. Settings on the setup screen:
-   - **Project name:** `tranche-security` (must match `name` in `platform/wrangler.toml`)
+   - **Project name:** `tranche-security-beta` (must match `name` in `platform/wrangler.toml`)
    - **Production branch:** `main`
    - **Root directory:** `platform`
    - **Build command:** leave empty. `wrangler.toml` already runs `node build.mjs`.
    - **Deploy command:** `npx wrangler deploy` (the default)
-5. Click **Save and Deploy**. When it finishes, open the `https://tranche-security.<your-subdomain>.workers.dev` link.
+5. Click **Save and Deploy**. When it finishes, open the `https://tranche-security-beta.<your-subdomain>.workers.dev` link.
 6. Sign in with the demo password from the README.
 
 Every push to `main` redeploys. Other branches get a preview build only.
 
-**Custom domain (optional).** Your domain's DNS must be on Cloudflare (a free plan is enough). In the Worker: **Settings, Domains & Routes, Add, Custom domain**, enter for example `app.yourdomain.com`. Without a domain, the `workers.dev` address is fine for a class demo.
+**Custom domain (already configured for tranchesecurity.com).** `wrangler.toml` lists `tranchesecurity.com` and `www.tranchesecurity.com`, so each deploy attaches them. Before the first deploy with them, make sure the domain is not held by another Pages or Workers project and has no DNS record for those two names. To use a different domain, change the `[[routes]]` patterns. The notes below apply to adding one by hand.
+
+**Custom domain (manual).** Your domain's DNS must be on Cloudflare (a free plan is enough). In the Worker: **Settings, Domains & Routes, Add, Custom domain**, enter for example `app.yourdomain.com`. Without a domain, the `workers.dev` address is fine for a class demo.
 
 **If the build fails.** Open the Worker, **Deployments** (or **Builds**), and read the log. The usual causes: the project name does not match `wrangler.toml`, or the root directory is not `platform`.
 
@@ -72,7 +74,7 @@ This builds the app into `dist/` and publishes it. Wrangler prints a `*.workers.
 ## 5. Attach your domain
 Either use the dashboard, or the config file.
 
-**Dashboard.** Workers & Pages, select `tranche-security`, Settings, Domains & Routes, Add, Custom Domain. Enter a hostname such as `app.example.com`. Cloudflare creates the DNS record.
+**Dashboard.** Workers & Pages, select `tranche-security-beta`, Settings, Domains & Routes, Add, Custom Domain. Enter a hostname such as `app.example.com`. Cloudflare creates the DNS record.
 
 **Config file.** In `wrangler.toml`, uncomment the `[[routes]]` block, set your hostname, and run `npm.cmd run deploy` again.
 
@@ -111,9 +113,9 @@ The school demo steps above already use Cloudflare's Git connection (Workers Bui
 4. Merge `feature/platform-auth-onboarding` into `main` (or deploy from the branch first to try it).
 
 **In the Cloudflare dashboard**
-1. Workers & Pages, Create application, Import a repository (or, if the Worker `tranche-security` already exists from step 4 above, open it, Settings, Builds, Connect).
+1. Workers & Pages, Create application, Import a repository (or, if the Worker `tranche-security-beta` already exists from step 4 above, open it, Settings, Builds, Connect).
 2. Authorize the Cloudflare GitHub app for `aurnovcy/tranche-security-beta`. Choose only that repository.
-3. Project name: `tranche-security`. It must match `name` in `wrangler.toml`, or the build fails.
+3. Project name: `tranche-security-beta`. It must match `name` in `wrangler.toml`, or the build fails.
 4. Production branch: `main`.
 5. Root directory: `platform`. Cloudflare clones the whole repo, so `../risk-engine` and `../design` are still available to the build.
 6. Build command: leave empty. Deploy command: `npx wrangler deploy` (the default).

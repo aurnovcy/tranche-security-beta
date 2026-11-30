@@ -1,5 +1,5 @@
 # Cloudflare Worker config for the Tranche Security platform. Steps are in DEPLOY.md.
-name = "tranche-security"
+name = "tranche-security-beta"   # must equal the Worker name Cloudflare created (it uses the repository name)
 main = "worker/index.mjs"
 compatibility_date = "2025-09-01"
 
@@ -26,14 +26,19 @@ html_handling = "none"
 # binding = "DATA"
 # id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
-# Set to false once your custom domain works, so the app is not also reachable on *.workers.dev.
+# Once https://tranchesecurity.com works, set this to false so the app is only reachable on your domain.
 # workers_dev = false
 
-# Custom domain. Uncomment and set your hostname, or add it in the dashboard instead.
-# The domain's DNS zone must be active on Cloudflare.
-# [[routes]]
-# pattern = "app.example.com"
-# custom_domain = true
+# Custom domain. Every deploy attaches these hostnames to the Worker and creates their DNS records.
+# The tranchesecurity.com zone must be active on Cloudflare, and neither hostname may already have a DNS record
+# or belong to another Workers or Pages project (remove those first, or the deploy fails and the previous version stays live).
+[[routes]]
+pattern = "tranchesecurity.com"
+custom_domain = true
+
+[[routes]]
+pattern = "www.tranchesecurity.com"
+custom_domain = true
 
 # Full mode only. Secrets are not stored here. Set them with `npx wrangler secret put <NAME>`:
 #   SESSION_SECRET   at least 32 random characters

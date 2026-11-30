@@ -23,4 +23,4 @@ Then open http://localhost:8787. See `platform/README.md`, and `platform/DEPLOY.
 
 
 ## Live demo login
-The platform (`platform/`) runs on Cloudflare Workers. Sign in with `demo-pe@demo.tranche.example` (portfolio view) or `demo-company@demo.tranche.example` (single company view). The password for both is `tranche-demo-2026`. It is public because the project is for school and the data is invented. See `platform/README.md` and `platform/DEPLOY.md`.
+The platform (`platform/`) runs on Cloudflare Workers at https://tranchesecurity.com. Sign in with `demo-pe@demo.tranche.example` (portfolio view) or `demo-company@demo.tranche.example` (single company view). The password for both is `tranche-demo-2026`. It is public because the project is for school and the data is invented. See `platform/README.md` and `platform/DEPLOY.md`.

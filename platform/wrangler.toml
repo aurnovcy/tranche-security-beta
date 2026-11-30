@@ -3,6 +3,11 @@ name = "tranche-security"
 main = "worker/index.mjs"
 compatibility_date = "2025-09-01"
 
+# Wrangler runs this before every `wrangler deploy` and `wrangler dev`, including deploys started
+# by Cloudflare's GitHub integration. It creates dist/ and the generated demo data, which are not in git.
+[build]
+command = "node build.mjs"
+
 # The Worker runs first for every request, so no page or script is served without a session check.
 # html_handling "none" serves exact file paths. The Worker maps /login to login.html itself.
 [assets]
@@ -11,11 +16,18 @@ binding = "ASSETS"
 run_worker_first = true
 html_handling = "none"
 
-# Accounts, workspaces, and login rate limits. Create it with:  npx wrangler kv namespace create DATA
-# then paste the id it prints in place of the placeholder below.
-[[kv_namespaces]]
-binding = "DATA"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+# DEMO-ONLY MODE (default, Free plan): no storage and no secrets. The two demo accounts sign in with the
+# fixed password documented in the README.
+#
+# FULL MODE (Paid plan): to allow real sign-ups, create a KV namespace with
+#   npx wrangler kv namespace create DATA
+# then uncomment this block with the id it prints, and set the secrets listed at the bottom of this file.
+# [[kv_namespaces]]
+# binding = "DATA"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Set to false once your custom domain works, so the app is not also reachable on *.workers.dev.
+# workers_dev = false
 
 # Custom domain. Uncomment and set your hostname, or add it in the dashboard instead.
 # The domain's DNS zone must be active on Cloudflare.
@@ -23,7 +35,7 @@ id = "REPLACE_WITH_KV_NAMESPACE_ID"
 # pattern = "app.example.com"
 # custom_domain = true
 
-# Secrets are not stored here. Set them with `npx wrangler secret put <NAME>`:
+# Full mode only. Secrets are not stored here. Set them with `npx wrangler secret put <NAME>`:
 #   SESSION_SECRET   at least 32 random characters
-#   DEMO_PASSWORD    shared password for the two demo accounts (leave unset to turn demo login off)
+#   DEMO_PASSWORD    optional: replaces the fixed demo password
 #   SIGNUP_CODE      invite code for creating workspaces (leave unset to close signup)

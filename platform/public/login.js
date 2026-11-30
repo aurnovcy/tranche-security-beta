@@ -52,6 +52,29 @@
     });
   }
 
+  // Demo-only mode has no workspaces. The server also tells us the demo password when it is the public default.
+  fetch("/api/health", { credentials: "same-origin" })
+    .then((r) => r.json())
+    .then((info) => {
+      if (info.mode === "demo-only") {
+        tabSignup.hidden = true;
+        showTab("signin");
+      }
+      if (!info.demoPassword) return;
+      $("#demo-password").hidden = false;
+      $("#demo-password-value").textContent = info.demoPassword;
+      for (const btn of document.querySelectorAll(".demo-fill")) {
+        btn.hidden = false;
+        btn.addEventListener("click", () => {
+          signin.elements.email.value = btn.dataset.email;
+          signin.elements.password.value = info.demoPassword;
+          showTab("signin");
+          signin.elements.password.focus();
+        });
+      }
+    })
+    .catch(() => { /* the page still works without the hints */ });
+
   wire(signin, $("#signin-error"), "/api/login", (f) => ({ email: f.email.value, password: f.password.value }));
   wire(signup, $("#signup-error"), "/api/signup", (f) => ({
     kind: f.kind.value,

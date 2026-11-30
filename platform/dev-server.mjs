@@ -2,8 +2,10 @@
 //
 //   node platform/dev-server.mjs            then open http://localhost:8787
 //
-// Secrets come from the environment when set (SESSION_SECRET, DEMO_PASSWORD, SIGNUP_CODE, PORT).
-// Otherwise random values are generated and printed once. Data is lost when the server stops.
+// Default is demo-only mode, the same as the Free-plan deployment: no storage, fixed demo password.
+// To try workspace creation too, run in full mode:  $env:FULL_MODE = "1"; node platform\dev-server.mjs
+// Full mode reads SESSION_SECRET, DEMO_PASSWORD, SIGNUP_CODE from the environment, or generates and
+// prints random ones. Data is lost when the server stops.
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -16,6 +18,7 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)));
 build();
 const { default: worker } = await import("./worker/index.mjs");
 const { MemoryKV } = await import("./dev/memory-kv.mjs");
+const { DEFAULT_DEMO_PASSWORD } = await import("./worker/demo.mjs");
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
 const generated = [];
@@ -26,11 +29,16 @@ const pick = (name, make) => {
   return value;
 };
 
+const fullMode = process.env.FULL_MODE === "1";
 const env = {
-  DATA: new MemoryKV(),
-  SESSION_SECRET: pick("SESSION_SECRET", () => randomBytes(32).toString("base64")),
-  DEMO_PASSWORD: pick("DEMO_PASSWORD", () => randomBytes(9).toString("base64url")),
-  SIGNUP_CODE: pick("SIGNUP_CODE", () => randomBytes(6).toString("hex")),
+  ...(fullMode
+    ? {
+        DATA: new MemoryKV(),
+        SESSION_SECRET: pick("SESSION_SECRET", () => randomBytes(32).toString("base64")),
+        DEMO_PASSWORD: pick("DEMO_PASSWORD", () => randomBytes(9).toString("base64url")),
+        SIGNUP_CODE: pick("SIGNUP_CODE", () => randomBytes(6).toString("hex")),
+      }
+    : {}),
   ASSETS: {
     async fetch(request) {
       const path = new URL(request.url).pathname;
@@ -71,12 +79,14 @@ createServer(async (req, res) => {
   }
 }).listen(port, () => {
   console.log(`Tranche Security running at http://localhost:${port}`);
-  if (generated.length) {
+  if (!fullMode) {
+    console.log(`\nDemo-only mode. Password for both demo accounts: ${DEFAULT_DEMO_PASSWORD}`);
+  } else if (generated.length) {
     console.log("\nNo secrets were set, so these were generated for this run:");
     for (const [k, v] of generated) console.log(`  ${k} = ${v}`);
   }
-  console.log("\nDemo accounts (password is DEMO_PASSWORD):");
+  console.log("\nDemo accounts:");
   console.log("  demo-company@demo.tranche.example");
   console.log("  demo-pe@demo.tranche.example");
-  console.log("Create a workspace on the sign-in page with the SIGNUP_CODE above.");
+  if (fullMode) console.log("Create a workspace on the sign-in page with the SIGNUP_CODE above.");
 });

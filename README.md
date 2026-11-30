@@ -20,3 +20,7 @@ Then open http://localhost:5173.
 node platform/dev-server.mjs
 ```
 Then open http://localhost:8787. See `platform/README.md`, and `platform/DEPLOY.md` to put it on a Cloudflare domain.
+
+
+## Live demo login
+The platform (`platform/`) runs on Cloudflare Workers. Sign in with `demo-pe@demo.tranche.example` (portfolio view) or `demo-company@demo.tranche.example` (single company view). The password for both is `tranche-demo-2026`. It is public because the project is for school and the data is invented. See `platform/README.md` and `platform/DEPLOY.md`.

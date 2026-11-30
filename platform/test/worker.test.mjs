@@ -10,6 +10,7 @@ build();
 const { default: worker } = await import("../worker/index.mjs");
 const { MemoryKV } = await import("../dev/memory-kv.mjs");
 const { hashPassword, verifyPassword, signToken } = await import("../worker/auth.mjs");
+const { DEFAULT_DEMO_PASSWORD, DEMO_ONLY_SESSION_SECRET } = await import("../worker/demo.mjs");
 
 const SECRET = "s".repeat(40);
 const ORIGIN = "https://app.test";
@@ -118,10 +119,55 @@ test("demo login works with the shared password and sets a hardened cookie", asy
   assert.match(cookie, /Secure/); // the test origin is https
 });
 
-test("demo login is off when no demo password is set", async () => {
+test("with no DEMO_PASSWORD secret, the fixed demo password applies, and nothing else does", async () => {
   const env = makeEnv({ DEMO_PASSWORD: undefined });
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "undefined" } })).status, 401);
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "" } })).status, 401);
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: DEFAULT_DEMO_PASSWORD } })).status, 200);
+});
+
+// ---- Demo-only mode: no KV, no secrets (Cloudflare Free plan) -------------------
+
+const demoOnlyEnv = () => ({ ASSETS: makeEnv().ASSETS });
+
+test("demo-only mode: both demo accounts sign in with the fixed password and see their data", async () => {
+  const env = demoOnlyEnv();
+  const pe = await signIn(env, DEMO_PE, DEFAULT_DEMO_PASSWORD);
+  const ws = await call(env, "GET", "/api/workspace", { cookie: pe });
+  assert.equal(ws.status, 200);
+  assert.equal(ws.data.companies.length, 4);
+  const co = await signIn(env, DEMO_CO, DEFAULT_DEMO_PASSWORD);
+  assert.equal((await call(env, "GET", "/api/workspace", { cookie: co })).data.companies.length, 2);
+  assert.ok((await call(env, "GET", "/api/me", { cookie: pe })).data.guidance);
+});
+
+test("demo-only mode: wrong password, other emails, and signup are refused without touching storage", async () => {
+  const env = demoOnlyEnv();
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "wrong" } })).status, 401);
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: "real@acme.example", password: DEFAULT_DEMO_PASSWORD } })).status, 401);
+  assert.equal((await call(env, "POST", "/api/signup", { body: { kind: "company", orgName: "X Co", email: "a@b.example", password: "a-long-password-1", inviteCode: "x" } })).status, 403);
+  assert.equal((await call(env, "GET", "/")).status, 303);
+});
+
+test("demo-only mode: the signing key is public, so a forged non-demo cookie is rejected", async () => {
+  const env = demoOnlyEnv();
+  const exp = Math.floor(Date.now() / 1000) + 600;
+  for (const claims of [{ sub: "boss@x.example", role: "pe", org: "org-1" }, { sub: DEMO_CO, role: "demo-pe", org: "demo" }]) {
+    const token = await signToken({ ...claims, exp }, DEMO_ONLY_SESSION_SECRET);
+    assert.equal((await call(env, "GET", "/api/workspace", { cookie: `tr_session=${token}` })).status, 401);
+  }
+});
+
+test("demo-only mode: demo accounts stay read-only, and health reports the mode and demo password", async () => {
+  const env = demoOnlyEnv();
+  const cookie = await signIn(env, DEMO_PE, DEFAULT_DEMO_PASSWORD);
+  assert.equal((await call(env, "POST", "/api/companies", { cookie, body: { meta: { name: "x" } } })).status, 403);
+  const h = (await call(env, "GET", "/api/health")).data;
+  assert.equal(h.mode, "demo-only");
+  assert.equal(h.demoPassword, DEFAULT_DEMO_PASSWORD);
+  const full = (await call(makeEnv(), "GET", "/api/health")).data;
+  assert.equal(full.mode, "full");
+  assert.equal(full.demoPassword, null);
 });
 
 test("five wrong passwords lock the account for a while, even against the right password", async () => {

@@ -1,18 +1,31 @@
 # Platform
 
-The web app: a login, two demo accounts, onboarding for new companies and new private equity firms, the company dossier, and the portfolio view. It runs on Cloudflare Workers. See `DEPLOY.md` to put it on your domain.
+The web app: a login, two demo accounts, the company dossier, and the portfolio view. It runs on Cloudflare Workers. It also contains onboarding for new companies and new private equity firms, which is switched off by default (see "Two modes"). See `DEPLOY.md` to put it on the web.
+
+## Demo login (school project)
+Both demo accounts use the same password, which is public on purpose. All data is invented.
+
+| Demo | Email | Password |
+|---|---|---|
+| Company (portco) view | `demo-company@demo.tranche.example` | `tranche-demo-2026` |
+| Private equity (portfolio) view | `demo-pe@demo.tranche.example` | `tranche-demo-2026` |
+
+The sign-in page shows the same details with a "Fill in this account" button. The password is set in `worker/demo.mjs` (`DEFAULT_DEMO_PASSWORD`). Changing it there also changes what the sign-in page shows. Because it is in the repository, never reuse it for anything real.
+
+## Two modes
+- **Demo-only (default).** No storage, no secrets, no password hashing. Only the two demo accounts work, and they are read-only. This runs on Cloudflare's Free plan.
+- **Full.** Turned on by binding a KV namespace named `DATA`. Adds workspace creation, stored data, and password hashing (PBKDF2), which needs the Workers Paid plan. See "Full mode" in `DEPLOY.md`.
 
 ## Try it locally
 No install and no Cloudflare account. From the repo root, in PowerShell:
 ```powershell
 node platform\dev-server.mjs
 ```
-Open http://localhost:8787. With no secrets set, the server generates a demo password and an invite code and prints them. Data lives in memory and is lost when you stop it.
+Open http://localhost:8787 and sign in with a demo account from the table above. This matches the deployed site: demo-only mode.
 
-To choose your own values, set them first:
+To try workspace creation locally too, run full mode. It generates an invite code and prints it. Data lives in memory and is lost when you stop it.
 ```powershell
-$env:DEMO_PASSWORD = "pick-something"; $env:SIGNUP_CODE = "my-invite"; $env:SESSION_SECRET = "at-least-32-random-characters-here"
-node platform\dev-server.mjs
+$env:FULL_MODE = "1"; node platform\dev-server.mjs
 ```
 
 ## What each account sees
@@ -23,7 +36,7 @@ node platform\dev-server.mjs
 | A new company workspace | A Get started checklist, an upload form, and the connector setup guides. Then the dossier. |
 | A new private equity workspace | The same checklist, an Add a company form, and the portfolio view once companies are added. |
 
-The demo accounts use a shared password from the `DEMO_PASSWORD` secret. Creating a workspace needs the `SIGNUP_CODE` invite code. Both are off when the secret is unset.
+In demo-only mode only the first two rows exist. In full mode, a `DEMO_PASSWORD` secret replaces the fixed demo password, and creating a workspace needs the `SIGNUP_CODE` invite code.
 
 ## How a new customer gets data in
 - **Software:** upload an npm `package-lock.json` (lockfile version 2 or 3) or an SBOM with a `components` list.

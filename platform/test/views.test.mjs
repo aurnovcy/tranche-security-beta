@@ -113,7 +113,7 @@ test("demo company: dossier with a portco picker and all four tabs", async () =>
   assert.match(textOf(crypto), /2 endpoints need remediation/);
   assert.match(textOf(crypto), /Modernization program/);
   const connectors = findAll(root, (n) => n.attrs?.id === "panel-connectors")[0];
-  for (const name of ["GitHub", "ServiceNow", "AWS", "Azure", "Google Cloud"]) assert.match(textOf(connectors), new RegExp(name));
+  for (const name of ["GitHub", "GitLab", "ServiceNow", "Jira Service Management", "AWS", "Azure", "Google Cloud", "Snyk", "Okta", "Cloudflare", "Kubernetes", "DigiCert CertCentral"]) assert.match(textOf(connectors), new RegExp(name));
 
   // Switch to the second company.
   const picker = findAll(root, (n) => n.tag === "select")[0];

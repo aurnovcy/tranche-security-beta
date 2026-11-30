@@ -58,20 +58,26 @@
         h("span", null, h("i", { style: "background: var(--viz-crimson)" }), `Remediate ${counts.remediate}`)),
     ];
   }
+  function connectorCard(k) {
+    const statusTag = k.status === "code-ready"
+      ? h("span", { className: "tag tag-monitored", text: "Code path ready" })
+      : h("span", { className: "tag tag-clear", text: "Planned" });
+    return h("article", { className: "connector" },
+      h("h3", { text: k.name }),
+      h("p", { className: "small" }, statusTag),
+      h("p", { className: "small muted", style: "margin-top: 8px" }, "Provides: ", k.provides.join("; ")),
+      h("details", null, h("summary", { text: "Setup steps" }), h("ol", null, k.setup.map((s) => h("li", { text: s })))),
+      h("p", { className: "small", style: "margin-top: 10px" }, "Secrets: ", k.secrets.flatMap((s, i) => (i ? [" ", h("span", { className: "secret", text: s })] : [h("span", { className: "secret", text: s })]))),
+      h("p", { className: "small muted", text: k.notes }));
+  }
+  // Grouped by category, in the order each category first appears in the catalog.
   function connectorCards(list) {
-    return h("div", { className: "connectors" }, list.map((k) => {
-      const statusTag = k.status === "code-ready"
-        ? h("span", { className: "tag tag-monitored", text: "Code path ready" })
-        : h("span", { className: "tag tag-clear", text: "Planned" });
-      return h("article", { className: "connector" },
-        h("p", { className: "kicker neutral", text: k.category }),
-        h("h3", { text: k.name }),
-        h("p", { className: "small" }, statusTag),
-        h("p", { className: "small muted", style: "margin-top: 8px" }, "Provides: ", k.provides.join("; ")),
-        h("details", null, h("summary", { text: "Setup steps" }), h("ol", null, k.setup.map((s) => h("li", { text: s })))),
-        h("p", { className: "small", style: "margin-top: 10px" }, "Secrets: ", k.secrets.flatMap((s, i) => (i ? [" ", h("span", { className: "secret", text: s })] : [h("span", { className: "secret", text: s })]))),
-        h("p", { className: "small muted", text: k.notes }));
-    }));
+    const groups = new Map();
+    for (const k of list) groups.set(k.category, [...(groups.get(k.category) || []), k]);
+    return h("div", null, [...groups].map(([category, entries]) =>
+      h("section", { className: "connector-group" },
+        h("p", { className: "kicker neutral", text: `${category} · ${entries.length}` }),
+        h("div", { className: "connectors" }, entries.map(connectorCard)))));
   }
 
   window.TrancheUI = { h, round1, plural, lower1, bandTag, tierTag, readinessTag, table, figure, readinessBar, connectorCards };

@@ -118,6 +118,9 @@ test("connector catalog: GitHub is code-ready, cloud and ITSM are planned, and n
   const byId = Object.fromEntries(CONNECTORS.map((c) => [c.id, c]));
   assert.equal(byId.github.status, "code-ready");
   for (const id of ["servicenow", "aws", "azure", "gcp"]) assert.equal(byId[id].status, "planned");
+  assert.ok(CONNECTORS.length >= 15, "the catalog covers code, ITSM, cloud, scanners, identity, and certificates");
+  assert.equal(new Set(CONNECTORS.map((c) => c.id)).size, CONNECTORS.length, "connector ids are unique");
+  for (const c of CONNECTORS) assert.ok(c.setup.length >= 3 && c.secrets.length >= 1 && c.provides.length >= 1, c.id);
   const text = JSON.stringify(CONNECTORS);
   assert.ok(!/ghp_|AKIA|-----BEGIN/.test(text), "no credential-looking strings in the catalog");
 });

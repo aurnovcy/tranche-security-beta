@@ -71,7 +71,7 @@
     const items = navItems();
     return [
       h("div", { className: "shell-bar no-print" },
-        h("span", { className: "wordmark", text: "Tranche Security" }),
+        h("span", { className: "brand" }, h("img", { className: "logo-mark", src: "/favicon.svg", alt: "" }), h("span", { className: "wordmark", text: "Tranche Security" })),
         h("div", { className: "who" },
           h("span", { text: me.orgName }), roleTag, h("span", { text: me.email }),
           me.guidance && !state.guideOpen ? h("button", { className: "linkbtn", type: "button", onclick: () => { state.guideOpen = true; render(); } }, "Demo guide") : null,

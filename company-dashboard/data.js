@@ -1,5 +1,5 @@
 window.TRANCHE_DATA = {
-  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "generatedAt": "2026-11-30T00:08:40.901Z",
   "connectors": [
     {
       "id": "github",
@@ -105,6 +105,228 @@ window.TRANCHE_DATA = {
         "List the projects in scope."
       ],
       "notes": "Planned. Prefer workload identity federation over a long-lived key where the refresh job runs on Google Cloud."
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "category": "Code",
+      "status": "planned",
+      "provides": [
+        "Software bill of materials from each project's dependency list"
+      ],
+      "secrets": [
+        "GITLAB_TOKEN"
+      ],
+      "setup": [
+        "Create a group or project access token with the read_api scope and the Reporter role.",
+        "Set GITLAB_TOKEN in the environment where the refresh job runs. Keep it out of this repo.",
+        "List the projects in scope. The dependency list needs GitLab Ultimate. On other tiers, the connector reads package-lock.json from the repository instead.",
+        "Run the connector for one project, then check that the company folder has sbom.json."
+      ],
+      "notes": "Planned. Same output as the GitHub connector, so scoring is unchanged."
+    },
+    {
+      "id": "bitbucket",
+      "name": "Bitbucket",
+      "category": "Code",
+      "status": "planned",
+      "provides": [
+        "Lockfiles read from each repository, turned into a software bill of materials"
+      ],
+      "secrets": [
+        "BITBUCKET_TOKEN"
+      ],
+      "setup": [
+        "Create a repository or workspace access token with read-only Repositories scope.",
+        "Store it as BITBUCKET_TOKEN in the refresh environment.",
+        "List the repositories in scope and the path of each lockfile.",
+        "Run the connector for one repository and check the generated sbom.json."
+      ],
+      "notes": "Planned. Bitbucket has no dependency graph, so lockfiles are the source."
+    },
+    {
+      "id": "azure-devops",
+      "name": "Azure DevOps",
+      "category": "Code",
+      "status": "planned",
+      "provides": [
+        "Lockfiles and pipeline definitions from each repository"
+      ],
+      "secrets": [
+        "AZDO_ORG",
+        "AZDO_PAT"
+      ],
+      "setup": [
+        "In Azure DevOps, create a personal access token with Code (Read) scope only.",
+        "Store the organization name and token as AZDO_ORG and AZDO_PAT in the refresh environment.",
+        "List the projects and repositories in scope.",
+        "Run the connector for one repository and check the generated sbom.json."
+      ],
+      "notes": "Planned. Pipelines would also show which builds pin which dependency versions."
+    },
+    {
+      "id": "jira-sm",
+      "name": "Jira Service Management",
+      "category": "ITSM",
+      "status": "planned",
+      "provides": [
+        "Assets (CMDB) records for services and vendors",
+        "Open incidents and change requests"
+      ],
+      "secrets": [
+        "JIRA_SITE",
+        "JIRA_EMAIL",
+        "JIRA_API_TOKEN"
+      ],
+      "setup": [
+        "Create an Atlassian API token for a service account that can read Assets and requests.",
+        "Store the site name, account email, and token under the names above.",
+        "Map each Assets object type to a portfolio company or a vendor.",
+        "Confirm one vendor's record reads correctly before adding the rest."
+      ],
+      "notes": "Planned. An alternative to ServiceNow for companies on Atlassian."
+    },
+    {
+      "id": "snyk",
+      "name": "Snyk",
+      "category": "Security scanners",
+      "status": "planned",
+      "provides": [
+        "Vulnerabilities per project, matched to the software bill of materials"
+      ],
+      "secrets": [
+        "SNYK_TOKEN",
+        "SNYK_ORG_ID"
+      ],
+      "setup": [
+        "Create a Snyk service account with the Org Viewer role and generate its token.",
+        "Store it as SNYK_TOKEN, and the organization ID as SNYK_ORG_ID.",
+        "Match each Snyk project to a portfolio company.",
+        "Run the connector once. It writes vulns.json in the format the risk engine reads."
+      ],
+      "notes": "Planned. Fills the vulnerability input that the dashboard otherwise reports as missing."
+    },
+    {
+      "id": "wiz",
+      "name": "Wiz",
+      "category": "Security scanners",
+      "status": "planned",
+      "provides": [
+        "Cloud vulnerabilities and exposed internet-facing assets",
+        "Which workloads sit behind public endpoints"
+      ],
+      "secrets": [
+        "WIZ_CLIENT_ID",
+        "WIZ_CLIENT_SECRET"
+      ],
+      "setup": [
+        "In Wiz, create a service account with read-only access to Issues and Resources.",
+        "Store its client ID and secret under the names above.",
+        "List the projects in scope.",
+        "Run the connector once. Public endpoints feed the internet-facing list, which doubles the weight of their vulnerabilities."
+      ],
+      "notes": "Planned. The internet-facing list is the input that most changes the software score."
+    },
+    {
+      "id": "okta",
+      "name": "Okta",
+      "category": "Identity",
+      "status": "planned",
+      "provides": [
+        "Every application with single sign-on, as an inventory of third-party vendors"
+      ],
+      "secrets": [
+        "OKTA_DOMAIN",
+        "OKTA_API_TOKEN"
+      ],
+      "setup": [
+        "Create an API token under a read-only administrator role.",
+        "Store the Okta domain and token under the names above.",
+        "Review the application list and mark which entries are vendors, not internal tools.",
+        "Run the connector once and compare the vendor list with the supplier tiers."
+      ],
+      "notes": "Planned. Finds vendors nobody added to the register."
+    },
+    {
+      "id": "entra-id",
+      "name": "Microsoft Entra ID",
+      "category": "Identity",
+      "status": "planned",
+      "provides": [
+        "Enterprise applications and their permissions, as a vendor inventory"
+      ],
+      "secrets": [
+        "AZURE_TENANT_ID",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Use the app registration from the Azure connector, or create one.",
+        "Grant the Microsoft Graph application permission Application.Read.All, then grant admin consent.",
+        "Store the tenant, client ID, and secret under the names above.",
+        "Run the connector once and review which applications hold broad permissions."
+      ],
+      "notes": "Planned. Shares credentials with the Azure connector."
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "category": "Infrastructure",
+      "status": "planned",
+      "provides": [
+        "Edge certificates and their expiry",
+        "Minimum TLS version per zone"
+      ],
+      "secrets": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "setup": [
+        "Create an API token from the Read all resources template, or with Zone Read and SSL and Certificates Read.",
+        "Store it as CLOUDFLARE_API_TOKEN.",
+        "List the zones in scope.",
+        "Run the connector once. Zones with a minimum TLS version below 1.2 appear as crypto findings."
+      ],
+      "notes": "Planned. Certificate and TLS settings feed the CBOM."
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "category": "Infrastructure",
+      "status": "planned",
+      "provides": [
+        "Ingress TLS settings and certificate secrets",
+        "Container image versions in use"
+      ],
+      "secrets": [
+        "KUBECONFIG (path to a read-only kubeconfig)"
+      ],
+      "setup": [
+        "Create a service account bound to a read-only ClusterRole that can list ingresses, secrets metadata, and pods.",
+        "Generate a kubeconfig for it. Keep the file out of this repo.",
+        "Set KUBECONFIG to its path in the refresh environment.",
+        "Run the connector against one cluster and check the endpoints it lists."
+      ],
+      "notes": "Planned. Image versions would extend the SBOM beyond application dependencies."
+    },
+    {
+      "id": "digicert",
+      "name": "DigiCert CertCentral",
+      "category": "Certificates",
+      "status": "planned",
+      "provides": [
+        "Certificate inventory with issuer, key size, and expiry",
+        "Orders due to renew"
+      ],
+      "secrets": [
+        "DIGICERT_API_KEY"
+      ],
+      "setup": [
+        "Create a read-only API key for a user with a report-viewer role.",
+        "Store it as DIGICERT_API_KEY.",
+        "List the divisions in scope.",
+        "Run the connector once and compare the expiry dates with the CBOM."
+      ],
+      "notes": "Planned. Certificates the company manages itself that no scan would find."
     }
   ],
   "companies": [
@@ -113,7 +335,7 @@ window.TRANCHE_DATA = {
         "companyId": "pc-001",
         "name": "Acme Health",
         "sector": "Healthcare",
-        "generatedAt": "2026-11-29T00:00:00.000Z",
+        "generatedAt": "2026-11-30T00:08:40.901Z",
         "scores": {
           "software": 34.3,
           "crypto": 80.5,
@@ -151,7 +373,7 @@ window.TRANCHE_DATA = {
           {
             "id": "cr-expired:internal.acme-health.example",
             "area": "crypto",
-            "title": "Certificate at internal.acme-health.example expired 28 days ago",
+            "title": "Certificate at internal.acme-health.example expired 30 days ago",
             "action": "Replace the expired certificate at internal.acme-health.example",
             "effort": "low",
             "scoreReduction": 2.7,
@@ -178,7 +400,7 @@ window.TRANCHE_DATA = {
           {
             "id": "cr-expiring:api.acme-health.example",
             "area": "crypto",
-            "title": "Certificate at api.acme-health.example expires in 11 days",
+            "title": "Certificate at api.acme-health.example expires in 9 days",
             "action": "Renew the certificate at api.acme-health.example before it expires",
             "effort": "low",
             "scoreReduction": 1.9,
@@ -364,7 +586,7 @@ window.TRANCHE_DATA = {
               "steps": [
                 "Disable TLS 1.0 and require TLS 1.2 or higher",
                 "Re-issue the certificate with an RSA key of at least 2048 bits (3072 preferred)",
-                "Renew the certificate; it expires in 11 days",
+                "Renew the certificate; it expires in 9 days",
                 "Remove broken ciphers such as 3DES from the cipher list",
                 "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
               ]
@@ -506,7 +728,7 @@ window.TRANCHE_DATA = {
         "companyId": "pc-003",
         "name": "Harbor Financial Services",
         "sector": "Financial services",
-        "generatedAt": "2026-11-29T00:00:00.000Z",
+        "generatedAt": "2026-11-30T00:08:40.901Z",
         "scores": {
           "software": 17,
           "crypto": 18.1,
@@ -526,7 +748,7 @@ window.TRANCHE_DATA = {
           {
             "id": "cr-expiring:batch.harbor-financial.example",
             "area": "crypto",
-            "title": "Certificate at batch.harbor-financial.example expires in 19 days",
+            "title": "Certificate at batch.harbor-financial.example expires in 17 days",
             "action": "Renew the certificate at batch.harbor-financial.example before it expires",
             "effort": "low",
             "scoreReduction": 3.9,
@@ -696,7 +918,7 @@ window.TRANCHE_DATA = {
               "steps": [
                 "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
                 "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-                "Renew the certificate; it expires in 19 days"
+                "Renew the certificate; it expires in 17 days"
               ]
             }
           ]
@@ -817,7 +1039,7 @@ window.TRANCHE_DATA = {
         "companyId": "pc-004",
         "name": "Lumen Retail",
         "sector": "Retail",
-        "generatedAt": "2026-11-29T00:00:00.000Z",
+        "generatedAt": "2026-11-30T00:08:40.901Z",
         "scores": {
           "software": 33,
           "crypto": 7.7,
@@ -1062,7 +1284,7 @@ window.TRANCHE_DATA = {
         "companyId": "pc-002",
         "name": "Northwind Logistics",
         "sector": "Logistics",
-        "generatedAt": "2026-11-29T00:00:00.000Z",
+        "generatedAt": "2026-11-30T00:08:40.901Z",
         "scores": {
           "software": 4.6,
           "crypto": 14.8,
@@ -1073,7 +1295,7 @@ window.TRANCHE_DATA = {
           {
             "id": "cr-expiring:ops.northwind-logistics.example",
             "area": "crypto",
-            "title": "Certificate at ops.northwind-logistics.example expires in 21 days",
+            "title": "Certificate at ops.northwind-logistics.example expires in 19 days",
             "action": "Renew the certificate at ops.northwind-logistics.example before it expires",
             "effort": "low",
             "scoreReduction": 4,
@@ -1217,7 +1439,7 @@ window.TRANCHE_DATA = {
               "steps": [
                 "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
                 "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-                "Renew the certificate; it expires in 21 days",
+                "Renew the certificate; it expires in 19 days",
                 "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305"
               ]
             }

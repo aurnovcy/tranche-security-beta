@@ -21,7 +21,9 @@
 
 Every push to `main` redeploys. Other branches get a preview build only.
 
-**Custom domain (optional).** Your domain's DNS must be on Cloudflare (a free plan is enough). In the Worker: **Settings, Domains & Routes, Add, Custom domain**, enter for example `app.yourdomain.com`. Without a domain, the `workers.dev` address is fine for a class demo.
+**Custom domain (already configured for tranchesecurity.com).** `wrangler.toml` lists `tranchesecurity.com` and `www.tranchesecurity.com`, so each deploy attaches them. Before the first deploy with them, make sure the domain is not held by another Pages or Workers project and has no DNS record for those two names. To use a different domain, change the `[[routes]]` patterns. The notes below apply to adding one by hand.
+
+**Custom domain (manual).** Your domain's DNS must be on Cloudflare (a free plan is enough). In the Worker: **Settings, Domains & Routes, Add, Custom domain**, enter for example `app.yourdomain.com`. Without a domain, the `workers.dev` address is fine for a class demo.
 
 **If the build fails.** Open the Worker, **Deployments** (or **Builds**), and read the log. The usual causes: the project name does not match `wrangler.toml`, or the root directory is not `platform`.
 

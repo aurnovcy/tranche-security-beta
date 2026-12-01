@@ -10,7 +10,7 @@ export const UNKNOWN_SUPPLIER = "Unknown supplier";
 const SEVERITY_BY_KIND: Record<string, Severity> = {
   "sw-vuln": "high", // raised to critical below when the package is on the vulnerable list
   "sw-eol": "high",
-  "sw-no-fix": "critical",
+  "sw-supplier": "low",
   "cr-expired": "critical",
   "cr-broken": "high",
   "cr-tls": "high",
@@ -23,9 +23,13 @@ export function actionKind(id: string): string {
   return id.split(":")[0];
 }
 
-/** For software vulnerabilities, the purl after the first colon is the join key across portcos. */
+/**
+ * For software vulnerabilities only, the purl after the first colon is the join key across portcos.
+ * Supplier bookkeeping (sw-supplier) and end-of-life (sw-eol) actions also carry a purl but are not
+ * shared vulnerabilities, so they return undefined here.
+ */
 export function actionPurl(a: AssessmentAction): string | undefined {
-  if (a.area !== "software") return undefined;
+  if (a.area !== "software" || actionKind(a.id) !== "sw-vuln") return undefined;
   const i = a.id.indexOf(":");
   const rest = i >= 0 ? a.id.slice(i + 1) : "";
   return rest.startsWith("pkg:") ? rest : undefined;

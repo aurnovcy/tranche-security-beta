@@ -64,6 +64,13 @@ describe("severityFor / actionPurl", () => {
     expect(actionPurl(tls)).toBeUndefined();
     expect(actionPurl(axios)).toBe("pkg:npm/axios@0.21.1");
   });
+  it("does not treat supplier or end-of-life actions as shared vulnerabilities, even for a vulnerable package", () => {
+    const supplier = { ...axios, id: "sw-supplier:pkg:npm/axios@0.21.1", title: "No supplier recorded for axios" };
+    const eol = { ...axios, id: "sw-eol:pkg:npm/axios@0.21.1", title: "axios 0.21.1 is end-of-life" };
+    expect(actionPurl(supplier)).toBeUndefined();
+    expect(severityFor(supplier, ["pkg:npm/axios@0.21.1"])).toBe("low");
+    expect(severityFor(eol, ["pkg:npm/axios@0.21.1"])).toBe("high");
+  });
 });
 
 describe("toPortfolio feeds the existing cross-portfolio analysis", () => {

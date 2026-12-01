@@ -152,8 +152,8 @@ cross-portfolio analysis keeps one input shape.
 | `riskScore` | `scores.overall`, rounded and clamped to 0–100 |
 | `vendors[]` | `vendors[]` minus `"Unknown supplier"`. `category` is `"Software supplier"`. `critical` = `tier === "act"` or `criticalComponents > 0` |
 | `findings[]` | one per `actions[]` entry. `id` = `companyId:action.id`. `category` = `"Software supply chain"` or `"Cryptography"` |
-| `findings[].severity` | by action id prefix: `sw-no-fix`, `cr-expired` critical; `sw-vuln`, `sw-eol`, `cr-broken`, `cr-tls`, `cr-weak-key` high; `cr-expiring` medium; `cr-pqc` low. A `sw-vuln` whose purl is in `vulnerablePurls` is critical |
-| `findings[].cve` | the purl for software actions (`pkg:npm/axios@0.21.1`), so "shared vulnerabilities" joins on package version. Empty for crypto actions |
+| `findings[].severity` | by action id prefix: `cr-expired` critical; `sw-vuln`, `sw-eol`, `cr-broken`, `cr-tls`, `cr-weak-key` high; `cr-expiring` medium; `sw-supplier`, `cr-pqc` low. A `sw-vuln` whose purl is in `vulnerablePurls` is critical |
+| `findings[].cve` | the purl for `sw-vuln` actions only (`pkg:npm/axios@0.21.1`), so "shared vulnerabilities" joins on package version. Empty for `sw-supplier`, `sw-eol`, and crypto actions |
 | `fund`, `generatedAt` | fund name is a dashboard constant for now; `generatedAt` is the latest across assessments |
 
 Two cross-portfolio signals need v0.2 data directly and are computed in `pe-dashboard/src/lib/engineView.ts`:

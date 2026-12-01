@@ -23,6 +23,8 @@ import { SharedComponentsPanel } from "./components/SharedComponentsPanel";
 import { FleetReadinessPanel } from "./components/FleetReadinessPanel";
 import { CompanyTable } from "./components/CompanyTable";
 import { CompanyDetail } from "./components/CompanyDetail";
+import { OnePager } from "./components/OnePager";
+import { icSummary } from "./lib/icSummary";
 
 // Two sources, one contract shape. The engine output is adapted in src/lib/fromAssessments.ts.
 type Source = "engine" | "mock";
@@ -36,8 +38,17 @@ export default function App() {
   const [source, setSource] = useState<Source>(defaultSource);
   const [sector, setSector] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null); // company dossier, null = portfolio view
+  const [onePager, setOnePager] = useState(false); // investment committee summary
 
   const portfolio = SOURCES[source].portfolio;
+  if (onePager) {
+    const fleet = source === "engine" ? fleetReadiness(engineAssessments) : null;
+    return (
+      <main>
+        <OnePager summary={icSummary(portfolio, fleet)} portfolioSize={portfolio.companies.length} onBack={() => setOnePager(false)} />
+      </main>
+    );
+  }
   const openCtx = openId ? companyContext(portfolio, openId) : null;
   if (openCtx) {
     return (
@@ -91,6 +102,9 @@ export default function App() {
         <p className="muted">
           {total} portfolio companies · {engineOn ? `risk engine assessments, generated ${portfolio.generatedAt.slice(0, 10)}` : "mock data"}
         </p>
+        <button type="button" className="chip onepager-btn" onClick={() => setOnePager(true)}>
+          IC one-pager
+        </button>
       </header>
 
       <nav className="chips source-toggle" aria-label="Data source">

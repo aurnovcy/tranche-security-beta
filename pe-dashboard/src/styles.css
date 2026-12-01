@@ -96,3 +96,28 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .linkbtn:focus-visible { outline: 2px solid var(--color-navy-action); outline-offset: 2px; }
 .backnav { padding-top: 16px; }
 @media print { .backnav { display: none; } }
+
+/* Investment committee one-pager */
+.onepager-btn { margin-top: 12px; }
+.backnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.print-btn { font-size: 13px; }
+.standfirst { font-family: var(--font-serif); font-size: 17px; line-height: 25px; color: var(--color-ink-body); margin: 8px 0 6px; max-width: 70ch; }
+.asks ol { margin: 8px 0 0; padding-left: 22px; }
+.asks li { padding: 6px 0; border-bottom: 1px solid var(--color-hairline); }
+.asks li:last-child { border-bottom: 0; }
+.onepager .card { margin-top: 18px; padding-bottom: 12px; }
+.onepager .kpis { margin-top: 14px; }
+.onepager .source { margin-top: 10px; }
+@media print {
+  @page { size: letter portrait; margin: 14mm; }
+  .no-print, .onepager-btn, .source-toggle { display: none !important; }
+  .onepager { font-size: 12px; }
+  .onepager h1 { font-size: 24px; line-height: 28px; }
+  .onepager .standfirst { font-size: 13px; line-height: 18px; }
+  .onepager .kpi-value { font-size: 22px; line-height: 26px; }
+  .onepager .card { margin-top: 10px; padding: 8px 0 6px; }
+  .onepager .grid { grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .onepager .bar-row, .onepager .list li, .onepager td { padding-top: 4px; padding-bottom: 4px; }
+  .onepager .asks li { padding: 3px 0; }
+  .onepager table { font-size: 11px; }
+}

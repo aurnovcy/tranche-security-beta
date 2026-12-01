@@ -139,3 +139,28 @@ Each connector has `id`, `name`, `category` (`Code`, `ITSM`, `Infrastructure`, `
 - **Scoring change:** components with no recorded supplier now produce one grouped action, capped at 25 raw points in total, so a large lockfile with no supplier data cannot saturate the score.
 - **Lockfile parsing:** workspace folders, linked packages, and entries without a version are skipped, because they are the customer's own code.
 
+
+## PE dashboard adapter (proposed, v0.2 to v0.1)
+
+**Status: proposed.** `pe-dashboard/src/types.ts` stays on v0.1. The PE dashboard reads `risk-engine/out/*/assessment.json`
+(`CompanyAssessment`) and adapts each one into a `PortfolioCompany` in `pe-dashboard/src/lib/fromAssessments.ts`, so the
+cross-portfolio analysis keeps one input shape.
+
+| v0.1 field | From `CompanyAssessment` |
+|---|---|
+| `id`, `name`, `sector` | `companyId`, `name`, `sector` |
+| `riskScore` | `scores.overall`, rounded and clamped to 0–100 |
+| `vendors[]` | `vendors[]` minus `"Unknown supplier"`. `category` is `"Software supplier"`. `critical` = `tier === "act"` or `criticalComponents > 0` |
+| `findings[]` | one per `actions[]` entry. `id` = `companyId:action.id`. `category` = `"Software supply chain"` or `"Cryptography"` |
+| `findings[].severity` | by action id prefix: `sw-no-fix`, `cr-expired` critical; `sw-vuln`, `sw-eol`, `cr-broken`, `cr-tls`, `cr-weak-key` high; `cr-expiring` medium; `cr-pqc` low. A `sw-vuln` whose purl is in `vulnerablePurls` is critical |
+| `findings[].cve` | the purl for software actions (`pkg:npm/axios@0.21.1`), so "shared vulnerabilities" joins on package version. Empty for crypto actions |
+| `fund`, `generatedAt` | fund name is a dashboard constant for now; `generatedAt` is the latest across assessments |
+
+Two cross-portfolio signals need v0.2 data directly and are computed in `pe-dashboard/src/lib/engineView.ts`:
+shared components (same `name@version` at 2+ portcos) and fleet readiness (summed `crypto` and `dependencies` counts).
+These match `risk-engine/src/portfolio.mjs`.
+
+Open questions for the adapter:
+- Should `Finding.cve` be renamed to a neutral `key` (CVE or purl) in v0.3, instead of overloading it?
+- Should `Portfolio` carry a `fund` per company so the dashboard can filter by fund?
+- Severity thresholds above are a first pass. Should the engine emit severity itself so all three pieces agree?

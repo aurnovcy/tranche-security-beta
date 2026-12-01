@@ -83,3 +83,9 @@ td { text-align: left; padding: 12px 10px 12px 0; border-bottom: 1px solid var(-
 }
 
 .logo-mark { width: 28px; height: 28px; vertical-align: middle; margin-right: 8px; }
+
+/* Data source toggle sits above the sector chips, smaller so it reads as a setting */
+.source-toggle { margin-top: 16px; }
+.source-toggle .chip { font-size: 12px; padding: 3px 10px; }
+.bar-fill.partial { background: var(--viz-amber); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }

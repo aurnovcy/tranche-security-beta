@@ -14,9 +14,14 @@ The PE owner's view of cyber risk across all portfolio companies. Read `../CLAUD
 - Sector filter: chips under the header re-scope every panel. Always shows sector vs. whole portfolio
   (never sector alone), keeps cross-sector shared CVEs visible, and drops % / flags when a sector has <3 portcos.
 
+- Company dossier: click a company in the table to open `src/components/CompanyDetail.tsx`. Top half is relative
+  (rank, gap to portfolio and sector average, vendors and vulnerabilities shared with sibling portcos, via
+  `companyContext` in crossPortfolio.ts); bottom half is the company detail (ranked fixes, suppliers, TLS endpoints
+  when the risk engine is the source).
+
 ## Ideas backlog (not built yet)
 - Filter by fund (blocked: contract has one `fund` per file, not per company)
-- Click a vendor to see which portcos depend on it and how critical it is for each
+- Click a vendor to see which portcos depend on it and how critical it is for each (the company dossier covers the reverse: vendors a portco shares)
 - Risk score trend over time (needs history in the data contract)
 - "What if this vendor is breached?" view showing which portcos and how much EV is exposed
 - Exportable one-page summary for the investment committee

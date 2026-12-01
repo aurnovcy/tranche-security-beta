@@ -89,3 +89,10 @@ td { text-align: left; padding: 12px 10px 12px 0; border-bottom: 1px solid var(-
 .source-toggle .chip { font-size: 12px; padding: 3px 10px; }
 .bar-fill.partial { background: var(--viz-amber); }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+
+/* Company drill-down: names are links, with a back link above the dossier masthead */
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--color-navy-action); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+.linkbtn:hover { color: var(--color-navy-hover); }
+.linkbtn:focus-visible { outline: 2px solid var(--color-navy-action); outline-offset: 2px; }
+.backnav { padding-top: 16px; }
+@media print { .backnav { display: none; } }

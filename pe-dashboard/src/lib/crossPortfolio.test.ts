@@ -3,6 +3,7 @@ import type { Portfolio, PortfolioCompany, Severity } from "../types";
 import mock from "../data/mockPortfolio.json";
 import {
   averageRisk,
+  companyContext,
   countBySeverity,
   countCritical,
   filterBySector,
@@ -181,5 +182,30 @@ describe("mockPortfolio.json matches the data contract", () => {
   it("has unique finding ids across the portfolio", () => {
     const ids = p.companies.flatMap((c) => c.findings.map((f) => f.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("companyContext", () => {
+  const cloud = { name: "CloudCo", category: "Cloud", critical: true };
+  const vpn = { title: "Unpatched VPN", severity: "critical" as Severity, category: "Patching", cve: "CVE-1" };
+  const p = portfolio([
+    company({ name: "A", sector: "Healthcare", riskScore: 80, vendors: [cloud, { name: "Solo", category: "x", critical: false }], findings: [{ id: "1", ...vpn }, { id: "1b", ...vpn, title: "Dup" }] }),
+    company({ name: "B", sector: "Healthcare", riskScore: 60, vendors: [{ ...cloud, name: " cloudco " }], findings: [{ id: "2", ...vpn }] }),
+    company({ name: "C", sector: "Consumer", riskScore: 40, vendors: [], findings: [{ id: "3", ...vpn }] }),
+  ]);
+
+  it("ranks the company and compares it with portfolio and sector averages", () => {
+    const ctx = companyContext(p, "B")!;
+    expect(ctx).toMatchObject({ rank: 2, of: 3, portfolioAverage: 60, delta: 0, sectorAverage: 70, sectorSize: 2 });
+  });
+
+  it("lists vendors and CVEs shared with other portcos, ignoring case and duplicates", () => {
+    const ctx = companyContext(p, "A")!;
+    expect(ctx.sharedVendors).toEqual([{ key: "cloudco", label: "CloudCo", others: ["B"] }]);
+    expect(ctx.sharedFindings).toEqual([{ key: "CVE-1", label: "Unpatched VPN", others: ["B", "C"] }]);
+  });
+
+  it("returns null for an unknown id", () => {
+    expect(companyContext(p, "nope")).toBeNull();
   });
 });

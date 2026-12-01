@@ -1,7 +1,13 @@
 import type { PortfolioCompany } from "../types";
 import { countBySeverity, riskBand } from "../lib/crossPortfolio";
 
-export function CompanyTable({ companies, scope }: { companies: PortfolioCompany[]; scope: string }) {
+interface Props {
+  companies: PortfolioCompany[];
+  scope: string;
+  onOpen: (id: string) => void; // open one portco's dossier
+}
+
+export function CompanyTable({ companies, scope, onOpen }: Props) {
   const sorted = [...companies].sort((a, b) => b.riskScore - a.riskScore);
   return (
     <section className="card">
@@ -9,6 +15,7 @@ export function CompanyTable({ companies, scope }: { companies: PortfolioCompany
         <h2>Portfolio companies</h2>
         <span className="scope">{scope}</span>
       </div>
+      <p className="muted small">Select a company to open its dossier.</p>
       <div className="table-wrap">
         <table>
           <thead>
@@ -27,7 +34,11 @@ export function CompanyTable({ companies, scope }: { companies: PortfolioCompany
               const band = riskBand(c.riskScore);
               return (
                 <tr key={c.id}>
-                  <td>{c.name}</td>
+                  <td>
+                    <button type="button" className="linkbtn" onClick={() => onOpen(c.id)}>
+                      {c.name}
+                    </button>
+                  </td>
                   <td>{c.sector}</td>
                   <td>
                     <span className={`pill band-${band.toLowerCase()}`}>{c.riskScore} · {band}</span>

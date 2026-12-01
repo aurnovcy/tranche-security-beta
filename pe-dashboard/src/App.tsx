@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import mock from "./data/mockPortfolio.json";
 import { engineAssessments } from "./data/engineAssessments";
 import type { Portfolio } from "./types";
 import {
   averageRisk,
+  companyContext,
   countCritical,
   filterBySector,
   sectorByCompany,
@@ -21,6 +22,7 @@ import { SharedVulnsPanel } from "./components/SharedVulnsPanel";
 import { SharedComponentsPanel } from "./components/SharedComponentsPanel";
 import { FleetReadinessPanel } from "./components/FleetReadinessPanel";
 import { CompanyTable } from "./components/CompanyTable";
+import { CompanyDetail } from "./components/CompanyDetail";
 
 // Two sources, one contract shape. The engine output is adapted in src/lib/fromAssessments.ts.
 type Source = "engine" | "mock";
@@ -33,9 +35,23 @@ const defaultSource: Source = engineAssessments.length ? "engine" : "mock";
 export default function App() {
   const [source, setSource] = useState<Source>(defaultSource);
   const [sector, setSector] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null); // company dossier, null = portfolio view
 
   const portfolio = SOURCES[source].portfolio;
-  const allSectors = useMemo(() => sectors(portfolio), [portfolio]);
+  const openCtx = openId ? companyContext(portfolio, openId) : null;
+  if (openCtx) {
+    return (
+      <main>
+        <CompanyDetail
+          ctx={openCtx}
+          assessment={source === "engine" ? engineAssessments.find((a) => a.companyId === openId) : undefined}
+          onBack={() => setOpenId(null)}
+        />
+      </main>
+    );
+  }
+
+  const allSectors = sectors(portfolio);
   const sectorCounts = Object.fromEntries(allSectors.map((s) => [s, filterBySector(portfolio, s).companies.length]));
   const sectorOf = sectorByCompany(portfolio);
   const activeSector = sector && allSectors.includes(sector) ? sector : null;
@@ -79,7 +95,7 @@ export default function App() {
 
       <nav className="chips source-toggle" aria-label="Data source">
         {(Object.keys(SOURCES) as Source[]).map((s) => (
-          <button key={s} className="chip" aria-pressed={source === s} onClick={() => setSource(s)}>
+          <button key={s} className="chip" aria-pressed={source === s} onClick={() => { setSource(s); setOpenId(null); }}>
             {SOURCES[s].label} ({SOURCES[s].portfolio.companies.length})
           </button>
         ))}
@@ -130,7 +146,7 @@ export default function App() {
         </div>
       )}
 
-      <CompanyTable companies={scoped.companies} scope={scope} />
+      <CompanyTable companies={scoped.companies} scope={scope} onOpen={setOpenId} />
     </main>
   );
 }

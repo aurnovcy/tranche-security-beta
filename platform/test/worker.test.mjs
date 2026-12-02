@@ -61,11 +61,22 @@ const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tl
 
 test("without a session, pages and private scripts redirect to the login page", async () => {
   const env = makeEnv();
-  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+  for (const path of ["/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
     const r = await call(env, "GET", path);
     assert.equal(r.status, 303, path);
     assert.equal(r.res.headers.get("Location"), "/login", path);
   }
+});
+
+test("signed out, the home page is the public landing page; signed in, it is the app", async () => {
+  const env = makeEnv();
+  const out = await call(env, "GET", "/");
+  assert.equal(out.status, 200);
+  assert.equal(out.text, "asset:/landing.html");
+  assert.match(out.res.headers.get("Cache-Control"), /no-store/);
+  for (const path of ["/landing.js", "/landing.css"]) assert.equal((await call(env, "GET", path)).status, 200, path);
+  const cookie = await signIn(env, DEMO_PE, "demo-pass-123");
+  assert.equal((await call(env, "GET", "/", { cookie })).text, "asset:/app.html");
 });
 
 test("the login page and its assets are public, and the login page is served at /login", async () => {
@@ -94,7 +105,7 @@ test("every response carries the security headers", async () => {
 test("with no session secret configured, the server fails closed", async () => {
   const env = makeEnv({ SESSION_SECRET: undefined });
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "demo-pass-123" } })).status, 500);
-  assert.equal((await call(env, "GET", "/")).status, 303);
+  assert.equal((await call(env, "GET", "/app")).status, 303);
 });
 
 // ---- Login --------------------------------------------------------------------
@@ -153,7 +164,7 @@ test("demo-only mode: wrong password, other emails, and signup are refused witho
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "wrong" } })).status, 401);
   assert.equal((await call(env, "POST", "/api/login", { body: { email: "real@acme.example", password: DEFAULT_DEMO_PASSWORD } })).status, 401);
   assert.equal((await call(env, "POST", "/api/signup", { body: { kind: "company", orgName: "X Co", email: "a@b.example", password: "a-long-password-1", inviteCode: "x" } })).status, 403);
-  assert.equal((await call(env, "GET", "/")).status, 303);
+  assert.equal((await call(env, "GET", "/app")).status, 303);
 });
 
 test("demo-only mode: the signing key is public, so a forged non-demo cookie is rejected", async () => {
@@ -639,4 +650,52 @@ test("connector inventory: deployments, health steps, and an empty inventory for
   assert.equal(ws.connectorFleet["pc-003"].summary.failing, 1);
   const { buildInventory } = await import("../../customer-agents/connectors/inventory.mjs");
   assert.equal(buildInventory("someone-else", {}, "2026-12-03T00:00:00Z").summary.available, 53);
+});
+
+// ---- Request access (landing page) --------------------------------------------
+
+const reqKeys = (kv) => [...kv.map.keys()].filter((k) => k.startsWith("access:"));
+const ACCESS = { kind: "pe", name: "Pat Doe", email: "Pat@Fund.example", org: "Example Capital", role: "portops", situation: "diligence" };
+
+test("request access stores a clean record in WAITLIST, not in DATA", async () => {
+  const env = makeEnv({ DATA: undefined, WAITLIST: new MemoryKV() });
+  const r = await call(env, "POST", "/api/request-access", { body: ACCESS });
+  assert.equal(r.status, 201, r.text);
+  const keys = reqKeys(env.WAITLIST);
+  assert.equal(keys.length, 1);
+  const rec = await env.WAITLIST.get(keys[0], "json");
+  assert.equal(rec.email, "pat@fund.example");
+  assert.equal(rec.situation, "diligence");
+  // Binding WAITLIST leaves the app in demo-only mode.
+  assert.equal((await call(env, "GET", "/api/health")).data.mode, "demo-only");
+});
+
+test("in full mode with no WAITLIST, requests go to DATA under their own prefix and never touch accounts", async () => {
+  const env = makeEnv();
+  const r = await call(env, "POST", "/api/request-access", { body: ACCESS });
+  assert.equal(r.status, 201, r.text);
+  const keys = reqKeys(env.DATA);
+  assert.equal(keys.length, 1);
+  assert.equal((await env.DATA.get(keys[0], "json")).email, "pat@fund.example");
+  assert.equal(await env.DATA.get("user:pat@fund.example"), null);
+});
+
+test("request access validates input, rejects cross-site posts, and fails clearly with no storage bound", async () => {
+  const env = makeEnv({ WAITLIST: new MemoryKV() });
+  assert.equal((await call(env, "POST", "/api/request-access", { body: { ...ACCESS, role: "ceo" } })).status, 400);
+  assert.equal((await call(env, "POST", "/api/request-access", { body: { ...ACCESS, email: "not-an-email" } })).status, 400);
+  assert.equal((await call(env, "POST", "/api/request-access", { body: { ...ACCESS, name: "  " } })).status, 400);
+  assert.equal((await call(env, "POST", "/api/request-access", { body: ACCESS, origin: "https://evil.test" })).status, 403);
+  const off = makeEnv({ DATA: undefined, WAITLIST: undefined });
+  assert.equal((await call(off, "POST", "/api/request-access", { body: ACCESS })).status, 503);
+});
+
+test("request access accepts the honeypot silently and limits each address", async () => {
+  const env = makeEnv({ WAITLIST: new MemoryKV() });
+  assert.equal((await call(env, "POST", "/api/request-access", { body: { ...ACCESS, website: "spam" } })).status, 202);
+  assert.equal(reqKeys(env.WAITLIST).length, 0);
+  const statuses = [];
+  for (let i = 0; i < 11; i++) statuses.push((await call(env, "POST", "/api/request-access", { body: ACCESS })).status);
+  assert.equal(statuses.filter((s) => s === 201).length, 10);
+  assert.equal(statuses.at(-1), 429);
 });

@@ -35,7 +35,7 @@ const LIMIT_PER_EMAIL = 5;
 const LIMIT_PER_IP = 30;
 const MIN_PASSWORD = 12;
 
-const PUBLIC_ASSETS = new Set(["/login.html", "/login.js", "/editorial.css", "/platform.css", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"]);
+const PUBLIC_ASSETS = new Set(["/landing.html", "/landing.js", "/landing.css", "/login.html", "/login.js", "/editorial.css", "/platform.css", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"]);
 const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js"]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
@@ -448,6 +448,44 @@ async function handleIngest(request, env, id) {
   return json({ ok: true, received: parsed.count, endpoints: merged.endpoints.length, matched: merged.matched });
 }
 
+// ---- Request access (public landing page) -----------------------------------
+// Stored in a WAITLIST namespace if one is bound, otherwise in DATA under its own key prefixes (access:, rl:a:).
+// Binding WAITLIST alone does not switch the app out of demo-only mode; that switch is the DATA binding.
+// With neither bound, the endpoint says requests are not open yet.
+
+const ACCESS_KINDS = new Set(["pe", "company"]);
+const ACCESS_ROLES = new Set(["portops", "deal", "cto", "security", "other"]);
+const ACCESS_SITUATIONS = new Set(["diligence", "hold", "exit", "exploring"]);
+const ACCESS_LIMIT_PER_IP = 10;
+
+const cleanText = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
+
+async function handleRequestAccess(request, env) {
+  const body = await readJson(request);
+  if (typeof body.website === "string" && body.website.trim() !== "") return json({ ok: true }, 202); // honeypot: accept silently
+  const kind = body.kind;
+  const role = body.role;
+  const situation = body.situation;
+  const name = cleanText(body.name, 100);
+  const org = cleanText(body.org, 120);
+  const email = normEmail(body.email);
+  if (!ACCESS_KINDS.has(kind) || !ACCESS_ROLES.has(role) || !ACCESS_SITUATIONS.has(situation)) throw new ValidationError("Choose an option in each list.");
+  if (!name || !org) throw new ValidationError("Fill in your name and your firm or company.");
+  if (!EMAIL.test(email) || email.length > 200) throw new ValidationError("Enter a valid work email.");
+  const store = env.WAITLIST ?? env.DATA;
+  if (!store) return fail(503, "Access requests are not open yet. The demo is available now.");
+
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  const ipKey = `rl:a:${ip}`;
+  const seen = (await store.get(ipKey, "json")) ?? { count: 0 };
+  if (seen.count >= ACCESS_LIMIT_PER_IP) return fail(429, "Too many requests. Try again later.");
+  await store.put(ipKey, JSON.stringify({ count: seen.count + 1 }), { expirationTtl: 3600 });
+
+  const at = new Date().toISOString();
+  await store.put(`access:${at}:${randomHex(4)}`, JSON.stringify({ at, kind, name, email, org, role, situation }));
+  return json({ ok: true }, 201);
+}
+
 // ---- Routing -----------------------------------------------------------------
 
 async function asset(env, url, path, { isPublic }) {
@@ -474,6 +512,7 @@ async function handleApi(request, env, url, session) {
 
   if (path === "/api/login" && method === "POST") return handleLogin(request, env, url);
   if (path === "/api/signup" && method === "POST") return handleSignup(request, env, url);
+  if (path === "/api/request-access" && method === "POST") return handleRequestAccess(request, env);
   if (path === "/api/logout" && method === "POST") return json({ ok: true }, 200, { "Set-Cookie": clearCookie(url.protocol === "https:") });
 
   if (!session) return fail(401, "Sign in to continue.");
@@ -506,6 +545,9 @@ async function route(request, env) {
   if (path === "/login") return session ? redirect("/") : asset(env, url, "/login.html", { isPublic: false });
   if (PUBLIC_ASSETS.has(path)) return asset(env, url, path, { isPublic: true });
 
+  // Signed-out visitors to the home page get the public landing page. Signed-in users get the app, as before.
+  // Not cacheable: "/" answers differently once the visitor signs in.
+  if (path === "/" && !session) return asset(env, url, "/landing.html", { isPublic: false });
   if (!session) return redirect("/login");
   if (path === "/" || path === "/app") return asset(env, url, "/app.html", { isPublic: false });
   if (PRIVATE_ASSETS.has(path)) return asset(env, url, path, { isPublic: false });

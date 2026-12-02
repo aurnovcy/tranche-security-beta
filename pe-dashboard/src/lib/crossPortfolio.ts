@@ -112,3 +112,65 @@ export function sharedVulnerabilitiesTouching(full: Portfolio, slice: Portfolio)
 export function sectorByCompany(p: Portfolio): Record<string, string> {
   return Object.fromEntries(p.companies.map((c) => [c.name, c.sector]));
 }
+
+// ---- Company drill-down ---------------------------------------------------
+// The owner opens one portco to ask "how does this company sit in my portfolio?",
+// not to re-read its findings list. So the context is relative: rank, gap to the
+// average, and which of its vendors and vulnerabilities it shares with sibling portcos.
+
+export interface SharedWithOthers {
+  key: string; // vendor name or CVE / purl
+  label: string; // vendor name or finding title
+  others: string[]; // other company names
+}
+
+export interface CompanyContext {
+  company: PortfolioCompany;
+  rank: number; // 1 = riskiest in the portfolio
+  of: number;
+  portfolioAverage: number;
+  delta: number; // company score minus portfolio average
+  sectorAverage: number;
+  sectorSize: number;
+  sharedVendors: SharedWithOthers[]; // vendors this portco shares with others, most shared first
+  sharedFindings: SharedWithOthers[]; // CVEs / purls this portco shares with others
+}
+
+export function companyContext(p: Portfolio, id: string): CompanyContext | null {
+  const company = p.companies.find((c) => c.id === id);
+  if (!company) return null;
+  const sorted = [...p.companies].sort((a, b) => b.riskScore - a.riskScore);
+  const sector = filterBySector(p, company.sector);
+  const norm = (s: string) => s.trim().toLowerCase();
+
+  const sharedVendors = company.vendors
+    .map((v) => ({
+      key: norm(v.name),
+      label: v.name,
+      others: p.companies.filter((c) => c.id !== id && c.vendors.some((o) => norm(o.name) === norm(v.name))).map((c) => c.name),
+    }))
+    .filter((r) => r.others.length > 0)
+    .sort((a, b) => b.others.length - a.others.length || a.label.localeCompare(b.label));
+
+  const seen = new Set<string>();
+  const sharedFindings: SharedWithOthers[] = [];
+  for (const f of company.findings) {
+    if (!f.cve || seen.has(f.cve)) continue;
+    seen.add(f.cve);
+    const others = p.companies.filter((c) => c.id !== id && c.findings.some((o) => o.cve === f.cve)).map((c) => c.name);
+    if (others.length) sharedFindings.push({ key: f.cve, label: f.title, others });
+  }
+  sharedFindings.sort((a, b) => b.others.length - a.others.length);
+
+  return {
+    company,
+    rank: sorted.findIndex((c) => c.id === id) + 1,
+    of: p.companies.length,
+    portfolioAverage: averageRisk(p),
+    delta: company.riskScore - averageRisk(p),
+    sectorAverage: averageRisk(sector),
+    sectorSize: sector.companies.length,
+    sharedVendors,
+    sharedFindings,
+  };
+}

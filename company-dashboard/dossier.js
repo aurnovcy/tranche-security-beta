@@ -1,14 +1,16 @@
-// Company dossier: Brief, Third Party Risk, Quantum Safe, Compensating Controls, Connectors.
+// Company dossier: the resilience views (Resilience brief, Services, Runway, Breach drill, Plan) and the evidence
+// behind them (Third Party Risk, Quantum Safe, Compensating Controls, Connectors).
 // Usage: TrancheDossier.mount(rootElement, data, { embedded, initialIndex, audience, sourceNote })
 //   data = { generatedAt, connectors, companies: [{ assessment, sbom, cbom, coverage? }] }
 //   audience "company" labels it a company dossier (a standalone company); the default is a portco dossier.
-// Requires design/ui.js (window.TrancheUI).
+// Requires design/ui.js (window.TrancheUI) and company-dashboard/resilience.js (window.TrancheResilience).
 (function () {
   const {
     h, round1, plural, lower1, bandTag, tierTag, readinessTag, quantumTag, severityTag, lifecycleTag, isolationTag,
     longDate, isoYear, table, figure, readinessBar, stackBar, timeline, barRow, connectorCards,
   } = window.TrancheUI;
 
+  const R = window.TrancheResilience;
   const AREA = { perimeter: "Perimeter", segmentation: "Micro-segmentation", isolation: "Isolation", legacy: "End of support" };
   const MAX_MOSCA_ROWS = 12;
 
@@ -29,13 +31,17 @@
     data.companies.forEach((c, i) => picker.append(h("option", { value: String(i), text: c.assessment.name })));
     picker.value = String(opts.initialIndex ?? 0);
 
-    const tabNames = [["brief", "Brief"], ["thirdparty", "Third Party Risk"], ["quantum", "Quantum Safe"], ["controls", "Compensating Controls"], ["connectors", "Connectors"]];
+    const tabNames = [["brief", "Resilience brief"], ["services", "Services"], ["runway", "Runway"], ["drill", "Breach drill"], ["plan", "Plan and targets"],
+      ["thirdparty", "Third Party Risk"], ["quantum", "Quantum Safe"], ["controls", "Compensating Controls"], ["connectors", "Connectors"]];
+    const EVIDENCE_FROM = "thirdparty";
+    const drillState = {};
     const panels = {};
     const tabButtons = {};
     const tabs = h("nav", { className: "tabs", role: "tablist", "aria-label": "Dossier sections" });
     for (const [id, label] of tabNames) {
       panels[id] = h("section", { className: "section", role: "tabpanel", id: `panel-${id}`, "aria-labelledby": `tab-${id}`, hidden: true });
       tabButtons[id] = h("button", { className: "tab", type: "button", role: "tab", id: `tab-${id}`, "aria-controls": `panel-${id}`, "aria-selected": "false", text: label, onclick: () => showTab(id) });
+      if (id === EVIDENCE_FROM) tabs.append(h("span", { className: "tabs-group", "aria-hidden": "true", text: "Evidence" }));
       tabs.append(tabButtons[id]);
     }
     function showTab(id) {
@@ -70,43 +76,21 @@
 
     function renderBrief(c) {
       const a = c.assessment;
-      const top = a.actions.slice(0, 3);
-      const topPoints = round1(top.reduce((s, x) => s + x.scoreReduction, 0));
       kicker.textContent = `${dossierName} · ${a.sector || "Sector not set"}`;
-      title.textContent = `${a.name}: ${a.scores.overall} of 100, ${a.scores.band} risk`;
-      standfirst.textContent = top.length
-        ? `${plural(top.length, "fix", "fixes")} would retire about ${topPoints} points. Start with: ${lower1(top[0].action)}.`
-        : "No open fixes in the current inputs.";
+      title.textContent = R.headline(a);
+      standfirst.textContent = R.standfirst(a);
       scope.textContent = `${a.dependencies.total} dependencies · ${a.crypto.endpointCount} endpoints`;
-
-      fill(panels.brief, 
-        coverageNotice(c),
-        h("div", { className: "figures", role: "group", "aria-label": "Headline figures" },
-          figure("Overall risk", a.scores.overall, bandTag(a.scores.band)),
-          figure("Software", a.scores.software),
-          figure("Crypto", a.scores.crypto),
-          figure("Dependencies clean", `${a.dependencies.readyPct}%`),
-          figure("Endpoints ready", `${a.crypto.readyPct}%`),
-          a.quantum ? figure("Quantum safe", `${a.quantum.safePct}%`) : null,
-          a.controls ? figure("Network exposure", a.controls.exposureScore, bandTag(a.controls.band)) : null),
-        h("div", { className: "editorial-grid", style: "margin-top: 24px" },
-          h("div", { className: "lead" },
-            h("h2", { text: "Fixes ranked by score reduction" }),
-            h("p", { className: "small muted", text: "Score drop is the exact fall in the overall score if the fix is completed. Priority is score drop divided by effort." }),
-            a.actions.length
-              ? table(["#", "Fix", "Area", "Effort", "Score drop", "Priority"],
-                  a.actions.slice(0, 8).map((x, i) => [i + 1, x.action, x.area === "crypto" ? "Crypto" : "Software", x.effort, x.scoreReduction, x.priority]), [0, 4, 5])
-              : h("p", { className: "muted", text: "No fixes needed. Nothing in the inputs requires action." }),
-            h("p", { className: "source", text: "Source: risk engine assessment for this company. Scores run 0 to 100, where higher is riskier." })),
-          h("aside", { className: "briefing" },
-            h("h2", { text: "Briefing" }),
-            h("ul", { className: "bulletins" },
-              a.vendors.filter((v) => v.tier !== "stable").slice(0, 3).map((v) =>
-                h("li", null, h("div", { className: "small" }, tierTag(v.tier), " ", h("strong", { text: v.vendor })), h("div", { className: "small muted", text: v.options[0].text }))),
-              a.crypto.remediate ? h("li", null, h("div", { className: "small" }, `${plural(a.crypto.remediate, "endpoint needs", "endpoints need")} remediation before the next renewal.`)) : null,
-              a.quantum && a.quantum.harvestNowDecryptLater ? h("li", null, h("div", { className: "small" }, `${plural(a.quantum.harvestNowDecryptLater, "endpoint carries", "endpoints carry")} data that must stay confidential past ${a.quantum.planningYear} over classical key exchange. See Quantum Safe.`)) : null,
-              a.controls && a.controls.findings[0] ? h("li", null, h("div", { className: "small" }, severityTag(a.controls.findings[0].severity), " ", `${a.controls.findings[0].action}.`)) : null,
-              a.dependencies.eol ? h("li", null, h("div", { className: "small" }, `${plural(a.dependencies.eol, "dependency is", "dependencies are")} end-of-life. Assign an owner for each successor decision.`)) : null))));
+      fill(panels.brief, coverageNotice(c), R.brief(a));
+      fill(panels.services, R.services(a));
+      fill(panels.runway, R.runway(a));
+      R.drill(a, panels.drill, drillState);
+      fill(panels.plan, R.plan(a),
+        h("h2", { className: "subhead", text: "Software and crypto fixes behind the risk score" }),
+        h("p", { className: "small muted", text: `The risk score is ${a.scores.overall} of 100, ${a.scores.band} risk, where higher is riskier. It stays as evidence. Score drop is the exact fall in that score if the fix is completed.` }),
+        a.actions.length
+          ? table(["#", "Fix", "Area", "Effort", "Score drop", "Priority"],
+              a.actions.slice(0, 8).map((x, i) => [i + 1, x.action, x.area === "crypto" ? "Crypto" : "Software", x.effort, x.scoreReduction, x.priority]), [0, 4, 5])
+          : h("p", { className: "muted", text: "No software or crypto fixes are open." }));
     }
 
     function renderThirdParty(c) {
@@ -336,7 +320,8 @@
           figure("Network exposure", k.exposureScore, bandTag(k.band)), figure("Perimeter", p.score), figure("Micro-segmentation", seg.score),
           figure("Isolation", iso.score), figure("End of support", l.score)),
 
-        h("div", { className: "editorial-grid", style: "margin-top: 24px" },
+        a.resilience && a.resilience.drill ? [h("h2", { className: "subhead", text: "Network map" }), h("p", { className: "small muted", text: "Zones, the paths between them, and how far one entry point gets. Choose another entry point in Breach drill." }), R.networkMap(a)] : null,
+        h("div", { className: "editorial-grid subhead" },
           h("div", { className: "lead" },
             h("h2", { text: "Findings ranked by severity" }),
             k.findings.length

@@ -169,6 +169,7 @@ function parseControls(c) {
       mfa: s.mfa === true ? true : undefined,
       behindWaf: s.behindWaf === true ? true : undefined,
       supported: s.supported === false ? false : undefined,
+      environment: txt(s.environment, 80) ?? undefined,
     }))
     .filter((s) => s.host && s.service);
   const waf = isObj(p.wafCoverage) && count(p.wafCoverage.total, 100_000) > 0
@@ -196,10 +197,23 @@ function parseControls(c) {
       endOfSupport: isoDay(a.endOfSupport),
     }))
     .filter((a) => a.product && a.version);
+  const names = new Set(environments.map((e) => e.name));
+  const connections = list(c.connections, "connections", 500)
+    .map((x) => ({ from: txt(x.from, 80), to: txt(x.to, 80), state: x.state === "filtered" ? "filtered" : "open" }))
+    .filter((x) => x.from && x.to && names.has(x.from) && names.has(x.to));
+  const hours = (v) => (Number.isFinite(v) && v > 0 && v <= 24 * 365 ? v : undefined);
+  const strings = (v, n) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 100).map((x) => x.slice(0, n)) : []);
+  const svcList = list(c.services, "services", 100)
+    .map((x) => ({ name: txt(x.name, 80), toleranceHours: hours(x.toleranceHours), environments: strings(x.environments, 80), hosts: strings(x.hosts, 253), platforms: strings(x.platforms, 80) }))
+    .filter((x) => x.name);
+  const recoveryTests = list(c.recoveryTests, "recoveryTests", 200)
+    .map((x) => ({ environment: txt(x.environment, 80) ?? undefined, service: txt(x.service, 80) ?? undefined, testedAt: isoDay(x.testedAt), restoreHours: hours(x.restoreHours), toleranceHours: hours(x.toleranceHours) }))
+    .filter((x) => (x.environment || x.service) && x.testedAt && x.restoreHours);
+  const targets = isObj(c.targets) && Number.isFinite(c.targets.score) && c.targets.score >= 1 && c.targets.score <= 100 ? { score: Math.round(c.targets.score) } : undefined;
   if (!services.length && !environments.length && !infrastructure.length) {
     throw new ValidationError("The network and infrastructure file has no perimeter services, environments, or infrastructure.");
   }
-  return { perimeter: { services, wafCoverage: waf }, environments, infrastructure };
+  return { perimeter: { services, wafCoverage: waf }, environments, infrastructure, connections, services: svcList, recoveryTests, targets };
 }
 
 /** Re-applies the supplier and internet-facing lists to components that already exist. */

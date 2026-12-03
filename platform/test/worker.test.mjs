@@ -61,7 +61,7 @@ const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tl
 
 test("without a session, pages and private scripts redirect to the login page", async () => {
   const env = makeEnv();
-  for (const path of ["/", "/app", "/app.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
     const r = await call(env, "GET", path);
     assert.equal(r.status, 303, path);
     assert.equal(r.res.headers.get("Location"), "/login", path);
@@ -454,32 +454,36 @@ test("the demo company account cannot open the PE companies", async () => {
   assert.equal((await call(env, "GET", "/api/companies/co-contoso", { cookie: pe })).status, 404);
 });
 
+const PILLARS_ORDER = ["velocity", "exposure", "recoverability", "durability"];
 test("the demo guidance matches what the engine computes", async () => {
   const env = makeEnv();
   const co = await signIn(env, DEMO_CO, "demo-pass-123");
   const a = (await call(env, "GET", "/api/companies/co-contoso", { cookie: co })).data.assessment;
   const g = (await call(env, "GET", "/api/me", { cookie: co })).data.guidance;
+  const r = a.resilience;
   assert.equal(a.scores.overall, 67);
-  assert.match(g.headline, /Contoso scores 67/);
-  assert.equal(a.quantum.endpointCount, 24);
-  assert.equal(a.quantum.harvestNowDecryptLater, 18);
-  assert.match(g.headline, /18 of its 24 endpoints/);
-  assert.equal(a.quantum.protected, 3);
-  assert.equal(a.quantum.blocked, 13);
-  assert.match(g.steps[1].text, /3 of 24 endpoints/);
-  assert.match(g.steps[1].text, /13 run TLS 1\.2 or older/);
-  assert.match(a.actions[0].action, /node-forge/);
-  assert.equal(a.actions[0].scoreReduction, 10.7);
-  assert.match(g.steps[0].text, /10\.7 points/);
-  for (const v of ["SheetJS", "Community maintainers"]) assert.equal(a.vendors.find((x) => x.vendor === v).tier, "act", v);
-  const sql = a.controls.perimeter.services.find((x) => x.service === "SQL Server");
-  assert.equal(sql.severity, "critical");
-  assert.match(g.steps[3].text, /SQL Server faces the internet/);
+  assert.equal(r.score, 49);
+  assert.equal(r.plan.projected, 66);
+  assert.match(g.headline, /resilience is 49 against a target of 70/);
+  assert.match(g.standfirst, /from 49 to 66/);
+  assert.deepEqual(PILLARS_ORDER.map((k) => r.pillars[k].score), [71, 47, 41, 42]);
+  assert.equal(r.weakest, "recoverability");
+  assert.match(g.steps[0].text, /Velocity 71, Exposure 47, Recoverability 41, Durability 42/);
+  assert.equal(r.pillars.durability.unsafeSystems, 15);
+  assert.equal(r.pillars.durability.nextCliff.days, 40);
+  assert.match(g.steps[1].text, /15 systems already run without security updates/);
+  assert.match(g.steps[1].text, /31 Windows Server 2016 systems lose them in 40 days/);
+  const sqlEntry = r.drill.entries.find((x) => x.service === "SQL Server");
+  assert.equal(sqlEntry.crownReached, 74);
+  assert.equal(sqlEntry.crownTotal, 260);
+  assert.match(g.steps[2].text, /74 of 260 crown-jewel workloads/);
+  assert.equal(r.services.list.find((x) => x.name === "Trading and order routing").toleranceHours, 2);
+  assert.match(g.steps[3].text, /Trading tolerates 2 hours/);
+  assert.match(g.steps[4].text, /41 Connectors/);
   const ws2016 = a.controls.legacy.assets.find((x) => x.label === "Windows Server 2016");
   assert.equal(ws2016.count, 31);
   assert.equal(ws2016.endOfSupport, "2027-01-12");
-  assert.match(g.steps[3].text, /31 Windows Server 2016 systems/);
-  assert.match(g.steps[4].text, /41 sources/);
+  assert.equal(a.controls.perimeter.services.find((x) => x.service === "SQL Server").severity, "critical");
 
   const pe = await signIn(env, DEMO_PE, "demo-pass-123");
   const p = (await call(env, "GET", "/api/workspace", { cookie: pe })).data.portfolio;
@@ -517,6 +521,7 @@ const BANNED = ["delve", "underscore", "tapestry", "landscape", "testament", "re
 test("user-facing copy avoids the style guide's banned vocabulary", async () => {
   const demo = await import("../worker/demo.mjs");
   const files = ["login.html", "login.js", "app.js", "portfolio.js"].map((f) => readFileSync(join(ROOT, "platform", "public", f), "utf8"));
+  files.push(readFileSync(join(ROOT, "company-dashboard", "resilience.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "dossier.js"), "utf8"));
   files.push(JSON.stringify(demo.GUIDANCE));
   for (const text of files) {
@@ -532,4 +537,11 @@ test("the browser code uses no inline event handlers or style attributes that a 
     assert.ok(!/\son[a-z]+="/.test(html), `${f} has an inline event handler`);
     assert.ok(!/<script>[^<]/.test(html), `${f} has an inline script`);
   }
+});
+
+test("the login page prints the public demo passwords", () => {
+  const html = readFileSync(join(ROOT, "platform", "public", "login.html"), "utf8");
+  assert.match(html, /info@contoso\.com/);
+  assert.match(html, /Password: <strong class="mono">demo2026<\/strong>/);
+  assert.match(html, /Password: <strong class="mono">tranche-demo-2026<\/strong>/);
 });

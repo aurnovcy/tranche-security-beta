@@ -1,5 +1,5 @@
 window.TRANCHE_DATA = {
-  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "generatedAt": "2026-12-03T00:00:00.000Z",
   "connectors": [
     {
       "id": "github",
@@ -1012,7 +1012,7 @@ window.TRANCHE_DATA = {
         "companyId": "co-contoso",
         "name": "Contoso",
         "sector": "Wealth management",
-        "generatedAt": "2026-11-29T00:00:00.000Z",
+        "generatedAt": "2026-12-03T00:00:00.000Z",
         "scores": {
           "software": 60.4,
           "crypto": 75.2,
@@ -1050,7 +1050,7 @@ window.TRANCHE_DATA = {
           {
             "id": "cr-expiring:custody-feed.contoso.example",
             "area": "crypto",
-            "title": "Certificate at custody-feed.contoso.example expires in 23 days",
+            "title": "Certificate at custody-feed.contoso.example expires in 19 days",
             "action": "Renew the certificate at custody-feed.contoso.example before it expires",
             "effort": "low",
             "scoreReduction": 2.5,
@@ -1086,7 +1086,7 @@ window.TRANCHE_DATA = {
           {
             "id": "cr-expiring:backup.corp.contoso.example",
             "area": "crypto",
-            "title": "Certificate at backup.corp.contoso.example expires in 16 days",
+            "title": "Certificate at backup.corp.contoso.example expires in 12 days",
             "action": "Renew the certificate at backup.corp.contoso.example before it expires",
             "effort": "low",
             "scoreReduction": 1.2,
@@ -1751,7 +1751,7 @@ window.TRANCHE_DATA = {
               "steps": [
                 "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
                 "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-                "Renew the certificate; it expires in 23 days",
+                "Renew the certificate; it expires in 19 days",
                 "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
               ]
             },
@@ -1983,7 +1983,7 @@ window.TRANCHE_DATA = {
               "steps": [
                 "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
                 "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-                "Renew the certificate; it expires in 16 days"
+                "Renew the certificate; it expires in 12 days"
               ]
             },
             {
@@ -2024,7 +2024,7 @@ window.TRANCHE_DATA = {
           ]
         },
         "quantum": {
-          "asOf": "2026-11-29T00:00:00.000Z",
+          "asOf": "2026-12-03T00:00:00.000Z",
           "asOfYear": 2026.9,
           "planningYear": 2030,
           "endpointCount": 24,
@@ -2810,6 +2810,7 @@ window.TRANCHE_DATA = {
                 "product": "Reporting vendor access",
                 "mfa": false,
                 "behindWaf": false,
+                "environment": "Client data and portfolio accounting",
                 "severity": "critical",
                 "points": 40,
                 "action": "Remove SQL Server on 203.0.113.18:1433 from the internet. Put it behind the VPN or a bastion with MFA"
@@ -2821,6 +2822,7 @@ window.TRANCHE_DATA = {
                 "product": "Custodian file drop",
                 "mfa": false,
                 "behindWaf": false,
+                "environment": "Client data and portfolio accounting",
                 "severity": "high",
                 "points": 25,
                 "action": "Require MFA on the SSH at sftp.contoso.example"
@@ -2832,6 +2834,7 @@ window.TRANCHE_DATA = {
                 "product": null,
                 "mfa": false,
                 "behindWaf": false,
+                "environment": "Legacy reporting",
                 "severity": "medium",
                 "points": 8,
                 "action": "Put reports-legacy.contoso.example behind the WAF or the CDN"
@@ -2843,6 +2846,7 @@ window.TRANCHE_DATA = {
                 "product": null,
                 "mfa": false,
                 "behindWaf": true,
+                "environment": "Client data and portfolio accounting",
                 "severity": "low",
                 "points": 1,
                 "action": null
@@ -2854,6 +2858,7 @@ window.TRANCHE_DATA = {
                 "product": null,
                 "mfa": false,
                 "behindWaf": true,
+                "environment": "Client data and portfolio accounting",
                 "severity": "low",
                 "points": 1,
                 "action": null
@@ -2865,6 +2870,7 @@ window.TRANCHE_DATA = {
                 "product": "Administrator access",
                 "mfa": true,
                 "behindWaf": false,
+                "environment": "Corporate IT and end-user devices",
                 "severity": "low",
                 "points": 4,
                 "action": null
@@ -2876,6 +2882,7 @@ window.TRANCHE_DATA = {
                 "product": "Staff remote access",
                 "mfa": true,
                 "behindWaf": false,
+                "environment": "Corporate IT and end-user devices",
                 "severity": "low",
                 "points": 4,
                 "action": null
@@ -2987,7 +2994,7 @@ window.TRANCHE_DATA = {
                 "esuName": "Extended Security Updates",
                 "esuNote": null,
                 "esuEnrolled": true,
-                "daysToEos": -1146,
+                "daysToEos": -1150,
                 "status": "unsupported",
                 "action": "Migrate or isolate the 2 Windows Server 2012 R2 systems. Extended updates ended on October 13, 2026"
               },
@@ -3004,7 +3011,7 @@ window.TRANCHE_DATA = {
                 "esuName": "Extended Security Updates",
                 "esuNote": null,
                 "esuEnrolled": false,
-                "daysToEos": -873,
+                "daysToEos": -877,
                 "status": "unsupported",
                 "action": "Enroll the 1 SQL Server 2014 system in Extended Security Updates or migrate it. It gets no security updates today"
               },
@@ -3021,7 +3028,7 @@ window.TRANCHE_DATA = {
                 "esuName": null,
                 "esuNote": null,
                 "esuEnrolled": false,
-                "daysToEos": -423,
+                "daysToEos": -427,
                 "status": "unsupported",
                 "action": "Migrate or isolate the 12 VMware vSphere 7.0 systems. No security updates are available"
               },
@@ -3038,7 +3045,7 @@ window.TRANCHE_DATA = {
                 "esuName": "Extended Security Updates",
                 "esuNote": "Offered through Azure Arc",
                 "esuEnrolled": false,
-                "daysToEos": 44,
+                "daysToEos": 40,
                 "status": "ending-soon",
                 "action": "Decide by January 12, 2027 whether to migrate the 31 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
               },
@@ -3055,7 +3062,7 @@ window.TRANCHE_DATA = {
                 "esuName": "Extended Security Updates for organizations",
                 "esuNote": null,
                 "esuEnrolled": true,
-                "daysToEos": -411,
+                "daysToEos": -415,
                 "status": "esu",
                 "action": "Plan the migration of Windows 10 before extended updates end on October 10, 2028"
               },
@@ -3072,7 +3079,7 @@ window.TRANCHE_DATA = {
                 "esuName": "Extended Security Updates",
                 "esuNote": null,
                 "esuEnrolled": true,
-                "daysToEos": -138,
+                "daysToEos": -142,
                 "status": "esu",
                 "action": "Plan the migration of SQL Server 2016 before extended updates end, about July 2029"
               },
@@ -3089,7 +3096,7 @@ window.TRANCHE_DATA = {
                 "esuName": null,
                 "esuNote": null,
                 "esuEnrolled": false,
-                "daysToEos": 316,
+                "daysToEos": 312,
                 "status": "supported",
                 "action": null
               },
@@ -3106,7 +3113,7 @@ window.TRANCHE_DATA = {
                 "esuName": null,
                 "esuNote": null,
                 "esuEnrolled": false,
-                "daysToEos": 1780,
+                "daysToEos": 1776,
                 "status": "supported",
                 "action": null
               }
@@ -3199,6 +3206,1639 @@ window.TRANCHE_DATA = {
               "action": "Plan the migration of SQL Server 2016 before extended updates end, about July 2029"
             }
           ]
+        },
+        "resilience": {
+          "asOf": "2026-12-03T00:00:00.000Z",
+          "score": 49,
+          "target": 70,
+          "band": "below",
+          "gap": 21,
+          "confidence": "medium",
+          "confidenceReasons": [
+            "Velocity is estimated.",
+            "Recoverability has no restore test behind it."
+          ],
+          "weakest": "recoverability",
+          "verdict": "Contoso's resilience is capped by recoverability: disaster recovery site is on the production network.",
+          "outlook": "Three moves would lift the score from 49 to 66: record a restore test, turn on hybrid ML-KEM, and take SQL Server off the internet.",
+          "pillars": {
+            "velocity": {
+              "score": 71,
+              "measured": false,
+              "basis": "Dependency age",
+              "headline": "6 of 21 dependencies are behind, end-of-life, or have no fix.",
+              "detail": "Estimated from dependency age. Connect a scanner to measure days to fix.",
+              "criticalOpen": 1,
+              "key": "velocity",
+              "label": "Velocity",
+              "weakest": false
+            },
+            "exposure": {
+              "score": 47,
+              "measured": true,
+              "basis": "Perimeter and segmentation",
+              "headline": "SQL Server faces the internet. 30% of crown-jewel workloads sit outside enforced segments.",
+              "detail": "47% of 646 workloads are segmented.",
+              "blastRadiusPct": 30,
+              "key": "exposure",
+              "label": "Exposure",
+              "weakest": false
+            },
+            "recoverability": {
+              "score": 41,
+              "measured": true,
+              "basis": "Isolation only, no restore tests",
+              "headline": "Disaster recovery site is on the production network.",
+              "detail": "No restore test on record.",
+              "untested": true,
+              "connected": [
+                "Disaster recovery site"
+              ],
+              "restoreTests": 0,
+              "key": "recoverability",
+              "label": "Recoverability",
+              "weakest": true
+            },
+            "durability": {
+              "score": 42,
+              "measured": true,
+              "basis": "Dated runway",
+              "headline": "15 systems already run without security updates, and 31 more lose them in 40 days.",
+              "detail": "Next cliff: Windows Server 2016, 40 days.",
+              "unsafeSystems": 15,
+              "nextCliff": {
+                "label": "Windows Server 2016",
+                "days": 40,
+                "endsAt": "2027-01-12",
+                "systems": 31
+              },
+              "key": "durability",
+              "label": "Durability",
+              "weakest": false
+            }
+          },
+          "plan": {
+            "moves": [
+              {
+                "effort": "low",
+                "id": "restore-test",
+                "pillar": "recoverability",
+                "text": "Run and record a restore test of backup vault and key management",
+                "short": "record a restore test",
+                "buys": "Turns an assumed recovery time into a measured one (gain assumes it passes within tolerance)",
+                "owner": "IT operations",
+                "gain": 9,
+                "priority": 9
+              },
+              {
+                "effort": "low",
+                "id": "hybrid-kem",
+                "pillar": "durability",
+                "text": "Enable hybrid ML-KEM on the 7 exposed TLS 1.3 endpoints",
+                "short": "turn on hybrid ML-KEM",
+                "buys": "Protects recorded traffic whose data outlives 2030",
+                "owner": "Infrastructure owner",
+                "gain": 4,
+                "priority": 4
+              },
+              {
+                "effort": "low",
+                "id": "perimeter:203.0.113.18:1433",
+                "pillar": "exposure",
+                "text": "Remove SQL Server (port 1433) from the internet",
+                "short": "take SQL Server off the internet",
+                "buys": "Closes a critical entry point",
+                "owner": "Network security",
+                "gain": 3,
+                "priority": 3
+              },
+              {
+                "effort": "medium",
+                "id": "isolate:Disaster recovery site",
+                "pillar": "recoverability",
+                "text": "Isolate Disaster recovery site from production",
+                "short": "isolate disaster recovery site",
+                "buys": "Recovery no longer depends on production surviving",
+                "owner": "IT operations",
+                "gain": 4,
+                "priority": 2
+              },
+              {
+                "effort": "low",
+                "id": "upgrade:pkg:npm/node-forge@1.2.1",
+                "pillar": "velocity",
+                "text": "Upgrade node-forge to 1.3.0",
+                "short": "upgrade node-forge",
+                "buys": "Clears a critical library vulnerability",
+                "owner": "Engineering lead",
+                "gain": 2,
+                "priority": 2
+              },
+              {
+                "effort": "low",
+                "id": "perimeter:sftp.contoso.example:22",
+                "pillar": "exposure",
+                "text": "Require MFA on the SSH at sftp.contoso.example",
+                "short": "require MFA on the SSH at sftp.contoso.example",
+                "buys": "Puts a second check in front of remote access",
+                "owner": "Network security",
+                "gain": 1,
+                "priority": 1
+              },
+              {
+                "effort": "high",
+                "id": "segment:Client data and portfolio accounting",
+                "pillar": "exposure",
+                "text": "Raise micro-segmentation in Client data and portfolio accounting to full coverage",
+                "short": "segment client data and portfolio accounting",
+                "buys": "Shrinks the blast radius around crown-jewel workloads",
+                "owner": "Network security",
+                "gain": 2,
+                "priority": 0.7
+              },
+              {
+                "effort": "medium",
+                "id": "platform:Windows Server 2016",
+                "pillar": "durability",
+                "text": "Extend or migrate 31 systems of Windows Server 2016 before January 12, 2027",
+                "short": "decide the Windows Server 2016 path before January 12, 2027",
+                "buys": "Up to 36 months of runway (extend) or a closed row (migrate)",
+                "owner": "Infrastructure owner",
+                "gain": 1,
+                "priority": 0.5
+              },
+              {
+                "effort": "medium",
+                "id": "successor:pkg:npm/node-uuid@1.4.8",
+                "pillar": "durability",
+                "text": "Choose a successor for node-uuid",
+                "short": "replace node-uuid",
+                "buys": "Retires an end-of-life package",
+                "owner": "Infrastructure owner",
+                "gain": 1,
+                "priority": 0.5
+              }
+            ],
+            "projected": 66
+          },
+          "targets": [
+            {
+              "id": "score",
+              "label": "Resilience at or above 70",
+              "status": "not-met",
+              "detail": "49 now."
+            },
+            {
+              "id": "fix-days",
+              "label": "Critical issues fixed within 14 days",
+              "status": "not-measured",
+              "detail": "Needs open and close dates from a scanner."
+            },
+            {
+              "id": "isolation",
+              "label": "Every recovery environment isolated",
+              "status": "not-met",
+              "detail": "Disaster recovery site still connected."
+            },
+            {
+              "id": "restore-test",
+              "label": "A restore test every 90 days",
+              "status": "not-met",
+              "detail": "No restore test on record."
+            },
+            {
+              "id": "end-of-support",
+              "label": "No system past end of support without extended updates or containment",
+              "status": "not-met",
+              "detail": "15 systems out of support with no extended updates."
+            }
+          ],
+          "runway": [
+            {
+              "id": "platform:Windows Server 2012 R2",
+              "category": "platform",
+              "label": "Windows Server 2012 R2",
+              "systems": 2,
+              "environment": "Legacy reporting",
+              "status": "unsafe-now",
+              "detail": "Extended updates ended October 13, 2026",
+              "endsAt": "2023-10-10",
+              "months": 0,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2023-10-10"
+                },
+                {
+                  "kind": "extended",
+                  "from": "2023-10-10",
+                  "to": "2026-10-13",
+                  "enrolled": true
+                },
+                {
+                  "kind": "unsafe",
+                  "from": "2026-10-13",
+                  "to": "2026-12-03T00:00:00.000Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 3 to 6 months for 2 systems.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Enrolled until October 13, 2026.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Legacy reporting so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "platform:SQL Server 2014",
+              "category": "platform",
+              "label": "SQL Server 2014",
+              "systems": 1,
+              "environment": "Legacy reporting",
+              "status": "unsafe-now",
+              "detail": "Out of support since July 9, 2024",
+              "endsAt": "2024-07-09",
+              "months": 0,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2024-07-09"
+                },
+                {
+                  "kind": "extended",
+                  "from": "2024-07-09",
+                  "to": "2027-07-12",
+                  "enrolled": false
+                },
+                {
+                  "kind": "unsafe",
+                  "from": "2024-07-09",
+                  "to": "2026-12-03T00:00:00.000Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 3 to 6 months for 1 system.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Buy Extended Security Updates through July 12, 2027. Runway decays and costs more each year.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Legacy reporting so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "platform:VMware vSphere 7.0",
+              "category": "platform",
+              "label": "VMware vSphere 7.0",
+              "systems": 12,
+              "environment": "Primary data center",
+              "status": "unsafe-now",
+              "detail": "Out of support since October 2, 2025",
+              "endsAt": "2025-10-02",
+              "months": 0,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2025-10-02"
+                },
+                {
+                  "kind": "unsafe",
+                  "from": "2025-10-02",
+                  "to": "2026-12-03T00:00:00.000Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 6 to 9 months for 12 systems.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Not offered by the vendor.",
+                  "available": false
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Primary data center so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "package:pkg:npm/node-uuid@1.4.8",
+              "category": "supplier",
+              "label": "node-uuid 1.4.8",
+              "systems": 1,
+              "environment": null,
+              "status": "unsafe-now",
+              "detail": "End-of-life package, no successor chosen",
+              "endsAt": null,
+              "months": 0,
+              "bars": [
+                {
+                  "kind": "unsafe",
+                  "from": null,
+                  "to": "2026-12-03T00:00:00.000Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Replace it with a supported successor. The owning team decides which.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Pin the version and keep a mirrored copy while the successor is chosen.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Limit it to internal use and wrap it behind a thin interface.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Remove it if nothing calls it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "certificate:backup.corp.contoso.example",
+              "category": "certificate",
+              "label": "backup.corp.contoso.example certificate",
+              "systems": 1,
+              "environment": null,
+              "status": "ending",
+              "detail": "Expires December 15, 2026",
+              "endsAt": "2026-12-15T00:00:00Z",
+              "months": 0.4,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2026-12-15T00:00:00Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Renew now and automate renewal.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Issue a short-term certificate to cover the gap.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Not applicable.",
+                  "available": false
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire the host name if it is unused.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "certificate:custody-feed.contoso.example",
+              "category": "certificate",
+              "label": "custody-feed.contoso.example certificate",
+              "systems": 1,
+              "environment": null,
+              "status": "ending",
+              "detail": "Expires December 22, 2026",
+              "endsAt": "2026-12-22T00:00:00Z",
+              "months": 0.6,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2026-12-22T00:00:00Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Renew now and automate renewal.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Issue a short-term certificate to cover the gap.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Not applicable.",
+                  "available": false
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire the host name if it is unused.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "platform:Windows Server 2016",
+              "category": "platform",
+              "label": "Windows Server 2016",
+              "systems": 31,
+              "environment": "Client data and portfolio accounting",
+              "status": "ending",
+              "detail": "Support ends January 12, 2027",
+              "endsAt": "2027-01-12",
+              "months": 1.3,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2027-01-12"
+                },
+                {
+                  "kind": "extended",
+                  "from": "2027-01-12",
+                  "to": "2030-01-12",
+                  "enrolled": false
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 6 to 9 months for 31 systems.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Buy Extended Security Updates for up to 3 years. Runway decays and costs more each year.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Client data and portfolio accounting so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "certificate:reports-legacy.contoso.example",
+              "category": "certificate",
+              "label": "reports-legacy.contoso.example certificate",
+              "systems": 1,
+              "environment": null,
+              "status": "ending",
+              "detail": "Expires January 15, 2027",
+              "endsAt": "2027-01-15T00:00:00Z",
+              "months": 1.4,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2027-01-15T00:00:00Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Renew now and automate renewal.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Issue a short-term certificate to cover the gap.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Not applicable.",
+                  "available": false
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire the host name if it is unused.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "certificate:vcenter.corp.contoso.example",
+              "category": "certificate",
+              "label": "vcenter.corp.contoso.example certificate",
+              "systems": 1,
+              "environment": null,
+              "status": "ending",
+              "detail": "Expires January 20, 2027",
+              "endsAt": "2027-01-20T00:00:00Z",
+              "months": 1.6,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2027-01-20T00:00:00Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Renew now and automate renewal.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Issue a short-term certificate to cover the gap.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Not applicable.",
+                  "available": false
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire the host name if it is unused.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "certificate:fix.contoso.example",
+              "category": "certificate",
+              "label": "fix.contoso.example certificate",
+              "systems": 1,
+              "environment": null,
+              "status": "ending",
+              "detail": "Expires January 31, 2027",
+              "endsAt": "2027-01-31T00:00:00Z",
+              "months": 1.9,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2027-01-31T00:00:00Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Renew now and automate renewal.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Issue a short-term certificate to cover the gap.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Not applicable.",
+                  "available": false
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire the host name if it is unused.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "certificate:docs.contoso.example",
+              "category": "certificate",
+              "label": "docs.contoso.example certificate",
+              "systems": 1,
+              "environment": null,
+              "status": "ending",
+              "detail": "Expires February 11, 2027",
+              "endsAt": "2027-02-11T00:00:00Z",
+              "months": 2.3,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2027-02-11T00:00:00Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Renew now and automate renewal.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Issue a short-term certificate to cover the gap.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Not applicable.",
+                  "available": false
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire the host name if it is unused.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "certificate:sql-reports.corp.contoso.example",
+              "category": "certificate",
+              "label": "sql-reports.corp.contoso.example certificate",
+              "systems": 1,
+              "environment": null,
+              "status": "ending",
+              "detail": "Expires February 28, 2027",
+              "endsAt": "2027-02-28T00:00:00Z",
+              "months": 2.9,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2027-02-28T00:00:00Z"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Renew now and automate renewal.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Issue a short-term certificate to cover the gap.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Not applicable.",
+                  "available": false
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire the host name if it is unused.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "crypto:classical",
+              "category": "crypto",
+              "label": "Classical key exchange",
+              "systems": 21,
+              "environment": null,
+              "status": "ending",
+              "detail": "21 of 24 endpoints. NIST deprecates after 2030",
+              "endsAt": "2031-01-01",
+              "months": null,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2031-01-01"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Enable hybrid ML-KEM (X25519MLKEM768), starting where TLS 1.3 already runs.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Not available. Classical key exchange has no extended support.",
+                  "available": false
+                },
+                {
+                  "kind": "contain",
+                  "text": "Shorten the time data must stay confidential, or end TLS at an edge that supports hybrid key exchange.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Retire endpoints nobody uses.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "platform:Windows 10",
+              "category": "platform",
+              "label": "Windows 10",
+              "systems": 85,
+              "environment": "Corporate IT and end-user devices",
+              "status": "extended",
+              "detail": "Extended updates until October 10, 2028",
+              "endsAt": "2028-10-10",
+              "months": 22.2,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2025-10-14"
+                },
+                {
+                  "kind": "extended",
+                  "from": "2025-10-14",
+                  "to": "2028-10-10",
+                  "enrolled": true
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 9 to 12 months for 85 systems.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Enrolled until October 10, 2028.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Corporate IT and end-user devices so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "platform:SQL Server 2016",
+              "category": "platform",
+              "label": "SQL Server 2016",
+              "systems": 4,
+              "environment": "Client data and portfolio accounting",
+              "status": "extended",
+              "detail": "Extended updates until about July 14, 2029",
+              "endsAt": "2029-07-14",
+              "months": 31.3,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2026-07-14"
+                },
+                {
+                  "kind": "extended",
+                  "from": "2026-07-14",
+                  "to": "2029-07-14",
+                  "enrolled": true
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 3 to 6 months for 4 systems.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Enrolled until about July 14, 2029.",
+                  "available": true
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Client data and portfolio accounting so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "platform:VMware vSphere 8.0",
+              "category": "platform",
+              "label": "VMware vSphere 8.0",
+              "systems": 4,
+              "environment": "Disaster recovery site",
+              "status": "safe",
+              "detail": "Supported until October 11, 2027",
+              "endsAt": "2027-10-11",
+              "months": 10.2,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2027-10-11"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 3 to 6 months for 4 systems.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Not offered by the vendor.",
+                  "available": false
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Disaster recovery site so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            },
+            {
+              "id": "platform:Windows Server 2022",
+              "category": "platform",
+              "label": "Windows Server 2022",
+              "systems": 46,
+              "environment": "Trading and order management",
+              "status": "safe",
+              "detail": "Supported until October 14, 2031",
+              "endsAt": "2031-10-14",
+              "months": 58.3,
+              "bars": [
+                {
+                  "kind": "supported",
+                  "from": null,
+                  "to": "2031-10-14"
+                }
+              ],
+              "options": [
+                {
+                  "kind": "migrate",
+                  "text": "Retire the problem. Plan 6 to 9 months for 46 systems.",
+                  "available": true
+                },
+                {
+                  "kind": "extend",
+                  "text": "Not offered by the vendor.",
+                  "available": false
+                },
+                {
+                  "kind": "contain",
+                  "text": "Isolate or segment Trading and order management so its exposure stops mattering. Weeks, not months.",
+                  "available": true
+                },
+                {
+                  "kind": "retire",
+                  "text": "Switch it off if no owner claims it.",
+                  "available": true
+                }
+              ]
+            }
+          ],
+          "services": {
+            "list": [
+              {
+                "name": "Client portal and advisor access",
+                "toleranceHours": 4,
+                "tolerance": "4 hours",
+                "hosts": [
+                  "clients.contoso.example",
+                  "advisors.contoso.example",
+                  "onboarding.contoso.example",
+                  "docs.contoso.example",
+                  "app-api.contoso.example"
+                ],
+                "environments": [
+                  "Client data and portfolio accounting"
+                ],
+                "platforms": [
+                  "Windows Server 2016"
+                ],
+                "velocity": null,
+                "exposure": 83,
+                "recoverability": 41,
+                "durability": 25,
+                "recoverabilityTested": false,
+                "shortestRunway": {
+                  "label": "Mobile app API",
+                  "status": "unsafe-now",
+                  "text": "Mobile app API: recorded traffic exposed to future decryption"
+                }
+              },
+              {
+                "name": "Trading and order routing",
+                "toleranceHours": 2,
+                "tolerance": "2 hours",
+                "hosts": [
+                  "trade.contoso.example",
+                  "fix.contoso.example"
+                ],
+                "environments": [
+                  "Trading and order management"
+                ],
+                "platforms": [],
+                "velocity": null,
+                "exposure": 96,
+                "recoverability": 41,
+                "durability": 25,
+                "recoverabilityTested": false,
+                "shortestRunway": {
+                  "label": "FIX sessions with executing brokers",
+                  "status": "unsafe-now",
+                  "text": "FIX sessions with executing brokers: recorded traffic exposed to future decryption"
+                }
+              },
+              {
+                "name": "Money movement and custody feed",
+                "toleranceHours": 8,
+                "tolerance": "8 hours",
+                "hosts": [
+                  "pay.contoso.example",
+                  "custody-feed.contoso.example"
+                ],
+                "environments": [
+                  "Client data and portfolio accounting"
+                ],
+                "platforms": [],
+                "velocity": null,
+                "exposure": 84,
+                "recoverability": 41,
+                "durability": 18,
+                "recoverabilityTested": false,
+                "shortestRunway": {
+                  "label": "Client money movement",
+                  "status": "unsafe-now",
+                  "text": "Client money movement: recorded traffic exposed to future decryption"
+                }
+              },
+              {
+                "name": "Portfolio accounting and reporting",
+                "toleranceHours": 24,
+                "tolerance": "1 day",
+                "hosts": [
+                  "pms.corp.contoso.example",
+                  "warehouse.corp.contoso.example",
+                  "sql-reports.corp.contoso.example",
+                  "reports-legacy.contoso.example"
+                ],
+                "environments": [
+                  "Client data and portfolio accounting",
+                  "Legacy reporting"
+                ],
+                "platforms": [
+                  "Windows Server 2012 R2",
+                  "SQL Server 2014",
+                  "SQL Server 2016"
+                ],
+                "velocity": null,
+                "exposure": 77,
+                "recoverability": 41,
+                "durability": 25,
+                "recoverabilityTested": false,
+                "shortestRunway": {
+                  "label": "Windows Server 2012 R2",
+                  "status": "unsafe-now",
+                  "text": "Windows Server 2012 R2: no security updates"
+                }
+              },
+              {
+                "name": "Staff access and email",
+                "toleranceHours": 24,
+                "tolerance": "1 day",
+                "hosts": [
+                  "vpn.contoso.example",
+                  "sso.contoso.example",
+                  "mail.contoso.example",
+                  "hr.corp.contoso.example"
+                ],
+                "environments": [
+                  "Corporate IT and end-user devices"
+                ],
+                "platforms": [
+                  "Windows 10"
+                ],
+                "velocity": null,
+                "exposure": 63,
+                "recoverability": 41,
+                "durability": 38,
+                "recoverabilityTested": false,
+                "shortestRunway": {
+                  "label": "HR and payroll",
+                  "status": "unsafe-now",
+                  "text": "HR and payroll: recorded traffic exposed to future decryption"
+                }
+              },
+              {
+                "name": "Virtual infrastructure",
+                "toleranceHours": 12,
+                "tolerance": "12 hours",
+                "hosts": [
+                  "vcenter.corp.contoso.example",
+                  "backup.corp.contoso.example"
+                ],
+                "environments": [
+                  "Disaster recovery site"
+                ],
+                "platforms": [
+                  "VMware vSphere 7.0",
+                  "VMware vSphere 8.0"
+                ],
+                "velocity": null,
+                "exposure": 75,
+                "recoverability": 41,
+                "durability": 11,
+                "recoverabilityTested": false,
+                "shortestRunway": {
+                  "label": "VMware vSphere 7.0",
+                  "status": "unsafe-now",
+                  "text": "VMware vSphere 7.0: no security updates"
+                }
+              }
+            ],
+            "unmapped": [
+              "Windows Server 2022",
+              "Client relationship management",
+              "Event streaming",
+              "Key management and HSM",
+              "Internal platform ingress",
+              "Public website"
+            ],
+            "suggested": []
+          },
+          "drill": {
+            "assumed": false,
+            "connections": [
+              {
+                "from": "Corporate IT and end-user devices",
+                "to": "Client data and portfolio accounting",
+                "state": "filtered"
+              },
+              {
+                "from": "Corporate IT and end-user devices",
+                "to": "Trading and order management",
+                "state": "filtered"
+              },
+              {
+                "from": "Corporate IT and end-user devices",
+                "to": "Disaster recovery site",
+                "state": "open"
+              },
+              {
+                "from": "Corporate IT and end-user devices",
+                "to": "Backup vault",
+                "state": "filtered"
+              },
+              {
+                "from": "Legacy reporting",
+                "to": "Client data and portfolio accounting",
+                "state": "open"
+              },
+              {
+                "from": "Legacy reporting",
+                "to": "Corporate IT and end-user devices",
+                "state": "open"
+              },
+              {
+                "from": "Client data and portfolio accounting",
+                "to": "Trading and order management",
+                "state": "filtered"
+              },
+              {
+                "from": "Client data and portfolio accounting",
+                "to": "Disaster recovery site",
+                "state": "open"
+              },
+              {
+                "from": "Client data and portfolio accounting",
+                "to": "Backup vault",
+                "state": "filtered"
+              },
+              {
+                "from": "Disaster recovery site",
+                "to": "Backup vault",
+                "state": "filtered"
+              }
+            ],
+            "entries": [
+              {
+                "id": "203.0.113.18:1433",
+                "host": "203.0.113.18",
+                "port": 1433,
+                "service": "SQL Server",
+                "product": "Reporting vendor access",
+                "severity": "critical",
+                "environment": "Client data and portfolio accounting",
+                "hops": [
+                  {
+                    "env": "Client data and portfolio accounting",
+                    "via": "internet",
+                    "criticality": "high",
+                    "workloads": 140,
+                    "reachable": 44,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 69
+                  },
+                  {
+                    "env": "Disaster recovery site",
+                    "via": "Client data and portfolio accounting",
+                    "criticality": "high",
+                    "workloads": 60,
+                    "reachable": 30,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 50
+                  }
+                ],
+                "crownReached": 74,
+                "crownTotal": 260,
+                "crownPct": 28,
+                "cut": {
+                  "from": "Client data and portfolio accounting",
+                  "to": "Disaster recovery site",
+                  "reduction": 30
+                },
+                "affected": [
+                  {
+                    "name": "Client portal and advisor access",
+                    "tolerance": "4 hours"
+                  },
+                  {
+                    "name": "Money movement and custody feed",
+                    "tolerance": "8 hours"
+                  },
+                  {
+                    "name": "Portfolio accounting and reporting",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Virtual infrastructure",
+                    "tolerance": "12 hours"
+                  }
+                ],
+                "recoveryHit": [
+                  "Disaster recovery site"
+                ],
+                "recoveryHeld": [],
+                "untested": true,
+                "order": 0
+              },
+              {
+                "id": "sftp.contoso.example:22",
+                "host": "sftp.contoso.example",
+                "port": 22,
+                "service": "SSH",
+                "product": "Custodian file drop",
+                "severity": "high",
+                "environment": "Client data and portfolio accounting",
+                "hops": [
+                  {
+                    "env": "Client data and portfolio accounting",
+                    "via": "internet",
+                    "criticality": "high",
+                    "workloads": 140,
+                    "reachable": 44,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 69
+                  },
+                  {
+                    "env": "Disaster recovery site",
+                    "via": "Client data and portfolio accounting",
+                    "criticality": "high",
+                    "workloads": 60,
+                    "reachable": 30,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 50
+                  }
+                ],
+                "crownReached": 74,
+                "crownTotal": 260,
+                "crownPct": 28,
+                "cut": {
+                  "from": "Client data and portfolio accounting",
+                  "to": "Disaster recovery site",
+                  "reduction": 30
+                },
+                "affected": [
+                  {
+                    "name": "Client portal and advisor access",
+                    "tolerance": "4 hours"
+                  },
+                  {
+                    "name": "Money movement and custody feed",
+                    "tolerance": "8 hours"
+                  },
+                  {
+                    "name": "Portfolio accounting and reporting",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Virtual infrastructure",
+                    "tolerance": "12 hours"
+                  }
+                ],
+                "recoveryHit": [
+                  "Disaster recovery site"
+                ],
+                "recoveryHeld": [],
+                "untested": true,
+                "order": 1
+              },
+              {
+                "id": "reports-legacy.contoso.example:443",
+                "host": "reports-legacy.contoso.example",
+                "port": 443,
+                "service": "HTTPS",
+                "product": null,
+                "severity": "medium",
+                "environment": "Legacy reporting",
+                "hops": [
+                  {
+                    "env": "Legacy reporting",
+                    "via": "internet",
+                    "criticality": "medium",
+                    "workloads": 6,
+                    "reachable": 6,
+                    "status": "reached",
+                    "flat": true,
+                    "isolation": "connected",
+                    "coveragePct": 0
+                  },
+                  {
+                    "env": "Client data and portfolio accounting",
+                    "via": "Legacy reporting",
+                    "criticality": "high",
+                    "workloads": 140,
+                    "reachable": 44,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 69
+                  },
+                  {
+                    "env": "Corporate IT and end-user devices",
+                    "via": "Legacy reporting",
+                    "criticality": "medium",
+                    "workloads": 380,
+                    "reachable": 260,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 32
+                  },
+                  {
+                    "env": "Disaster recovery site",
+                    "via": "Client data and portfolio accounting",
+                    "criticality": "high",
+                    "workloads": 60,
+                    "reachable": 30,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 50
+                  }
+                ],
+                "crownReached": 74,
+                "crownTotal": 260,
+                "crownPct": 28,
+                "cut": {
+                  "from": "Legacy reporting",
+                  "to": "Client data and portfolio accounting",
+                  "reduction": 44
+                },
+                "affected": [
+                  {
+                    "name": "Client portal and advisor access",
+                    "tolerance": "4 hours"
+                  },
+                  {
+                    "name": "Money movement and custody feed",
+                    "tolerance": "8 hours"
+                  },
+                  {
+                    "name": "Portfolio accounting and reporting",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Staff access and email",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Virtual infrastructure",
+                    "tolerance": "12 hours"
+                  }
+                ],
+                "recoveryHit": [
+                  "Disaster recovery site"
+                ],
+                "recoveryHeld": [],
+                "untested": true,
+                "order": 2
+              },
+              {
+                "id": "advisors.contoso.example:443",
+                "host": "advisors.contoso.example",
+                "port": 443,
+                "service": "HTTPS",
+                "product": null,
+                "severity": "low",
+                "environment": "Client data and portfolio accounting",
+                "hops": [
+                  {
+                    "env": "Client data and portfolio accounting",
+                    "via": "internet",
+                    "criticality": "high",
+                    "workloads": 140,
+                    "reachable": 44,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 69
+                  },
+                  {
+                    "env": "Disaster recovery site",
+                    "via": "Client data and portfolio accounting",
+                    "criticality": "high",
+                    "workloads": 60,
+                    "reachable": 30,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 50
+                  }
+                ],
+                "crownReached": 74,
+                "crownTotal": 260,
+                "crownPct": 28,
+                "cut": {
+                  "from": "Client data and portfolio accounting",
+                  "to": "Disaster recovery site",
+                  "reduction": 30
+                },
+                "affected": [
+                  {
+                    "name": "Client portal and advisor access",
+                    "tolerance": "4 hours"
+                  },
+                  {
+                    "name": "Money movement and custody feed",
+                    "tolerance": "8 hours"
+                  },
+                  {
+                    "name": "Portfolio accounting and reporting",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Virtual infrastructure",
+                    "tolerance": "12 hours"
+                  }
+                ],
+                "recoveryHit": [
+                  "Disaster recovery site"
+                ],
+                "recoveryHeld": [],
+                "untested": true,
+                "order": 3
+              },
+              {
+                "id": "clients.contoso.example:443",
+                "host": "clients.contoso.example",
+                "port": 443,
+                "service": "HTTPS",
+                "product": null,
+                "severity": "low",
+                "environment": "Client data and portfolio accounting",
+                "hops": [
+                  {
+                    "env": "Client data and portfolio accounting",
+                    "via": "internet",
+                    "criticality": "high",
+                    "workloads": 140,
+                    "reachable": 44,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 69
+                  },
+                  {
+                    "env": "Disaster recovery site",
+                    "via": "Client data and portfolio accounting",
+                    "criticality": "high",
+                    "workloads": 60,
+                    "reachable": 30,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 50
+                  }
+                ],
+                "crownReached": 74,
+                "crownTotal": 260,
+                "crownPct": 28,
+                "cut": {
+                  "from": "Client data and portfolio accounting",
+                  "to": "Disaster recovery site",
+                  "reduction": 30
+                },
+                "affected": [
+                  {
+                    "name": "Client portal and advisor access",
+                    "tolerance": "4 hours"
+                  },
+                  {
+                    "name": "Money movement and custody feed",
+                    "tolerance": "8 hours"
+                  },
+                  {
+                    "name": "Portfolio accounting and reporting",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Virtual infrastructure",
+                    "tolerance": "12 hours"
+                  }
+                ],
+                "recoveryHit": [
+                  "Disaster recovery site"
+                ],
+                "recoveryHeld": [],
+                "untested": true,
+                "order": 4
+              },
+              {
+                "id": "rdgw.contoso.example:443",
+                "host": "rdgw.contoso.example",
+                "port": 443,
+                "service": "RD Gateway",
+                "product": "Administrator access",
+                "severity": "low",
+                "environment": "Corporate IT and end-user devices",
+                "hops": [
+                  {
+                    "env": "Corporate IT and end-user devices",
+                    "via": "internet",
+                    "criticality": "medium",
+                    "workloads": 380,
+                    "reachable": 260,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 32
+                  },
+                  {
+                    "env": "Disaster recovery site",
+                    "via": "Corporate IT and end-user devices",
+                    "criticality": "high",
+                    "workloads": 60,
+                    "reachable": 30,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 50
+                  }
+                ],
+                "crownReached": 30,
+                "crownTotal": 260,
+                "crownPct": 12,
+                "cut": {
+                  "from": "Corporate IT and end-user devices",
+                  "to": "Disaster recovery site",
+                  "reduction": 30
+                },
+                "affected": [
+                  {
+                    "name": "Staff access and email",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Virtual infrastructure",
+                    "tolerance": "12 hours"
+                  }
+                ],
+                "recoveryHit": [
+                  "Disaster recovery site"
+                ],
+                "recoveryHeld": [],
+                "untested": true,
+                "order": 5
+              },
+              {
+                "id": "vpn.contoso.example:443",
+                "host": "vpn.contoso.example",
+                "port": 443,
+                "service": "SSL VPN",
+                "product": "Staff remote access",
+                "severity": "low",
+                "environment": "Corporate IT and end-user devices",
+                "hops": [
+                  {
+                    "env": "Corporate IT and end-user devices",
+                    "via": "internet",
+                    "criticality": "medium",
+                    "workloads": 380,
+                    "reachable": 260,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 32
+                  },
+                  {
+                    "env": "Disaster recovery site",
+                    "via": "Corporate IT and end-user devices",
+                    "criticality": "high",
+                    "workloads": 60,
+                    "reachable": 30,
+                    "status": "partial",
+                    "flat": false,
+                    "isolation": "connected",
+                    "coveragePct": 50
+                  }
+                ],
+                "crownReached": 30,
+                "crownTotal": 260,
+                "crownPct": 12,
+                "cut": {
+                  "from": "Corporate IT and end-user devices",
+                  "to": "Disaster recovery site",
+                  "reduction": 30
+                },
+                "affected": [
+                  {
+                    "name": "Staff access and email",
+                    "tolerance": "1 day"
+                  },
+                  {
+                    "name": "Virtual infrastructure",
+                    "tolerance": "12 hours"
+                  }
+                ],
+                "recoveryHit": [
+                  "Disaster recovery site"
+                ],
+                "recoveryHeld": [],
+                "untested": true,
+                "order": 6
+              }
+            ],
+            "defaultId": "203.0.113.18:1433",
+            "crownTotal": 260
+          },
+          "assumptions": [
+            "Velocity is estimated from dependency age until scanner dates arrive.",
+            "Recovery times are assumed: no restore test is on record."
+          ],
+          "formula": "Resilience = 100 × Π (pillar ÷ 100)^weight, equal weights over the measured pillars."
         }
       },
       "sbom": {

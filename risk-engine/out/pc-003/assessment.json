@@ -2,7 +2,7 @@
   "companyId": "pc-003",
   "name": "Harbor Financial Services",
   "sector": "Financial services",
-  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "generatedAt": "2026-12-03T00:00:00.000Z",
   "scores": {
     "software": 17,
     "crypto": 25.9,
@@ -22,7 +22,7 @@
     {
       "id": "cr-expiring:batch.harbor-financial.example",
       "area": "crypto",
-      "title": "Certificate at batch.harbor-financial.example expires in 19 days",
+      "title": "Certificate at batch.harbor-financial.example expires in 15 days",
       "action": "Renew the certificate at batch.harbor-financial.example before it expires",
       "effort": "low",
       "scoreReduction": 3.5,
@@ -219,7 +219,7 @@
         "steps": [
           "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
           "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-          "Renew the certificate; it expires in 19 days"
+          "Renew the certificate; it expires in 15 days"
         ]
       },
       {
@@ -275,7 +275,7 @@
     ]
   },
   "quantum": {
-    "asOf": "2026-11-29T00:00:00.000Z",
+    "asOf": "2026-12-03T00:00:00.000Z",
     "asOfYear": 2026.9,
     "planningYear": 2030,
     "endpointCount": 6,
@@ -609,6 +609,7 @@
           "product": "Correspondent bank file drop",
           "mfa": false,
           "behindWaf": false,
+          "environment": null,
           "severity": "high",
           "points": 25,
           "action": "Require MFA on the SSH at sftp.harbor-financial.example"
@@ -620,6 +621,7 @@
           "product": null,
           "mfa": false,
           "behindWaf": true,
+          "environment": null,
           "severity": "low",
           "points": 1,
           "action": null
@@ -631,6 +633,7 @@
           "product": "Branch staff remote access",
           "mfa": true,
           "behindWaf": false,
+          "environment": null,
           "severity": "low",
           "points": 4,
           "action": null
@@ -702,7 +705,7 @@
           "esuName": "Extended Security Updates",
           "esuNote": "Offered through Azure Arc",
           "esuEnrolled": false,
-          "daysToEos": 44,
+          "daysToEos": 40,
           "status": "ending-soon",
           "action": "Decide by January 12, 2027 whether to migrate the 22 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
         },
@@ -719,7 +722,7 @@
           "esuName": "Extended Life Cycle Support",
           "esuNote": null,
           "esuEnrolled": true,
-          "daysToEos": -882,
+          "daysToEos": -886,
           "status": "esu",
           "action": "Plan the migration of Red Hat Enterprise Linux 7 before extended updates end on June 30, 2028"
         },
@@ -736,7 +739,7 @@
           "esuName": "Extended Security Updates",
           "esuNote": null,
           "esuEnrolled": true,
-          "daysToEos": -138,
+          "daysToEos": -142,
           "status": "esu",
           "action": "Plan the migration of SQL Server 2016 before extended updates end, about July 2029"
         },
@@ -753,7 +756,7 @@
           "esuName": null,
           "esuNote": null,
           "esuEnrolled": false,
-          "daysToEos": 772,
+          "daysToEos": 768,
           "status": "supported",
           "action": null
         }
@@ -801,5 +804,639 @@
         "action": "Plan the migration of SQL Server 2016 before extended updates end, about July 2029"
       }
     ]
+  },
+  "resilience": {
+    "asOf": "2026-12-03T00:00:00.000Z",
+    "score": 18,
+    "target": 70,
+    "band": "below",
+    "gap": 52,
+    "confidence": "medium",
+    "confidenceReasons": [
+      "Velocity is estimated.",
+      "Recoverability has no restore test behind it."
+    ],
+    "weakest": "recoverability",
+    "verdict": "Harbor Financial Services's resilience is capped by recoverability: backup vault is on the production network.",
+    "outlook": "Three moves would lift the score from 18 to 62: isolate backup vault, segment core banking, and require MFA on the SSH at sftp.harbor-financial.example.",
+    "pillars": {
+      "velocity": {
+        "score": 70,
+        "measured": false,
+        "basis": "Dependency age",
+        "headline": "2 of 4 dependencies are behind, end-of-life, or have no fix.",
+        "detail": "Estimated from dependency age. Connect a scanner to measure days to fix.",
+        "criticalOpen": 0,
+        "key": "velocity",
+        "label": "Velocity",
+        "weakest": false
+      },
+      "exposure": {
+        "score": 36,
+        "measured": true,
+        "basis": "Perimeter and segmentation",
+        "headline": "SSH faces the internet. 89% of crown-jewel workloads sit outside enforced segments.",
+        "detail": "55% of 290 workloads are segmented.",
+        "blastRadiusPct": 89,
+        "key": "exposure",
+        "label": "Exposure",
+        "weakest": false
+      },
+      "recoverability": {
+        "score": 0,
+        "measured": true,
+        "basis": "Isolation only, no restore tests",
+        "headline": "Backup vault is on the production network.",
+        "detail": "No restore test on record.",
+        "untested": true,
+        "connected": [
+          "Backup vault"
+        ],
+        "restoreTests": 0,
+        "key": "recoverability",
+        "label": "Recoverability",
+        "weakest": true
+      },
+      "durability": {
+        "score": 44,
+        "measured": true,
+        "basis": "Dated runway",
+        "headline": "22 more lose them in 40 days.",
+        "detail": "Next cliff: Windows Server 2016, 40 days.",
+        "unsafeSystems": 0,
+        "nextCliff": {
+          "label": "Windows Server 2016",
+          "days": 40,
+          "endsAt": "2027-01-12",
+          "systems": 22
+        },
+        "key": "durability",
+        "label": "Durability",
+        "weakest": false
+      }
+    },
+    "plan": {
+      "moves": [
+        {
+          "effort": "medium",
+          "id": "isolate:Backup vault",
+          "pillar": "recoverability",
+          "text": "Isolate Backup vault from production",
+          "short": "isolate backup vault",
+          "buys": "Recovery no longer depends on production surviving",
+          "owner": "IT operations",
+          "gain": 31,
+          "priority": 15.5
+        },
+        {
+          "effort": "medium",
+          "id": "segment:Core banking",
+          "pillar": "exposure",
+          "text": "Segment Core banking",
+          "short": "segment core banking",
+          "buys": "Shrinks the blast radius around crown-jewel workloads",
+          "owner": "Network security",
+          "gain": 4,
+          "priority": 2
+        },
+        {
+          "effort": "low",
+          "id": "perimeter:sftp.harbor-financial.example:22",
+          "pillar": "exposure",
+          "text": "Require MFA on the SSH at sftp.harbor-financial.example",
+          "short": "require MFA on the SSH at sftp.harbor-financial.example",
+          "buys": "Puts a second check in front of remote access",
+          "owner": "Network security",
+          "gain": 2,
+          "priority": 2
+        },
+        {
+          "effort": "low",
+          "id": "hybrid-kem",
+          "pillar": "durability",
+          "text": "Enable hybrid ML-KEM on the 2 exposed TLS 1.3 endpoints",
+          "short": "turn on hybrid ML-KEM",
+          "buys": "Protects recorded traffic whose data outlives 2030",
+          "owner": "Infrastructure owner",
+          "gain": 2,
+          "priority": 2
+        },
+        {
+          "effort": "medium",
+          "id": "platform:Windows Server 2016",
+          "pillar": "durability",
+          "text": "Extend or migrate 22 systems of Windows Server 2016 before January 12, 2027",
+          "short": "decide the Windows Server 2016 path before January 12, 2027",
+          "buys": "Up to 36 months of runway (extend) or a closed row (migrate)",
+          "owner": "Infrastructure owner",
+          "gain": 1,
+          "priority": 0.5
+        }
+      ],
+      "projected": 62
+    },
+    "targets": [
+      {
+        "id": "score",
+        "label": "Resilience at or above 70",
+        "status": "not-met",
+        "detail": "18 now."
+      },
+      {
+        "id": "fix-days",
+        "label": "Critical issues fixed within 14 days",
+        "status": "not-measured",
+        "detail": "Needs open and close dates from a scanner."
+      },
+      {
+        "id": "isolation",
+        "label": "Every recovery environment isolated",
+        "status": "not-met",
+        "detail": "Backup vault still connected."
+      },
+      {
+        "id": "restore-test",
+        "label": "A restore test every 90 days",
+        "status": "not-met",
+        "detail": "No restore test on record."
+      },
+      {
+        "id": "end-of-support",
+        "label": "No system past end of support without extended updates or containment",
+        "status": "met",
+        "detail": "None found."
+      }
+    ],
+    "runway": [
+      {
+        "id": "certificate:batch.harbor-financial.example",
+        "category": "certificate",
+        "label": "batch.harbor-financial.example certificate",
+        "systems": 1,
+        "environment": null,
+        "status": "ending",
+        "detail": "Expires December 18, 2026",
+        "endsAt": "2026-12-18T00:00:00Z",
+        "months": 0.5,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2026-12-18T00:00:00Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Renew now and automate renewal.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Issue a short-term certificate to cover the gap.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Not applicable.",
+            "available": false
+          },
+          {
+            "kind": "retire",
+            "text": "Retire the host name if it is unused.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:Windows Server 2016",
+        "category": "platform",
+        "label": "Windows Server 2016",
+        "systems": 22,
+        "environment": "Core banking",
+        "status": "ending",
+        "detail": "Support ends January 12, 2027",
+        "endsAt": "2027-01-12",
+        "months": 1.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2027-01-12"
+          },
+          {
+            "kind": "extended",
+            "from": "2027-01-12",
+            "to": "2030-01-12",
+            "enrolled": false
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 6 to 9 months for 22 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Buy Extended Security Updates for up to 3 years. Runway decays and costs more each year.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Core banking so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "certificate:online.harbor-financial.example",
+        "category": "certificate",
+        "label": "online.harbor-financial.example certificate",
+        "systems": 1,
+        "environment": null,
+        "status": "ending",
+        "detail": "Expires February 10, 2027",
+        "endsAt": "2027-02-10T00:00:00Z",
+        "months": 2.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2027-02-10T00:00:00Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Renew now and automate renewal.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Issue a short-term certificate to cover the gap.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Not applicable.",
+            "available": false
+          },
+          {
+            "kind": "retire",
+            "text": "Retire the host name if it is unused.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "crypto:classical",
+        "category": "crypto",
+        "label": "Classical key exchange",
+        "systems": 5,
+        "environment": null,
+        "status": "ending",
+        "detail": "5 of 6 endpoints. NIST deprecates after 2030",
+        "endsAt": "2031-01-01",
+        "months": null,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2031-01-01"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Enable hybrid ML-KEM (X25519MLKEM768), starting where TLS 1.3 already runs.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not available. Classical key exchange has no extended support.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Shorten the time data must stay confidential, or end TLS at an edge that supports hybrid key exchange.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Retire endpoints nobody uses.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:Red Hat Enterprise Linux 7",
+        "category": "platform",
+        "label": "Red Hat Enterprise Linux 7",
+        "systems": 4,
+        "environment": "Core banking",
+        "status": "extended",
+        "detail": "Extended updates until June 30, 2028",
+        "endsAt": "2028-06-30",
+        "months": 18.9,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2024-06-30"
+          },
+          {
+            "kind": "extended",
+            "from": "2024-06-30",
+            "to": "2028-06-30",
+            "enrolled": true
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 4 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Enrolled until June 30, 2028.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Core banking so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:SQL Server 2016",
+        "category": "platform",
+        "label": "SQL Server 2016",
+        "systems": 6,
+        "environment": "Core banking",
+        "status": "extended",
+        "detail": "Extended updates until about July 14, 2029",
+        "endsAt": "2029-07-14",
+        "months": 31.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2026-07-14"
+          },
+          {
+            "kind": "extended",
+            "from": "2026-07-14",
+            "to": "2029-07-14",
+            "enrolled": true
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 6 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Enrolled until about July 14, 2029.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Core banking so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:Windows Server 2019",
+        "category": "platform",
+        "label": "Windows Server 2019",
+        "systems": 30,
+        "environment": "Corporate network",
+        "status": "safe",
+        "detail": "Supported until January 9, 2029",
+        "endsAt": "2029-01-09",
+        "months": 25.2,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2029-01-09"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 6 to 9 months for 30 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not offered by the vendor.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Corporate network so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      }
+    ],
+    "services": {
+      "list": [],
+      "unmapped": [
+        "Windows Server 2016",
+        "Red Hat Enterprise Linux 7",
+        "SQL Server 2016",
+        "Windows Server 2019",
+        "General ledger",
+        "Card payments API",
+        "Nightly settlement batch",
+        "Payments messaging gateway",
+        "Online banking",
+        "Advisor portal"
+      ],
+      "suggested": [
+        {
+          "name": "General ledger",
+          "hosts": [
+            "ledger.harbor-financial.example"
+          ]
+        },
+        {
+          "name": "Card payments API",
+          "hosts": [
+            "payments.harbor-financial.example"
+          ]
+        },
+        {
+          "name": "Nightly settlement batch",
+          "hosts": [
+            "batch.harbor-financial.example"
+          ]
+        },
+        {
+          "name": "Payments messaging gateway",
+          "hosts": [
+            "swift.harbor-financial.example"
+          ]
+        },
+        {
+          "name": "Online banking",
+          "hosts": [
+            "online.harbor-financial.example"
+          ]
+        },
+        {
+          "name": "Advisor portal",
+          "hosts": [
+            "advisors.harbor-financial.example"
+          ]
+        }
+      ]
+    },
+    "drill": {
+      "assumed": true,
+      "connections": [
+        {
+          "from": "Core banking",
+          "to": "Corporate network",
+          "state": "open"
+        },
+        {
+          "from": "Core banking",
+          "to": "Backup vault",
+          "state": "open"
+        }
+      ],
+      "entries": [
+        {
+          "id": "sftp.harbor-financial.example:22",
+          "host": "sftp.harbor-financial.example",
+          "port": 22,
+          "service": "SSH",
+          "product": "Correspondent bank file drop",
+          "severity": "high",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 200,
+              "reachable": 50,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 75
+            }
+          ],
+          "crownReached": 0,
+          "crownTotal": 90,
+          "crownPct": 0,
+          "cut": null,
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [],
+          "untested": true,
+          "order": 0
+        },
+        {
+          "id": "online.harbor-financial.example:443",
+          "host": "online.harbor-financial.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "severity": "low",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 200,
+              "reachable": 50,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 75
+            }
+          ],
+          "crownReached": 0,
+          "crownTotal": 90,
+          "crownPct": 0,
+          "cut": null,
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [],
+          "untested": true,
+          "order": 1
+        },
+        {
+          "id": "remote.harbor-financial.example:443",
+          "host": "remote.harbor-financial.example",
+          "port": 443,
+          "service": "Citrix",
+          "product": "Branch staff remote access",
+          "severity": "low",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 200,
+              "reachable": 50,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 75
+            }
+          ],
+          "crownReached": 0,
+          "crownTotal": 90,
+          "crownPct": 0,
+          "cut": null,
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [],
+          "untested": true,
+          "order": 2
+        }
+      ],
+      "defaultId": "sftp.harbor-financial.example:22",
+      "crownTotal": 90
+    },
+    "assumptions": [
+      "Reachability between environments is assumed from segmentation until a segmentation connector supplies flows.",
+      "Velocity is estimated from dependency age until scanner dates arrive.",
+      "Recovery times are assumed: no restore test is on record."
+    ],
+    "formula": "Resilience = 100 × Π (pillar ÷ 100)^weight, equal weights over the measured pillars."
   }
 }

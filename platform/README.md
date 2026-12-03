@@ -31,7 +31,7 @@ $env:FULL_MODE = "1"; node platform\dev-server.mjs
 ## What each account sees
 | Account | Sees |
 |---|---|
-| `info@contoso.com` | Contoso's dossier on its own, with no portfolio and no company picker: Brief, Third Party Risk, Quantum Safe, Compensating Controls, and Connectors. A guide on sign-in. Read-only. |
+| `info@contoso.com` | Contoso's dossier on its own, with no portfolio and no company picker: Resilience brief, Services, Runway, Breach drill, Plan and targets, and the evidence tabs (Third Party Risk, Quantum Safe, Compensating Controls, Connectors). A guide on sign-in. Read-only. |
 | `demo-pe@demo.tranche.example` | A four-company fund: ledger, supplier concentration, shared components, breach scenario, Quantum Safe and network exposure across the fund, and shared end-of-support platforms. A guide on sign-in. Read-only. |
 | A new company workspace | A Get started checklist, an upload form, and the connector setup guides. Then the dossier. |
 | A new private equity workspace | The same checklist, an Add a company form, and the portfolio view once companies are added. |

@@ -61,7 +61,11 @@
         showTab("signin");
       }
       const passwords = info.demoPasswords;
-      if (!passwords) return;
+      if (!passwords) {
+        // A private DEMO_PASSWORD secret replaces the public defaults, so the printed ones would be wrong.
+        for (const line of document.querySelectorAll("[data-password-for]")) line.hidden = true;
+        return;
+      }
       for (const line of document.querySelectorAll("[data-password-for]")) {
         const pw = passwords[line.dataset.passwordFor];
         if (!pw) continue;

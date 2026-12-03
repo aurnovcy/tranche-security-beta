@@ -45,6 +45,35 @@ describe("icSummary", () => {
     expect(icSummary(portfolio([])).asks).toEqual(["No portfolio-level action needed this quarter. Continue monitoring."]);
   });
 
+  it("leads with resilience when the engine supplies it, and keeps concentration as an ask", () => {
+    const row = (id: string, score: number, projected: number, riskBand: "low" | "critical") => ({
+      id, name: id, sector: "Test", score, target: 70, band: score >= 70 ? ("meets" as const) : ("below" as const), gap: 70 - score, confidence: "medium" as const,
+      weakest: "recoverability" as const, weakestHeadline: "Backup vault is on the production network.",
+      pillars: { velocity: 60, exposure: 50, recoverability: 10, durability: 40 }, estimated: [], projected,
+      topMove: { id: "isolate:Backup vault", pillar: "recoverability" as const, text: "Isolate Backup vault from production", short: "isolate backup vault", buys: "", effort: "medium" as const, owner: "IT operations", gain: 31, priority: 15.5 },
+      riskScore: 20, riskBand,
+    });
+    const rows = [row("B", 18, 62, "low"), row("A", 75, 80, "critical")];
+    const fund = {
+      rows, scored: 2, average: 47, projectedAverage: 71, meeting: 1, meetingAfter: 1, target: 70,
+      pillarAverages: { velocity: 60, exposure: 50, recoverability: 10, durability: 40 }, weakestPillar: "recoverability" as const,
+      weakestCounts: { velocity: 0, exposure: 0, recoverability: 2, durability: 0 }, estimatedPillars: 0, lookSafe: [rows[0]],
+    };
+    const co = (name: string, systems: number) => ({ id: name, name, systems, status: "ending" as const, detail: "", environment: null });
+    const cliffs = [{ key: "platform:Windows Server 2016", category: "platform" as const, label: "Windows Server 2016", status: "ending" as const, endsAt: "2027-01-12", days: 40, bucket: "90d" as const, systems: 24, companies: [co("A", 18), co("B", 6)], shared: true }];
+    const r = icSummary(p, null, { fund, cliffs, playbooks: [] });
+    expect(r.mode).toBe("resilience");
+    expect(r.headline).toBe("1 of 2 portcos meets the resilience target of 70");
+    expect(r.standfirst).toContain("held back most by recoverability (fund average 10)");
+    expect(r.standfirst).toContain("B scores low on risk but below target on resilience.");
+    expect(r.kpis[3]).toMatchObject({ label: "Next shared deadline", value: "40 days" });
+    expect(r.ledger[0]).toMatchObject({ name: "B", resilience: 18, projected: 62, cappedBy: "Recoverability" });
+    expect(r.asks[0]).toBe("Direct B to isolate backup vault: it lifts resilience from 18 to 49 on its own, and its top three moves reach 62.");
+    expect(r.asks[1]).toContain("Run Windows Server 2016 as one program across A and B: 24 systems leave support on Jan 12, 2027.");
+    expect(r.asks.some((a) => a.includes("CloudCo"))).toBe(true);
+    expect(icSummary(p).mode).toBe("risk");
+  });
+
   it("adds fleet readiness when the risk engine data is available", () => {
     const fleet = { endpoints: 4, ready: 1, partial: 1, remediate: 2, endpointsReadyPct: 25, dependencies: 8, clean: 6, dependenciesReadyPct: 75, pqcPlanned: 4 };
     const withFleet = icSummary(p, fleet);

@@ -215,3 +215,25 @@ The score is a weighted geometric mean, `100 × Π (pillar ÷ 100)^weight`, equa
 
 ### Demo date
 The demo as-of date moves to December 3, 2026.
+
+
+## Proposal v0.5 addendum: portfolio resilience rollup (PE dashboard)
+Proposed in this pull request. No engine field changes. This records which v0.3 and v0.4 fields the PE dashboard now reads, and how it rolls them up, so the engine can change those fields only with notice.
+
+### Fields the PE dashboard reads
+- `CompanyAssessment.resilience`: `asOf`, `score`, `target`, `band`, `gap`, `confidence`, `confidenceReasons[]`, `weakest`, `verdict`, `outlook`, `pillars.*` (`score`, `measured`, `headline`, `detail`, `weakest`), `plan.moves[]` (`id`, `pillar`, `text`, `short`, `buys`, `effort`, `owner`, `gain`, `priority`), `plan.projected`, `targets[]`, `runway[]` (`id`, `category`, `label`, `systems`, `environment`, `status`, `detail`, `endsAt`), and `assumptions[]`.
+- `CompanyAssessment.quantum`: `planningYear`, `endpointCount`, `protected`, `classical`, `blocked`, `exposed`, `harvestNowDecryptLater`, `safePct`.
+- `CompanyAssessment.controls`: `exposureScore`, `segmentation.coveragePct`.
+- All three are optional to the dashboard. Without `resilience` it falls back to the risk-score view.
+
+### Rollup rules (in `pe-dashboard/src/lib/resilienceView.ts`)
+- **Fund resilience** is the simple mean of the portcos' `score`, leaving out portcos with a null score. Pillar averages work the same way, per pillar.
+- **Projected fund resilience** is the mean of each portco's `plan.projected` (its top three moves applied together).
+- **Deadlines** group `runway[]` rows across portcos by `category` plus `label`. Days are counted from `resilience.asOf` to `endsAt`. A group at two or more portcos is a shared deadline.
+- **Programs** group `plan.moves[]` across portcos. `platform:<label>`, `upgrade:<purl>`, and `successor:<purl>` join on the full `id`. `isolate:*`, `segment:*`, and `perimeter:*` join on the prefix before the colon, because the environment or host name differs by portco. `hybrid-kem`, `restore-test`, and `renew-certs` join on the `id`.
+- A portco "looks safe" when `scores.band` is `low` or `moderate` and `resilience.band` is `below`.
+
+### Open questions for the engine
+- Should `portfolio.mjs` emit this rollup, so the platform's portfolio view and the PE dashboard show the same numbers?
+- Move ids are the join key across portcos. Should the engine add an explicit `kind` field on each move, so the dashboard does not parse the `id`?
+- Should the fund average be weighted (for example by enterprise value) once the contract carries a weight per company?

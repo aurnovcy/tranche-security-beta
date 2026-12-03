@@ -16,7 +16,7 @@ export function VendorConcentrationPanel({ rows, threshold, scope, sliceSize, po
   return (
     <section className="card">
       <div className="card-head">
-        <h2>Vendor concentration</h2>
+        <h2>Third-party concentration</h2>
         <span className="scope">{scope}</span>
       </div>
       <p className="muted small">

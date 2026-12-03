@@ -27,6 +27,8 @@ import { CompanyDetail } from "./components/CompanyDetail";
 import { OnePager } from "./components/OnePager";
 import { DeadlinesView } from "./components/DeadlinesView";
 import { FundPlanView } from "./components/FundPlanView";
+import { BreachView } from "./components/BreachView";
+import { entryPointScenarios, thirdPartyScenarios } from "./lib/breachView";
 import { icSummary } from "./lib/icSummary";
 
 // Two sources, one contract shape. The engine output is adapted in src/lib/fromAssessments.ts.
@@ -38,10 +40,11 @@ const SOURCES: Record<Source, { label: string; portfolio: Portfolio }> = {
 const defaultSource: Source = engineAssessments.length ? "engine" : "mock";
 
 // The view lives in the URL hash, so the browser's back button works and a view can be shared as a link.
-type View = "overview" | "deadlines" | "plan" | "ic";
-const VIEW_LABEL: Record<View, string> = { overview: "Overview", deadlines: "Deadlines", plan: "Fund plan", ic: "IC one-pager" };
+type View = "overview" | "breach" | "deadlines" | "plan" | "ic";
+const VIEW_LABEL: Record<View, string> = { overview: "Overview", breach: "Breach scenarios", deadlines: "Deadlines", plan: "Fund plan", ic: "IC one-pager" };
 const VIEW_TITLE: Record<View, string> = {
   overview: "Portfolio cyber resilience",
+  breach: "Breach scenarios",
   deadlines: "Fund deadlines",
   plan: "Fund resilience plan",
   ic: "",
@@ -74,9 +77,9 @@ export default function App() {
   const assessments = engineOn ? engineAssessments : [];
   const fundAll = fundResilience(assessments); // null with mock data or older engine output
   const openId = route.startsWith("company/") ? route.slice("company/".length) : null;
-  const requested = (["deadlines", "plan", "ic"] as View[]).find((v) => v === route) ?? "overview";
-  // Deadlines and the fund plan need resilience data. Without it they fall back to the overview.
-  const view: View = !fundAll && (requested === "deadlines" || requested === "plan") ? "overview" : requested;
+  const requested = (["breach", "deadlines", "plan", "ic"] as View[]).find((v) => v === route.split("/")[0]) ?? "overview";
+  // Breach scenarios, deadlines, and the fund plan need resilience data. Without it they fall back to the overview.
+  const view: View = !fundAll && (requested === "breach" || requested === "deadlines" || requested === "plan") ? "overview" : requested;
   const openCompany = (id: string) => go(`company/${id}`);
 
   const openCtx = openId ? companyContext(portfolio, openId) : null;
@@ -144,13 +147,15 @@ export default function App() {
       `${fund.meeting} of ${fund.scored} ${fund.scored === 1 ? "portco" : "portcos"} ${fund.meeting === 1 ? "meets" : "meet"} ${fund.target != null ? `the resilience target of ${fund.target}` : "target"}.` +
       (weak ? ` ${PILLAR_LABEL[weak]} holds the ${activeSector ? "sector" : "fund"} back most, at an average of ${fund.pillarAverages[weak]}.` : "") +
       (fund.projectedAverage !== null && fund.projectedAverage > fund.average ? ` Three moves at each portco would lift the average from ${fund.average} to ${fund.projectedAverage}.` : "");
+  } else if (view === "breach") {
+    standfirst = "Pick a third party or an entry point and see which portcos are reached, how far an intruder spreads, and whether recovery survives.";
   } else if (view === "deadlines") {
     standfirst = "Every platform, certificate, and package with a date on it, across the fund. Shared deadlines are where the owner can act once for several companies.";
   } else if (view === "plan") {
     standfirst = "Where the next unit of effort buys the most resilience, and which moves the fund should run once across several companies.";
   }
 
-  const views: View[] = fundAll ? ["overview", "deadlines", "plan", "ic"] : ["overview", "ic"];
+  const views: View[] = fundAll ? ["overview", "breach", "deadlines", "plan", "ic"] : ["overview", "ic"];
 
   return (
     <main>
@@ -192,6 +197,20 @@ export default function App() {
         <OnePager
           summary={icSummary(portfolio, engineOn ? fleetReadiness(engineAssessments) : null, fundAll ? { fund: fundAll, cliffs: runwayCalendar(assessments), playbooks: fundPlaybooks(assessments) } : null)}
           portfolioSize={total}
+        />
+      )}
+
+      {view === "breach" && (
+        <BreachView
+          thirdParties={thirdPartyScenarios(assessments).filter((s) => s.reached.some((r) => inScope.has(r.id)))}
+          entry={entryPointScenarios(scopedAssessments)}
+          mode={route === "breach/entry" ? "entry" : "third-party"}
+          onMode={(m) => go(m === "entry" ? "breach/entry" : "breach")}
+          scope={scope}
+          portfolioSize={total}
+          inScope={inScope}
+          filtered={activeSector !== null}
+          onOpen={openCompany}
         />
       )}
 

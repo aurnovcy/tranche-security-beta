@@ -181,6 +181,25 @@ ul.plain { margin: 4px 0 0; padding-left: 18px; }
 .tl-dot.inline { position: static; display: inline-block; margin: 0 2px 0 10px; border: 0; vertical-align: -1px; }
 .legend .tl-dot.inline:first-child { margin-left: 0; }
 
+/* Breach scenarios: scenario picker, and the path an intruder takes as a chain of environments */
+.picker { margin-top: 10px; }
+.scenario-line { margin: 28px 0 0; max-width: 80ch; font-size: 19px; line-height: 27px; color: var(--color-ink); }
+.reason { max-width: 34ch; margin-top: 2px; }
+.drill-row { padding: 14px 0; border-bottom: 1px solid var(--color-hairline); display: grid; gap: 6px; }
+.drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.path { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 0; margin: 4px 0; }
+.hop { position: relative; display: grid; padding: 6px 10px; border: 1px solid var(--color-hairline); border-left: 4px solid var(--color-ink-muted); background: var(--color-canvas); min-width: 120px; }
+.hop + .hop::before { content: "→"; position: absolute; left: -20px; top: 50%; transform: translateY(-50%); color: var(--color-ink-muted); }
+.hop.start { align-content: center; font-weight: 600; min-width: 0; border-left-color: var(--color-ink); }
+.hop.reached { border-left-color: var(--viz-crimson); }
+.hop.partial { border-left-color: var(--viz-amber); }
+.hop.held { border-left-color: var(--viz-teal); }
+.hop-key { display: inline-block; width: 4px; height: 12px; margin: 0 2px 0 10px; vertical-align: -1px; }
+.legend .hop-key:first-child { margin-left: 0; }
+.hop-key.reached { background: var(--viz-crimson); }
+.hop-key.partial { background: var(--viz-amber); }
+.hop-key.held { background: var(--viz-teal); }
+
 /* Quantum Safe stacked bar: 2px gaps between segments, counts in the legend */
 .stack { display: flex; gap: 2px; height: 14px; margin: 10px 0 8px; }
 .stack-seg { min-width: 4px; }

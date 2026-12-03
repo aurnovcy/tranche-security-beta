@@ -237,3 +237,22 @@ Proposed in this pull request. No engine field changes. This records which v0.3 
 - Should `portfolio.mjs` emit this rollup, so the platform's portfolio view and the PE dashboard show the same numbers?
 - Move ids are the join key across portcos. Should the engine add an explicit `kind` field on each move, so the dashboard does not parse the `id`?
 - Should the fund average be weighted (for example by enterprise value) once the contract carries a weight per company?
+
+
+## Proposal v0.6 addendum: breach scenarios (PE dashboard)
+Proposed in this pull request. No engine field changes. This records the extra v0.3 and v0.4 fields the PE dashboard's breach view reads.
+
+### Fields the PE dashboard reads
+- `resilience.drill`: `assumed`, `crownTotal`, and `entries[]` (`id`, `host`, `service`, `product`, `severity`, `hops[]` with `env`, `status`, `reachable`, `workloads`; `crownReached`, `crownTotal`, `crownPct`, `cut`, `recoveryHit[]`, `recoveryHeld[]`). The dashboard takes `entries[0]` as the worst entry point, so the engine's sort order matters.
+- `resilience.pillars.exposure.blastRadiusPct` and `resilience.pillars.recoverability.connected[]` and `.untested`.
+- `controls.environments[]`: `name`, `isolation`, `isolationRequired`.
+- `vendors[]` and `vulnerablePurls[]` (already read since v0.2).
+
+### Rules (in `pe-dashboard/src/lib/breachView.ts`)
+- **Third party compromised**: a portco is reached when the supplier appears in its `vendors[]`. "Unknown supplier" is left out. The view assumes the compromised component gives an intruder a foothold inside the portco. The engine does not model where a package runs.
+- **Outlook per portco**, first match wins: `Recovery at risk` when a recovery environment is on the production network; `Wide spread` when `blastRadiusPct` is 50 or more; `Recovery unproven` when no restore test is on record; otherwise `Contained`.
+- **Entry point**: the fund total sums `crownReached` and `crownTotal` over each portco's worst entry.
+- **Shared doors**: the same `service` facing the internet at two or more portcos. `HTTPS` and `HTTP` are left out because public web sites face the internet by design.
+
+### Open question for the engine
+- At Harbor Financial Services the drill holds the intruder in the corporate network (0% of crown-jewel workloads reached) although Core banking is flat and the backup vault is on the production network. Assumed connections run only outward from flat environments. Should a flat crown-jewel environment also be reachable from the corporate network when no flows are recorded?

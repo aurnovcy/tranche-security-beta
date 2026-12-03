@@ -1,6 +1,9 @@
 // Pure scoring core: builds SBOM and CBOM structures, scores them, ranks fixes.
 // No file or network access, so it runs in Node, a browser, or a Cloudflare Worker.
 
+import { quantumReadiness } from "./quantum.mjs";
+import { controlsAssessment } from "./controls.mjs";
+
 // ---- Tunable scoring constants. Proposal v0.2 in docs/data-contract.md lists them as open questions.
 export const WEIGHTS = { software: 0.55, crypto: 0.45 };
 export const VULN_POINTS = { critical: 25, high: 10, medium: 4, low: 1 };
@@ -71,7 +74,13 @@ export function cbomFromTlsScan(scan) {
   for (const ep of scan.endpoints ?? []) {
     const location = ep.host;
     const exposure = ep.internetFacing ? "internet" : "internal";
-    cryptoAssets.push({ kind: "protocol", algorithm: "TLS", version: ep.version, location, exposure });
+    const protocol = { kind: "protocol", algorithm: "TLS", version: ep.version, location, exposure };
+    // Optional context for the Quantum Safe view. A scan cannot see it, so the customer adds it to the file.
+    if (ep.system) protocol.system = ep.system;
+    if (Number.isFinite(ep.dataShelfLifeYears)) protocol.dataShelfLifeYears = ep.dataShelfLifeYears;
+    if (ep.terminator) protocol.terminator = ep.terminator;
+    cryptoAssets.push(protocol);
+    if (ep.keyExchange) cryptoAssets.push({ kind: "key-exchange", algorithm: ep.keyExchange, location, exposure });
     if (ep.keyAlgorithm) {
       cryptoAssets.push({
         kind: "certificate",
@@ -211,7 +220,7 @@ export function scoreCrypto(cbom, now = new Date()) {
 }
 
 /** Combines both bills into one assessment with a ranked, actionable fix list. */
-export function assess({ meta, sbom, cbom, vulns, now = new Date() }) {
+export function assess({ meta, sbom, cbom, vulns, controls = null, now = new Date() }) {
   const sw = scoreSoftware(sbom, vulns);
   const cr = scoreCrypto(cbom, now);
   const swScore = saturate(sw.raw);
@@ -255,6 +264,8 @@ export function assess({ meta, sbom, cbom, vulns, now = new Date() }) {
     dependencies: dependencySummary(sbom, vulns),
     vendors: vendorResilience(sbom, vulns),
     crypto: cryptoReadiness(cbom, now),
+    quantum: quantumReadiness(cbom, now),
+    controls: controlsAssessment(controls, now),
   };
 }
 

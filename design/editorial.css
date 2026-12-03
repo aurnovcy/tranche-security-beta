@@ -288,3 +288,37 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-nav
 .brand { display: inline-flex; align-items: center; }
 .connector-group { margin-top: 28px; }
 .connector-group:first-child { margin-top: 0; }
+
+/* Timeline: a calendar axis with one track per row. Segments are flat fills on a hairline track; marks are
+   1px vertical rules (today, a deadline) shared by every row. No rounded ends, no gradients. */
+.timeline { margin-top: 8px; }
+.tl-row { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) 120px; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--color-hairline); }
+.tl-axis { border-bottom: 1px solid var(--color-ink); padding: 0 0 4px; }
+.tl-label { font-size: 13px; line-height: 17px; min-width: 0; }
+.tl-sub { display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--color-ink-muted); overflow-wrap: anywhere; }
+.tl-track { position: relative; height: 12px; background: var(--color-paper-cool); }
+.tl-axis .tl-track { background: none; height: 16px; }
+.tl-seg { position: absolute; top: 0; bottom: 0; display: block; }
+.tl-seg.tl-more { border-right: 2px dotted var(--color-ink); }
+.tl-tick { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--font-numeric); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--color-ink-muted); white-space: nowrap; }
+.tl-mark { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1px solid var(--color-ink); }
+.tl-axis .tl-mark { top: 14px; bottom: -4px; }
+.tl-value { font-size: 12px; color: var(--color-ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.legend i.tl-key { width: 0; height: 12px; border-left: 2px solid var(--color-ink); background: none; margin-right: 6px; }
+@media (max-width: 600px) {
+  .tl-row { grid-template-columns: 1fr 80px; }
+  .tl-row .tl-label { grid-column: 1 / -1; }
+  .tl-row .tl-track { grid-column: 1; }
+  .tl-row .tl-value { grid-column: 2; }
+  .tl-axis .tl-label { display: none; }
+}
+
+/* Milestones: dated entries with the source in muted type. */
+.milestones { list-style: none; margin: 12px 0 0; padding: 0; }
+.milestones li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--color-hairline); font-size: 13px; line-height: 18px; }
+.milestones li:first-child { border-top: 1px solid var(--color-ink); }
+.milestones .when { font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.subhead { margin-top: 32px; }
+
+/* A long fix or finding keeps a readable width, and the table scrolls sideways when the column is narrow. */
+.topfix { display: inline-block; min-width: 220px; }

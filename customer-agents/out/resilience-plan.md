@@ -4,7 +4,7 @@ Generated 2026-11-29T00:00:00.000Z. For review by the owning team. Nothing here 
 
 ## Acme Health
 
-Overall 55 (high). Dependencies ready: 20%. Endpoints ready: 0%.
+Overall 56 (high). Dependencies ready: 20%. Endpoints ready: 43%.
 
 ### Community maintainers (action needed)
 
@@ -17,13 +17,13 @@ Overall 55 (high). Dependencies ready: 20%. Endpoints ready: 0%.
 
 ## Harbor Financial Services
 
-Overall 18 (low). Dependencies ready: 50%. Endpoints ready: 33%.
+Overall 21 (low). Dependencies ready: 50%. Endpoints ready: 50%.
 
 No supplier needs action this cycle.
 
 ## Lumen Retail
 
-Overall 22 (low). Dependencies ready: 50%. Endpoints ready: 100%.
+Overall 26 (moderate). Dependencies ready: 50%. Endpoints ready: 80%.
 
 ### Matt Zabriskie and contributors (watch)
 
@@ -32,6 +32,6 @@ Overall 22 (low). Dependencies ready: 50%. Endpoints ready: 100%.
 
 ## Northwind Logistics
 
-Overall 9 (low). Dependencies ready: 67%. Endpoints ready: 50%.
+Overall 12 (low). Dependencies ready: 67%. Endpoints ready: 50%.
 
 No supplier needs action this cycle.

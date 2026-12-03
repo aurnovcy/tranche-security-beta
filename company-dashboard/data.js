@@ -1,11 +1,14 @@
 window.TRANCHE_DATA = {
-  "generatedAt": "2026-11-30T00:08:40.901Z",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
   "connectors": [
     {
       "id": "github",
       "name": "GitHub",
       "category": "Code",
       "status": "code-ready",
+      "feeds": [
+        "Third Party Risk"
+      ],
       "provides": [
         "Software bill of materials from each repository's dependency graph"
       ],
@@ -26,6 +29,10 @@ window.TRANCHE_DATA = {
       "name": "ServiceNow",
       "category": "ITSM",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk",
+        "Compensating Controls"
+      ],
       "provides": [
         "Business services and their configuration items",
         "Vendor owners and contract records",
@@ -49,6 +56,9 @@ window.TRANCHE_DATA = {
       "name": "AWS",
       "category": "Infrastructure",
       "status": "planned",
+      "feeds": [
+        "Quantum Safe"
+      ],
       "provides": [
         "Certificate inventory for load balancers and CloudFront",
         "Accounts and regions in scope"
@@ -69,6 +79,9 @@ window.TRANCHE_DATA = {
       "name": "Azure",
       "category": "Infrastructure",
       "status": "planned",
+      "feeds": [
+        "Quantum Safe"
+      ],
       "provides": [
         "Certificate and TLS settings for App Service and Application Gateway",
         "Subscriptions in scope"
@@ -91,6 +104,9 @@ window.TRANCHE_DATA = {
       "name": "Google Cloud",
       "category": "Infrastructure",
       "status": "planned",
+      "feeds": [
+        "Quantum Safe"
+      ],
       "provides": [
         "Certificate and TLS settings for load balancers",
         "Projects in scope"
@@ -111,6 +127,9 @@ window.TRANCHE_DATA = {
       "name": "GitLab",
       "category": "Code",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
       "provides": [
         "Software bill of materials from each project's dependency list"
       ],
@@ -130,6 +149,9 @@ window.TRANCHE_DATA = {
       "name": "Bitbucket",
       "category": "Code",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
       "provides": [
         "Lockfiles read from each repository, turned into a software bill of materials"
       ],
@@ -149,6 +171,9 @@ window.TRANCHE_DATA = {
       "name": "Azure DevOps",
       "category": "Code",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
       "provides": [
         "Lockfiles and pipeline definitions from each repository"
       ],
@@ -169,6 +194,10 @@ window.TRANCHE_DATA = {
       "name": "Jira Service Management",
       "category": "ITSM",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk",
+        "Compensating Controls"
+      ],
       "provides": [
         "Assets (CMDB) records for services and vendors",
         "Open incidents and change requests"
@@ -191,6 +220,9 @@ window.TRANCHE_DATA = {
       "name": "Snyk",
       "category": "Security scanners",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
       "provides": [
         "Vulnerabilities per project, matched to the software bill of materials"
       ],
@@ -211,6 +243,10 @@ window.TRANCHE_DATA = {
       "name": "Wiz",
       "category": "Security scanners",
       "status": "planned",
+      "feeds": [
+        "Compensating Controls",
+        "Third Party Risk"
+      ],
       "provides": [
         "Cloud vulnerabilities and exposed internet-facing assets",
         "Which workloads sit behind public endpoints"
@@ -232,6 +268,9 @@ window.TRANCHE_DATA = {
       "name": "Okta",
       "category": "Identity",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
       "provides": [
         "Every application with single sign-on, as an inventory of third-party vendors"
       ],
@@ -252,6 +291,9 @@ window.TRANCHE_DATA = {
       "name": "Microsoft Entra ID",
       "category": "Identity",
       "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
       "provides": [
         "Enterprise applications and their permissions, as a vendor inventory"
       ],
@@ -273,6 +315,10 @@ window.TRANCHE_DATA = {
       "name": "Cloudflare",
       "category": "Infrastructure",
       "status": "planned",
+      "feeds": [
+        "Quantum Safe",
+        "Compensating Controls"
+      ],
       "provides": [
         "Edge certificates and their expiry",
         "Minimum TLS version per zone"
@@ -293,6 +339,10 @@ window.TRANCHE_DATA = {
       "name": "Kubernetes",
       "category": "Infrastructure",
       "status": "planned",
+      "feeds": [
+        "Quantum Safe",
+        "Third Party Risk"
+      ],
       "provides": [
         "Ingress TLS settings and certificate secrets",
         "Container image versions in use"
@@ -313,6 +363,9 @@ window.TRANCHE_DATA = {
       "name": "DigiCert CertCentral",
       "category": "Certificates",
       "status": "planned",
+      "feeds": [
+        "Quantum Safe"
+      ],
       "provides": [
         "Certificate inventory with issuer, key size, and expiry",
         "Orders due to renew"
@@ -327,164 +380,978 @@ window.TRANCHE_DATA = {
         "Run the connector once and compare the expiry dates with the CBOM."
       ],
       "notes": "Planned. Certificates the company manages itself that no scan would find."
+    },
+    {
+      "id": "crowdstrike",
+      "name": "CrowdStrike Falcon",
+      "category": "Endpoint security",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Host inventory with operating system and version, for end-of-support platforms",
+        "Sensor coverage and network containment status per host"
+      ],
+      "secrets": [
+        "FALCON_CLIENT_ID",
+        "FALCON_CLIENT_SECRET",
+        "FALCON_BASE_URL"
+      ],
+      "setup": [
+        "In the Falcon console, create an API client with read-only scopes for Hosts and Spotlight vulnerabilities.",
+        "Store the client ID, secret, and your cloud's base URL under the names above.",
+        "Map host groups to environments, so segmentation and platform counts land in the right place.",
+        "Run the connector once and compare the platform counts with the infrastructure list."
+      ],
+      "notes": "Planned. The most complete source for Windows Server and Windows 10 versions still in service."
+    },
+    {
+      "id": "sentinelone",
+      "name": "SentinelOne Singularity",
+      "category": "Endpoint security",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Agent inventory with operating system versions",
+        "Hosts without an agent, found by network discovery"
+      ],
+      "secrets": [
+        "S1_CONSOLE_URL",
+        "S1_API_TOKEN"
+      ],
+      "setup": [
+        "Create a service user with the Viewer role at the account or site scope.",
+        "Generate its API token and store it with the console URL under the names above.",
+        "Choose the sites in scope and map each to an environment.",
+        "Run the connector once and check the platform counts."
+      ],
+      "notes": "Planned. Unmanaged hosts it discovers often turn out to be the legacy systems."
+    },
+    {
+      "id": "defender-endpoint",
+      "name": "Microsoft Defender for Endpoint",
+      "category": "Endpoint security",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Device inventory with OS build and support status",
+        "Exposure score and exposed devices"
+      ],
+      "secrets": [
+        "AZURE_TENANT_ID",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Use the app registration from the Azure connector, or create one.",
+        "Grant the WindowsDefenderATP application permissions Machine.Read.All and Vulnerability.Read.All, then grant admin consent.",
+        "Store the tenant, client ID, and secret under the names above.",
+        "Run the connector once and compare devices on end-of-support builds with the infrastructure list."
+      ],
+      "notes": "Planned. Shares credentials with the Azure connector."
+    },
+    {
+      "id": "palo-alto-panos",
+      "name": "Palo Alto Networks NGFW and Panorama",
+      "category": "Network security",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Security rules that allow inbound traffic from the internet",
+        "NAT rules that publish internal services",
+        "Firewall software versions and their support dates"
+      ],
+      "secrets": [
+        "PANORAMA_HOST",
+        "PANORAMA_API_KEY"
+      ],
+      "setup": [
+        "Create an administrator on Panorama with a read-only role.",
+        "Generate an API key for it with the XML API keygen request, and store it with the host under the names above.",
+        "List the device groups in scope.",
+        "Run the connector once. Inbound rules to management or database ports become perimeter findings."
+      ],
+      "notes": "Planned. Firewall rules show what is reachable, which a scan from one location can miss."
+    },
+    {
+      "id": "cortex-xpanse",
+      "name": "Palo Alto Networks Cortex Xpanse",
+      "category": "Exposure management",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls",
+        "Quantum Safe"
+      ],
+      "provides": [
+        "Internet-facing assets the company owns, found from the outside",
+        "Exposed services such as RDP, SMB, and databases",
+        "Certificates presented on public hosts"
+      ],
+      "secrets": [
+        "XPANSE_FQDN",
+        "XPANSE_API_KEY_ID",
+        "XPANSE_API_KEY"
+      ],
+      "setup": [
+        "Create a standard API key with a read-only role in the Xpanse console.",
+        "Store the tenant FQDN, key ID, and key under the names above.",
+        "Confirm the attributed IP ranges and domains belong to the company in scope.",
+        "Run the connector once and review new hosts before they join the perimeter list."
+      ],
+      "notes": "Planned. Finds internet-facing services nobody listed."
+    },
+    {
+      "id": "fortinet",
+      "name": "Fortinet FortiGate and FortiManager",
+      "category": "Network security",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Firewall policies that allow inbound traffic",
+        "SSL VPN settings, including MFA",
+        "FortiOS versions and their support dates"
+      ],
+      "secrets": [
+        "FORTIMANAGER_HOST",
+        "FORTIMANAGER_API_TOKEN"
+      ],
+      "setup": [
+        "Create a REST API administrator with a read-only profile, limited to the refresh job's address.",
+        "Store the host and token under the names above.",
+        "List the ADOMs or devices in scope.",
+        "Run the connector once and check the SSL VPN entries."
+      ],
+      "notes": "Planned. Remote access appliances on unsupported versions are rated critical."
+    },
+    {
+      "id": "cisco-firewall",
+      "name": "Cisco Secure Firewall",
+      "category": "Network security",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Access control policies that allow inbound traffic",
+        "Remote access VPN settings",
+        "Device software versions"
+      ],
+      "secrets": [
+        "FMC_HOST",
+        "FMC_USERNAME",
+        "FMC_PASSWORD"
+      ],
+      "setup": [
+        "Create a Firewall Management Center user with a read-only role for the API.",
+        "Store the host and credentials under the names above.",
+        "List the managed devices in scope.",
+        "Run the connector once and compare published services with the perimeter list."
+      ],
+      "notes": "Planned."
+    },
+    {
+      "id": "checkpoint",
+      "name": "Check Point Quantum",
+      "category": "Network security",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Access rules that allow inbound traffic",
+        "Gateway versions and their support dates"
+      ],
+      "secrets": [
+        "CHECKPOINT_MGMT_HOST",
+        "CHECKPOINT_API_KEY"
+      ],
+      "setup": [
+        "Create an administrator with a read-only permission profile and an API key in SmartConsole.",
+        "Allow API access from the refresh job's address only.",
+        "Store the management host and key under the names above.",
+        "Run the connector once and review the inbound rules it reports."
+      ],
+      "notes": "Planned."
+    },
+    {
+      "id": "zscaler",
+      "name": "Zscaler",
+      "category": "Zero trust and SSE",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Private applications reached through ZPA instead of the VPN",
+        "Which users and segments can reach each application"
+      ],
+      "secrets": [
+        "ZSCALER_CLIENT_ID",
+        "ZSCALER_CLIENT_SECRET",
+        "ZSCALER_VANITY_DOMAIN"
+      ],
+      "setup": [
+        "In ZIdentity, create an API client with read-only roles for ZIA and ZPA.",
+        "Store the client ID, secret, and vanity domain under the names above.",
+        "Map ZPA segment groups to environments.",
+        "Run the connector once. Applications moved behind ZPA come off the perimeter list."
+      ],
+      "notes": "Planned. Replacing VPN access with per-application access lowers perimeter exposure."
+    },
+    {
+      "id": "cloudflare-zero-trust",
+      "name": "Cloudflare Zero Trust",
+      "category": "Zero trust and SSE",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls",
+        "Quantum Safe"
+      ],
+      "provides": [
+        "Applications protected by Cloudflare Access, and their policies",
+        "Tunnels that publish internal services without open ports",
+        "Whether post-quantum key exchange is on for each hostname"
+      ],
+      "secrets": [
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_ACCOUNT_ID"
+      ],
+      "setup": [
+        "Create an API token with Access: Apps and Policies Read and Cloudflare Tunnel Read.",
+        "Store it with the account ID under the names above. It can share the token from the Cloudflare connector if the scopes are added there.",
+        "List the applications in scope.",
+        "Run the connector once and compare tunnel-published hosts with the perimeter list."
+      ],
+      "notes": "Planned. Separate from the Cloudflare edge connector, which reads certificates and TLS settings."
+    },
+    {
+      "id": "netskope",
+      "name": "Netskope",
+      "category": "Zero trust and SSE",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls",
+        "Third Party Risk"
+      ],
+      "provides": [
+        "Private access applications and their policies",
+        "Cloud applications in use, as an inventory of third-party services"
+      ],
+      "secrets": [
+        "NETSKOPE_TENANT",
+        "NETSKOPE_API_TOKEN"
+      ],
+      "setup": [
+        "Create a REST API v2 token with read access to the private apps and application events endpoints.",
+        "Store the tenant name and token under the names above.",
+        "Review which cloud applications are vendors to track.",
+        "Run the connector once."
+      ],
+      "notes": "Planned."
+    },
+    {
+      "id": "illumio",
+      "name": "Illumio",
+      "category": "Micro-segmentation",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Workloads and the share in enforced segments, per environment",
+        "Rules that allow traffic between environments"
+      ],
+      "secrets": [
+        "ILLUMIO_PCE_URL",
+        "ILLUMIO_ORG_ID",
+        "ILLUMIO_API_KEY",
+        "ILLUMIO_API_SECRET"
+      ],
+      "setup": [
+        "Create an API key for a user with the read-only role in the Policy Compute Engine.",
+        "Store the PCE address, organization ID, key, and secret under the names above.",
+        "Map Illumio environment labels to the environments in the controls inventory.",
+        "Run the connector once. Workloads in visibility-only mode count as not segmented."
+      ],
+      "notes": "Planned. The direct source for micro-segmentation coverage."
+    },
+    {
+      "id": "guardicore",
+      "name": "Akamai Guardicore Segmentation",
+      "category": "Micro-segmentation",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Assets with an agent and the share under enforced policy",
+        "Flows between environments that policy allows"
+      ],
+      "secrets": [
+        "GUARDICORE_URL",
+        "GUARDICORE_USERNAME",
+        "GUARDICORE_PASSWORD"
+      ],
+      "setup": [
+        "Create a user with a read-only role for the management API.",
+        "Store the address and credentials under the names above.",
+        "Map Guardicore labels to environments.",
+        "Run the connector once and compare coverage with the controls inventory."
+      ],
+      "notes": "Planned."
+    },
+    {
+      "id": "vmware-nsx",
+      "name": "VMware NSX",
+      "category": "Micro-segmentation",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Distributed firewall policy coverage per segment",
+        "Virtual machines outside any security group"
+      ],
+      "secrets": [
+        "NSX_MANAGER",
+        "NSX_USERNAME",
+        "NSX_PASSWORD"
+      ],
+      "setup": [
+        "Create an NSX user with the Auditor role.",
+        "Store the manager address and credentials under the names above.",
+        "Map NSX groups or tags to environments.",
+        "Run the connector once. Virtual machines covered only by a default allow rule count as not segmented."
+      ],
+      "notes": "Planned."
+    },
+    {
+      "id": "vmware-vcenter",
+      "name": "VMware vCenter",
+      "category": "Virtualization and platforms",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls",
+        "Quantum Safe"
+      ],
+      "provides": [
+        "ESXi and vCenter versions, for end-of-support tracking",
+        "Guest operating systems and versions of every virtual machine",
+        "Certificates on vCenter and ESXi hosts"
+      ],
+      "secrets": [
+        "VCENTER_HOST",
+        "VCENTER_USERNAME",
+        "VCENTER_PASSWORD"
+      ],
+      "setup": [
+        "Create a vCenter role with read-only privileges, and assign it to a service account at the top of the inventory.",
+        "Store the host and credentials under the names above.",
+        "List the vCenter instances in scope.",
+        "Run the connector once. vSphere 7.0 hosts appear as end-of-support platforms."
+      ],
+      "notes": "Planned. Guest OS data finds Windows Server 2012 R2 and 2016 virtual machines nobody listed."
+    },
+    {
+      "id": "azure-arc",
+      "name": "Azure Arc",
+      "category": "Virtualization and platforms",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Servers outside Azure with operating system versions",
+        "Extended Security Updates license assignment per server"
+      ],
+      "secrets": [
+        "AZURE_TENANT_ID",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Use the app registration from the Azure connector.",
+        "Assign it the Reader role on the resource groups that hold Arc-enabled servers.",
+        "Run the connector once. It reads servers and ESU licenses through Azure Resource Graph.",
+        "Check that servers enrolled in ESU show as extended updates, not out of support."
+      ],
+      "notes": "Planned. Tells covered Windows Server and SQL Server systems apart from uncovered ones."
+    },
+    {
+      "id": "intune",
+      "name": "Microsoft Intune",
+      "category": "Virtualization and platforms",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Managed devices with Windows version and build",
+        "Devices still on Windows 10, and whether they are enrolled in extended updates"
+      ],
+      "secrets": [
+        "AZURE_TENANT_ID",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Use the app registration from the Azure connector.",
+        "Grant the Microsoft Graph application permission DeviceManagementManagedDevices.Read.All, then grant admin consent.",
+        "Run the connector once.",
+        "Compare the Windows 10 count with the infrastructure list."
+      ],
+      "notes": "Planned. Shares credentials with the Azure connector."
+    },
+    {
+      "id": "tenable",
+      "name": "Tenable",
+      "category": "Exposure management",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls",
+        "Third Party Risk"
+      ],
+      "provides": [
+        "Vulnerabilities and end-of-life software found on hosts",
+        "Internet-facing assets from external scans"
+      ],
+      "secrets": [
+        "TENABLE_ACCESS_KEY",
+        "TENABLE_SECRET_KEY"
+      ],
+      "setup": [
+        "Create a user with a Basic or read-only role and generate API keys for it.",
+        "Store the access and secret keys under the names above.",
+        "Choose the networks or tags in scope.",
+        "Run the connector once. Unsupported-software plugins feed the end-of-support list."
+      ],
+      "notes": "Planned."
+    },
+    {
+      "id": "qualys",
+      "name": "Qualys",
+      "category": "Exposure management",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls",
+        "Quantum Safe"
+      ],
+      "provides": [
+        "Host vulnerabilities and end-of-life detections",
+        "TLS configuration and certificate inventory"
+      ],
+      "secrets": [
+        "QUALYS_API_URL",
+        "QUALYS_USERNAME",
+        "QUALYS_PASSWORD"
+      ],
+      "setup": [
+        "Create a reader-role user with API access.",
+        "Store the platform URL and credentials under the names above.",
+        "Choose the asset groups in scope.",
+        "Run the connector once and compare its certificate list with the CBOM."
+      ],
+      "notes": "Planned. Certificate data can extend the TLS scan to hosts the scan helper cannot reach."
+    },
+    {
+      "id": "rapid7",
+      "name": "Rapid7 InsightVM",
+      "category": "Exposure management",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Asset inventory with operating systems",
+        "Vulnerabilities and end-of-life software"
+      ],
+      "secrets": [
+        "RAPID7_REGION",
+        "RAPID7_API_KEY"
+      ],
+      "setup": [
+        "Create an organization API key from a user with read-only access.",
+        "Store the region and key under the names above.",
+        "Choose the sites in scope.",
+        "Run the connector once and check the platform counts."
+      ],
+      "notes": "Planned."
+    },
+    {
+      "id": "securityscorecard",
+      "name": "SecurityScorecard",
+      "category": "Third-party risk ratings",
+      "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
+      "provides": [
+        "Outside-in security ratings for each supplier",
+        "Issues found on a supplier's public assets"
+      ],
+      "secrets": [
+        "SSC_API_TOKEN"
+      ],
+      "setup": [
+        "Create an API token from a bot user with read access.",
+        "Store it as SSC_API_TOKEN.",
+        "Add each tiered supplier to a portfolio in SecurityScorecard.",
+        "Run the connector once. Ratings appear next to each supplier tier."
+      ],
+      "notes": "Planned. Extends third-party risk beyond software libraries to service providers."
+    },
+    {
+      "id": "bitsight",
+      "name": "Bitsight",
+      "category": "Third-party risk ratings",
+      "status": "planned",
+      "feeds": [
+        "Third Party Risk"
+      ],
+      "provides": [
+        "Security ratings and trend for each supplier",
+        "Supplier findings such as exposed services and patching cadence"
+      ],
+      "secrets": [
+        "BITSIGHT_API_TOKEN"
+      ],
+      "setup": [
+        "Create an API token for a user with read access.",
+        "Store it as BITSIGHT_API_TOKEN.",
+        "Follow each tiered supplier in Bitsight.",
+        "Run the connector once and compare ratings with the supplier tiers."
+      ],
+      "notes": "Planned. An alternative to SecurityScorecard."
+    },
+    {
+      "id": "keyfactor",
+      "name": "Keyfactor Command",
+      "category": "Machine identity",
+      "status": "planned",
+      "feeds": [
+        "Quantum Safe"
+      ],
+      "provides": [
+        "Certificate inventory with algorithm, key size, and expiry, including private CAs",
+        "Where each certificate is deployed"
+      ],
+      "secrets": [
+        "KEYFACTOR_HOST",
+        "KEYFACTOR_CLIENT_ID",
+        "KEYFACTOR_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Create an API client with a read-only security role.",
+        "Store the host, client ID, and secret under the names above.",
+        "Choose the certificate collections in scope.",
+        "Run the connector once. Internal certificates no scan reaches join the Quantum Safe inventory."
+      ],
+      "notes": "Planned. Private PKI is often the slowest part of a post-quantum migration."
+    },
+    {
+      "id": "venafi",
+      "name": "Venafi (CyberArk)",
+      "category": "Machine identity",
+      "status": "planned",
+      "feeds": [
+        "Quantum Safe"
+      ],
+      "provides": [
+        "Certificates across public and private CAs, with algorithms and owners",
+        "Certificates due to renew, so algorithm changes can ride on renewals"
+      ],
+      "secrets": [
+        "VENAFI_API_KEY"
+      ],
+      "setup": [
+        "Create an API key for a user with a read-only role in TLS Protect Cloud.",
+        "Store it as VENAFI_API_KEY.",
+        "Choose the applications in scope.",
+        "Run the connector once and compare owners with the endpoint list."
+      ],
+      "notes": "Planned. Renewals are the cheapest moment to move a certificate to a new algorithm."
+    },
+    {
+      "id": "rubrik",
+      "name": "Rubrik Security Cloud",
+      "category": "Backup and recovery",
+      "status": "planned",
+      "feeds": [
+        "Compensating Controls"
+      ],
+      "provides": [
+        "Which workloads have immutable backups and how recent they are",
+        "Whether backup copies are isolated from the production network"
+      ],
+      "secrets": [
+        "RUBRIK_URL",
+        "RUBRIK_CLIENT_ID",
+        "RUBRIK_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Create a service account with a read-only role in Rubrik Security Cloud.",
+        "Store the account URL, client ID, and secret under the names above.",
+        "Map SLA domains to environments.",
+        "Run the connector once. Isolated and immutable copies set the isolation status of the backup vault."
+      ],
+      "notes": "Planned. The source for whether backups would survive ransomware."
     }
   ],
   "companies": [
     {
       "assessment": {
-        "companyId": "pc-001",
-        "name": "Acme Health",
-        "sector": "Healthcare",
-        "generatedAt": "2026-11-30T00:08:40.901Z",
+        "companyId": "co-contoso",
+        "name": "Contoso",
+        "sector": "Wealth management",
+        "generatedAt": "2026-11-29T00:00:00.000Z",
         "scores": {
-          "software": 34.3,
-          "crypto": 80.5,
-          "overall": 55,
+          "software": 60.4,
+          "crypto": 75.2,
+          "overall": 67,
           "band": "high"
         },
         "actions": [
           {
-            "id": "sw-vuln:pkg:npm/axios@0.21.1",
+            "id": "sw-vuln:pkg:npm/node-forge@1.2.1",
             "area": "software",
-            "title": "axios 0.21.1 has 1 known vulnerability",
-            "action": "Upgrade axios to 0.21.4",
+            "title": "node-forge 1.2.1 has 2 known vulnerabilities",
+            "action": "Upgrade node-forge to 1.3.0",
             "effort": "low",
-            "scoreReduction": 6.6,
-            "priority": 6.6
+            "scoreReduction": 10.7,
+            "priority": 10.7
           },
           {
-            "id": "cr-broken:api.acme-health.example:3DES",
+            "id": "cr-tls:reports-legacy.contoso.example",
             "area": "crypto",
-            "title": "3DES is offered at api.acme-health.example",
-            "action": "Disable 3DES on api.acme-health.example",
+            "title": "TLS 1.1 is enabled at reports-legacy.contoso.example",
+            "action": "Disable TLS 1.1 on reports-legacy.contoso.example",
             "effort": "low",
-            "scoreReduction": 4.3,
-            "priority": 4.3
+            "scoreReduction": 4.4,
+            "priority": 4.4
           },
           {
-            "id": "cr-tls:api.acme-health.example",
-            "area": "crypto",
-            "title": "TLS 1.0 is enabled at api.acme-health.example",
-            "action": "Disable TLS 1.0 on api.acme-health.example",
-            "effort": "low",
-            "scoreReduction": 3.5,
-            "priority": 3.5
-          },
-          {
-            "id": "cr-expired:internal.acme-health.example",
-            "area": "crypto",
-            "title": "Certificate at internal.acme-health.example expired 30 days ago",
-            "action": "Replace the expired certificate at internal.acme-health.example",
-            "effort": "low",
-            "scoreReduction": 2.7,
-            "priority": 2.7
-          },
-          {
-            "id": "sw-vuln:pkg:npm/lodash@4.17.20",
+            "id": "sw-vuln:pkg:npm/jsonwebtoken@8.5.1",
             "area": "software",
-            "title": "lodash 4.17.20 has 1 known vulnerability",
-            "action": "Upgrade lodash to 4.17.21",
+            "title": "jsonwebtoken 8.5.1 has 1 known vulnerability",
+            "action": "Upgrade jsonwebtoken to 9.0.0",
+            "effort": "low",
+            "scoreReduction": 3.1,
+            "priority": 3.1
+          },
+          {
+            "id": "cr-expiring:custody-feed.contoso.example",
+            "area": "crypto",
+            "title": "Certificate at custody-feed.contoso.example expires in 23 days",
+            "action": "Renew the certificate at custody-feed.contoso.example before it expires",
             "effort": "low",
             "scoreReduction": 2.5,
             "priority": 2.5
           },
           {
-            "id": "sw-vuln:pkg:npm/express@4.17.1",
+            "id": "sw-supplier:unknown",
             "area": "software",
-            "title": "express 4.17.1 has 1 known vulnerability",
-            "action": "Upgrade express to 4.18.2",
-            "effort": "low",
-            "scoreReduction": 2,
-            "priority": 2
-          },
-          {
-            "id": "cr-expiring:api.acme-health.example",
-            "area": "crypto",
-            "title": "Certificate at api.acme-health.example expires in 9 days",
-            "action": "Renew the certificate at api.acme-health.example before it expires",
-            "effort": "low",
-            "scoreReduction": 1.9,
-            "priority": 1.9
-          },
-          {
-            "id": "cr-weak-key:api.acme-health.example",
-            "area": "crypto",
-            "title": "RSA key of 1024 bits at api.acme-health.example",
-            "action": "Re-issue the api.acme-health.example certificate with an RSA key of at least 2048 bits",
+            "title": "4 components have no recorded supplier",
+            "action": "Record the supplier for each component, starting with nodemailer",
             "effort": "medium",
-            "scoreReduction": 3.5,
-            "priority": 1.7
+            "scoreReduction": 3.1,
+            "priority": 1.6
           },
           {
-            "id": "sw-eol:pkg:npm/request@2.88.2",
+            "id": "sw-vuln:pkg:npm/moment@2.29.1",
             "area": "software",
-            "title": "request 2.88.2 is end-of-life",
-            "action": "Replace request with a supported package",
-            "effort": "high",
-            "scoreReduction": 3.8,
-            "priority": 1.3
+            "title": "moment 2.29.1 has 1 known vulnerability",
+            "action": "Upgrade moment to 2.29.4",
+            "effort": "low",
+            "scoreReduction": 1.5,
+            "priority": 1.5
           },
           {
-            "id": "sw-supplier:pkg:npm/%40acme/logger@2.1.0",
+            "id": "sw-vuln:pkg:npm/xlsx@0.18.5",
             "area": "software",
-            "title": "No supplier recorded for @acme/logger",
-            "action": "Confirm who supplies @acme/logger",
+            "title": "xlsx 0.18.5 has 1 known vulnerability",
+            "action": "Upgrade xlsx to a patched release",
+            "effort": "low",
+            "scoreReduction": 1.5,
+            "priority": 1.5
+          },
+          {
+            "id": "cr-expiring:backup.corp.contoso.example",
+            "area": "crypto",
+            "title": "Certificate at backup.corp.contoso.example expires in 16 days",
+            "action": "Renew the certificate at backup.corp.contoso.example before it expires",
             "effort": "low",
             "scoreReduction": 1.2,
             "priority": 1.2
           },
           {
-            "id": "cr-pqc:portal.acme-health.example",
-            "area": "crypto",
-            "title": "RSA key at portal.acme-health.example is vulnerable to future quantum attacks",
-            "action": "Add portal.acme-health.example to the post-quantum migration plan",
+            "id": "sw-eol:pkg:npm/node-uuid@1.4.8",
+            "area": "software",
+            "title": "node-uuid 1.4.8 is end-of-life",
+            "action": "Replace node-uuid with a supported package",
             "effort": "high",
-            "scoreReduction": 0.4,
+            "scoreReduction": 2.3,
+            "priority": 0.8
+          },
+          {
+            "id": "sw-vuln:pkg:npm/xml2js@0.4.23",
+            "area": "software",
+            "title": "xml2js 0.4.23 has 1 known vulnerability",
+            "action": "Upgrade xml2js to 0.5.0",
+            "effort": "low",
+            "scoreReduction": 0.6,
+            "priority": 0.6
+          },
+          {
+            "id": "cr-pqc:www.contoso.example",
+            "area": "crypto",
+            "title": "ECDSA key at www.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add www.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:clients.contoso.example",
+            "area": "crypto",
+            "title": "ECDSA key at clients.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add clients.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:app-api.contoso.example",
+            "area": "crypto",
+            "title": "ECDSA key at app-api.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add app-api.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:advisors.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at advisors.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add advisors.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:onboarding.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at onboarding.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add onboarding.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:docs.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at docs.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add docs.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:trade.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at trade.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add trade.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:fix.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at fix.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add fix.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:custody-feed.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at custody-feed.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add custody-feed.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:sso.contoso.example",
+            "area": "crypto",
+            "title": "ECDSA key at sso.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add sso.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:vpn.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at vpn.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add vpn.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:mail.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at mail.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add mail.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:pay.contoso.example",
+            "area": "crypto",
+            "title": "ECDSA key at pay.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add pay.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:reports-legacy.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at reports-legacy.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add reports-legacy.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.5,
+            "priority": 0.2
+          },
+          {
+            "id": "cr-pqc:pms.corp.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at pms.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add pms.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
             "priority": 0.1
           },
           {
-            "id": "cr-pqc:api.acme-health.example",
+            "id": "cr-pqc:crm.corp.contoso.example",
             "area": "crypto",
-            "title": "RSA key at api.acme-health.example is vulnerable to future quantum attacks",
-            "action": "Add api.acme-health.example to the post-quantum migration plan",
+            "title": "RSA key at crm.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add crm.corp.contoso.example to the post-quantum migration plan",
             "effort": "high",
-            "scoreReduction": 0.4,
+            "scoreReduction": 0.2,
             "priority": 0.1
           },
           {
-            "id": "cr-pqc:internal.acme-health.example",
+            "id": "cr-pqc:warehouse.corp.contoso.example",
             "area": "crypto",
-            "title": "ECDSA key at internal.acme-health.example is vulnerable to future quantum attacks",
-            "action": "Add internal.acme-health.example to the post-quantum migration plan",
+            "title": "RSA key at warehouse.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add warehouse.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
+            "priority": 0.1
+          },
+          {
+            "id": "cr-pqc:sql-reports.corp.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at sql-reports.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add sql-reports.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
+            "priority": 0.1
+          },
+          {
+            "id": "cr-pqc:events.corp.contoso.example",
+            "area": "crypto",
+            "title": "ECDSA key at events.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add events.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
+            "priority": 0.1
+          },
+          {
+            "id": "cr-pqc:ingress.corp.contoso.example",
+            "area": "crypto",
+            "title": "ECDSA key at ingress.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add ingress.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
+            "priority": 0.1
+          },
+          {
+            "id": "cr-pqc:hr.corp.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at hr.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add hr.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
+            "priority": 0.1
+          },
+          {
+            "id": "cr-pqc:backup.corp.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at backup.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add backup.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
+            "priority": 0.1
+          },
+          {
+            "id": "cr-pqc:vcenter.corp.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at vcenter.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add vcenter.corp.contoso.example to the post-quantum migration plan",
+            "effort": "high",
+            "scoreReduction": 0.2,
+            "priority": 0.1
+          },
+          {
+            "id": "cr-pqc:kms.corp.contoso.example",
+            "area": "crypto",
+            "title": "RSA key at kms.corp.contoso.example is vulnerable to future quantum attacks",
+            "action": "Add kms.corp.contoso.example to the post-quantum migration plan",
             "effort": "high",
             "scoreReduction": 0.2,
             "priority": 0.1
           }
         ],
         "vulnerablePurls": [
-          "pkg:npm/axios@0.21.1"
+          "pkg:npm/node-forge@1.2.1"
         ],
         "dependencies": {
-          "total": 5,
-          "clean": 1,
-          "fixable": 3,
-          "noFixPath": 0,
+          "total": 21,
+          "clean": 15,
+          "fixable": 4,
+          "noFixPath": 1,
           "eol": 1,
-          "readyPct": 20
+          "readyPct": 71
         },
         "vendors": [
           {
             "vendor": "Community maintainers",
             "components": [
-              "request@2.88.2"
+              "node-uuid@1.4.8",
+              "xml2js@0.4.23"
             ],
-            "componentCount": 1,
+            "componentCount": 2,
             "criticalComponents": 0,
             "tier": "act",
             "options": [
               {
                 "kind": "end-of-life",
-                "text": "End of life: request. Choose a supported successor. The owning team decides which."
+                "text": "End of life: node-uuid. Choose a supported successor. The owning team decides which."
               },
               {
                 "kind": "pin",
@@ -493,14 +1360,18 @@ window.TRANCHE_DATA = {
             ]
           },
           {
-            "vendor": "Matt Zabriskie and contributors",
+            "vendor": "SheetJS",
             "components": [
-              "axios@0.21.1"
+              "xlsx@0.18.5"
             ],
             "componentCount": 1,
-            "criticalComponents": 1,
-            "tier": "watch",
+            "criticalComponents": 0,
+            "tier": "act",
             "options": [
+              {
+                "kind": "no-fix-path",
+                "text": "No published fix for xlsx. Isolate the component or replace it, and qualify an alternative now."
+              },
               {
                 "kind": "pin",
                 "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
@@ -508,14 +1379,13 @@ window.TRANCHE_DATA = {
             ]
           },
           {
-            "vendor": "OpenJS Foundation",
+            "vendor": "Digital Bazaar",
             "components": [
-              "express@4.17.1",
-              "lodash@4.17.20"
+              "node-forge@1.2.1"
             ],
-            "componentCount": 2,
-            "criticalComponents": 0,
-            "tier": "stable",
+            "componentCount": 1,
+            "criticalComponents": 1,
+            "tier": "watch",
             "options": [
               {
                 "kind": "internet-facing",
@@ -527,280 +1397,6 @@ window.TRANCHE_DATA = {
               }
             ]
           },
-          {
-            "vendor": "Unknown supplier",
-            "components": [
-              "@acme/logger@2.1.0"
-            ],
-            "componentCount": 1,
-            "criticalComponents": 0,
-            "tier": "stable",
-            "options": [
-              {
-                "kind": "pin",
-                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
-              }
-            ]
-          }
-        ],
-        "crypto": {
-          "endpointCount": 3,
-          "ready": 0,
-          "partial": 1,
-          "remediate": 2,
-          "readyPct": 0,
-          "pqcPlanned": 3,
-          "endpoints": [
-            {
-              "location": "portal.acme-health.example",
-              "exposure": "internet",
-              "tls": "1.2",
-              "key": {
-                "algorithm": "RSA",
-                "bits": 2048,
-                "expiresAt": "2027-06-01T00:00:00Z"
-              },
-              "ciphers": [
-                "AES-256-GCM"
-              ],
-              "readiness": "partial",
-              "steps": [
-                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
-                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
-              ]
-            },
-            {
-              "location": "api.acme-health.example",
-              "exposure": "internet",
-              "tls": "1.0",
-              "key": {
-                "algorithm": "RSA",
-                "bits": 1024,
-                "expiresAt": "2026-12-10T00:00:00Z"
-              },
-              "ciphers": [
-                "3DES"
-              ],
-              "readiness": "remediate",
-              "steps": [
-                "Disable TLS 1.0 and require TLS 1.2 or higher",
-                "Re-issue the certificate with an RSA key of at least 2048 bits (3072 preferred)",
-                "Renew the certificate; it expires in 9 days",
-                "Remove broken ciphers such as 3DES from the cipher list",
-                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
-              ]
-            },
-            {
-              "location": "internal.acme-health.example",
-              "exposure": "internal",
-              "tls": "1.3",
-              "key": {
-                "algorithm": "ECDSA",
-                "bits": 256,
-                "expiresAt": "2026-11-01T00:00:00Z"
-              },
-              "ciphers": [
-                "AES-128-GCM"
-              ],
-              "readiness": "remediate",
-              "steps": [
-                "Replace the expired certificate"
-              ]
-            }
-          ]
-        }
-      },
-      "sbom": {
-        "components": [
-          {
-            "name": "express",
-            "version": "4.17.1",
-            "purl": "pkg:npm/express@4.17.1",
-            "supplier": "OpenJS Foundation",
-            "exposure": "internet",
-            "license": "MIT"
-          },
-          {
-            "name": "lodash",
-            "version": "4.17.20",
-            "purl": "pkg:npm/lodash@4.17.20",
-            "supplier": "OpenJS Foundation",
-            "exposure": "internal",
-            "license": "MIT"
-          },
-          {
-            "name": "axios",
-            "version": "0.21.1",
-            "purl": "pkg:npm/axios@0.21.1",
-            "supplier": "Matt Zabriskie and contributors",
-            "exposure": "internal",
-            "license": "MIT"
-          },
-          {
-            "name": "request",
-            "version": "2.88.2",
-            "purl": "pkg:npm/request@2.88.2",
-            "supplier": "Community maintainers",
-            "exposure": "internal",
-            "license": "Apache-2.0"
-          },
-          {
-            "name": "@acme/logger",
-            "version": "2.1.0",
-            "purl": "pkg:npm/%40acme/logger@2.1.0",
-            "supplier": null,
-            "exposure": "internal",
-            "license": "UNLICENSED"
-          }
-        ]
-      },
-      "cbom": {
-        "cryptoAssets": [
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.2",
-            "location": "portal.acme-health.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "RSA",
-            "keyBits": 2048,
-            "expiresAt": "2027-06-01T00:00:00Z",
-            "location": "portal.acme-health.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-256-GCM",
-            "location": "portal.acme-health.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.0",
-            "location": "api.acme-health.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "RSA",
-            "keyBits": 1024,
-            "expiresAt": "2026-12-10T00:00:00Z",
-            "location": "api.acme-health.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "3DES",
-            "location": "api.acme-health.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.3",
-            "location": "internal.acme-health.example",
-            "exposure": "internal"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "ECDSA",
-            "keyBits": 256,
-            "expiresAt": "2026-11-01T00:00:00Z",
-            "location": "internal.acme-health.example",
-            "exposure": "internal"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-128-GCM",
-            "location": "internal.acme-health.example",
-            "exposure": "internal"
-          }
-        ]
-      }
-    },
-    {
-      "assessment": {
-        "companyId": "pc-003",
-        "name": "Harbor Financial Services",
-        "sector": "Financial services",
-        "generatedAt": "2026-11-30T00:08:40.901Z",
-        "scores": {
-          "software": 17,
-          "crypto": 18.1,
-          "overall": 18,
-          "band": "low"
-        },
-        "actions": [
-          {
-            "id": "sw-vuln:pkg:npm/jsonwebtoken@8.5.1",
-            "area": "software",
-            "title": "jsonwebtoken 8.5.1 has 1 known vulnerability",
-            "action": "Upgrade jsonwebtoken to 9.0.0",
-            "effort": "low",
-            "scoreReduction": 6.5,
-            "priority": 6.5
-          },
-          {
-            "id": "cr-expiring:batch.harbor-financial.example",
-            "area": "crypto",
-            "title": "Certificate at batch.harbor-financial.example expires in 17 days",
-            "action": "Renew the certificate at batch.harbor-financial.example before it expires",
-            "effort": "low",
-            "scoreReduction": 3.9,
-            "priority": 3.9
-          },
-          {
-            "id": "sw-vuln:pkg:npm/express@4.17.1",
-            "area": "software",
-            "title": "express 4.17.1 has 1 known vulnerability",
-            "action": "Upgrade express to 4.18.2",
-            "effort": "low",
-            "scoreReduction": 2.5,
-            "priority": 2.5
-          },
-          {
-            "id": "cr-pqc:online.harbor-financial.example",
-            "area": "crypto",
-            "title": "RSA key at online.harbor-financial.example is vulnerable to future quantum attacks",
-            "action": "Add online.harbor-financial.example to the post-quantum migration plan",
-            "effort": "high",
-            "scoreReduction": 1.5,
-            "priority": 0.5
-          },
-          {
-            "id": "cr-pqc:payments.harbor-financial.example",
-            "area": "crypto",
-            "title": "ECDSA key at payments.harbor-financial.example is vulnerable to future quantum attacks",
-            "action": "Add payments.harbor-financial.example to the post-quantum migration plan",
-            "effort": "high",
-            "scoreReduction": 1.5,
-            "priority": 0.5
-          },
-          {
-            "id": "cr-pqc:batch.harbor-financial.example",
-            "area": "crypto",
-            "title": "RSA key at batch.harbor-financial.example is vulnerable to future quantum attacks",
-            "action": "Add batch.harbor-financial.example to the post-quantum migration plan",
-            "effort": "high",
-            "scoreReduction": 0.7,
-            "priority": 0.2
-          }
-        ],
-        "vulnerablePurls": [],
-        "dependencies": {
-          "total": 4,
-          "clean": 2,
-          "fixable": 2,
-          "noFixPath": 0,
-          "eol": 0,
-          "readyPct": 50
-        },
-        "vendors": [
           {
             "vendor": "Auth0 maintainers",
             "components": [
@@ -821,9 +1417,58 @@ window.TRANCHE_DATA = {
             ]
           },
           {
+            "vendor": "Helmet maintainers",
+            "components": [
+              "helmet@8.0.0"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "internet-facing",
+                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
+              },
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Matt Zabriskie and contributors",
+            "components": [
+              "axios@1.7.7"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Moment.js maintainers",
+            "components": [
+              "moment@2.29.1"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
             "vendor": "node-postgres contributors",
             "components": [
-              "pg@8.11.3"
+              "pg@8.13.1"
             ],
             "componentCount": 1,
             "criticalComponents": 0,
@@ -838,10 +1483,11 @@ window.TRANCHE_DATA = {
           {
             "vendor": "OpenJS Foundation",
             "components": [
-              "express@4.17.1",
+              "express@4.21.2",
+              "body-parser@1.20.3",
               "lodash@4.17.21"
             ],
-            "componentCount": 2,
+            "componentCount": 3,
             "criticalComponents": 0,
             "tier": "stable",
             "options": [
@@ -854,24 +1500,190 @@ window.TRANCHE_DATA = {
                 "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
               }
             ]
+          },
+          {
+            "vendor": "Pino maintainers",
+            "components": [
+              "pino@9.5.0"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "tediousjs maintainers",
+            "components": [
+              "mssql@10.0.4",
+              "tedious@16.7.1"
+            ],
+            "componentCount": 2,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Unknown supplier",
+            "components": [
+              "nodemailer@6.9.16",
+              "pdfmake@0.2.15",
+              "@contoso/statements@3.4.0",
+              "@contoso/advisor-ui@5.1.2"
+            ],
+            "componentCount": 4,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "ws maintainers",
+            "components": [
+              "ws@8.18.0"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
+          },
+          {
+            "vendor": "Zod maintainers",
+            "components": [
+              "zod@3.23.8"
+            ],
+            "componentCount": 1,
+            "criticalComponents": 0,
+            "tier": "stable",
+            "options": [
+              {
+                "kind": "pin",
+                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
+              }
+            ]
           }
         ],
         "crypto": {
-          "endpointCount": 3,
-          "ready": 1,
-          "partial": 2,
-          "remediate": 0,
+          "endpointCount": 24,
+          "ready": 8,
+          "partial": 15,
+          "remediate": 1,
           "readyPct": 33,
-          "pqcPlanned": 3,
+          "pqcPlanned": 24,
           "endpoints": [
             {
-              "location": "online.harbor-financial.example",
+              "location": "www.contoso.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-08-30T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "clients.contoso.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-06-14T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "app-api.contoso.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-05-02T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-128-GCM",
+                "CHACHA20-POLY1305"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "advisors.contoso.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-03-20T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "onboarding.contoso.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 3072,
+                "expiresAt": "2027-09-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "docs.contoso.example",
               "exposure": "internet",
               "tls": "1.2",
               "key": {
                 "algorithm": "RSA",
                 "bits": 2048,
-                "expiresAt": "2027-02-10T00:00:00Z"
+                "expiresAt": "2027-02-11T00:00:00Z"
               },
               "ciphers": [
                 "AES-256-GCM",
@@ -886,13 +1698,71 @@ window.TRANCHE_DATA = {
               ]
             },
             {
-              "location": "payments.harbor-financial.example",
+              "location": "trade.contoso.example",
+              "exposure": "internet",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 3072,
+                "expiresAt": "2027-04-18T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "fix.contoso.example",
+              "exposure": "internet",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-01-31T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-CBC"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "custody-feed.contoso.example",
+              "exposure": "internet",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2026-12-22T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Renew the certificate; it expires in 23 days",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "sso.contoso.example",
               "exposure": "internet",
               "tls": "1.3",
               "key": {
                 "algorithm": "ECDSA",
                 "bits": 256,
-                "expiresAt": "2027-05-01T00:00:00Z"
+                "expiresAt": "2027-07-01T00:00:00Z"
               },
               "ciphers": [
                 "AES-256-GCM"
@@ -903,13 +1773,13 @@ window.TRANCHE_DATA = {
               ]
             },
             {
-              "location": "batch.harbor-financial.example",
-              "exposure": "internal",
+              "location": "vpn.contoso.example",
+              "exposure": "internet",
               "tls": "1.2",
               "key": {
                 "algorithm": "RSA",
                 "bits": 2048,
-                "expiresAt": "2026-12-18T00:00:00Z"
+                "expiresAt": "2027-05-30T00:00:00Z"
               },
               "ciphers": [
                 "AES-256-GCM"
@@ -918,8 +1788,1415 @@ window.TRANCHE_DATA = {
               "steps": [
                 "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
                 "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-                "Renew the certificate; it expires in 17 days"
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
               ]
+            },
+            {
+              "location": "mail.contoso.example",
+              "exposure": "internet",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-03-05T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM",
+                "AES-128-CBC"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "pay.contoso.example",
+              "exposure": "internet",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-06-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": [
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "reports-legacy.contoso.example",
+              "exposure": "internet",
+              "tls": "1.1",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-01-15T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-128-CBC"
+              ],
+              "readiness": "remediate",
+              "steps": [
+                "Disable TLS 1.1 and require TLS 1.2 or higher",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305",
+                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+              ]
+            },
+            {
+              "location": "pms.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-08-09T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal"
+              ]
+            },
+            {
+              "location": "crm.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-04-22T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal"
+              ]
+            },
+            {
+              "location": "warehouse.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 4096,
+                "expiresAt": "2027-10-30T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3"
+              ]
+            },
+            {
+              "location": "sql-reports.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-02-28T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-128-CBC"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305"
+              ]
+            },
+            {
+              "location": "events.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-11-15T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-128-GCM"
+              ],
+              "readiness": "ready",
+              "steps": []
+            },
+            {
+              "location": "ingress.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "ECDSA",
+                "bits": 256,
+                "expiresAt": "2027-09-12T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "ready",
+              "steps": []
+            },
+            {
+              "location": "hr.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.3",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-05-19T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal"
+              ]
+            },
+            {
+              "location": "backup.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2026-12-15T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+                "Renew the certificate; it expires in 16 days"
+              ]
+            },
+            {
+              "location": "vcenter.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 2048,
+                "expiresAt": "2027-01-20T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal"
+              ]
+            },
+            {
+              "location": "kms.corp.contoso.example",
+              "exposure": "internal",
+              "tls": "1.2",
+              "key": {
+                "algorithm": "RSA",
+                "bits": 3072,
+                "expiresAt": "2028-03-01T00:00:00Z"
+              },
+              "ciphers": [
+                "AES-256-GCM"
+              ],
+              "readiness": "partial",
+              "steps": [
+                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3"
+              ]
+            }
+          ]
+        },
+        "quantum": {
+          "asOf": "2026-11-29T00:00:00.000Z",
+          "asOfYear": 2026.9,
+          "planningYear": 2030,
+          "endpointCount": 24,
+          "protected": 3,
+          "exposed": 7,
+          "blocked": 13,
+          "classical": 1,
+          "harvestNowDecryptLater": 18,
+          "assumedShelfLife": 0,
+          "safePct": 13,
+          "keyExchangeMix": [
+            {
+              "label": "X25519",
+              "count": 8,
+              "safe": false
+            },
+            {
+              "label": "ECDHE P-256",
+              "count": 7,
+              "safe": false
+            },
+            {
+              "label": "ECDHE P-384",
+              "count": 3,
+              "safe": false
+            },
+            {
+              "label": "RSA key transport",
+              "count": 3,
+              "safe": false
+            },
+            {
+              "label": "X25519MLKEM768",
+              "count": 3,
+              "safe": true
+            }
+          ],
+          "signatureMix": [
+            {
+              "label": "RSA 2048",
+              "count": 13,
+              "safe": false
+            },
+            {
+              "label": "ECDSA 256",
+              "count": 7,
+              "safe": false
+            },
+            {
+              "label": "RSA 3072",
+              "count": 3,
+              "safe": false
+            },
+            {
+              "label": "RSA 4096",
+              "count": 1,
+              "safe": false
+            }
+          ],
+          "waves": [
+            {
+              "wave": 1,
+              "label": "Wave 1",
+              "window": "Now to end of 2027",
+              "from": 2026.9,
+              "to": 2028,
+              "count": 7,
+              "endpoints": [
+                "app-api.contoso.example",
+                "crm.corp.contoso.example",
+                "advisors.contoso.example",
+                "onboarding.contoso.example",
+                "pay.contoso.example",
+                "hr.corp.contoso.example",
+                "events.corp.contoso.example"
+              ]
+            },
+            {
+              "wave": 2,
+              "label": "Wave 2",
+              "window": "2028",
+              "from": 2028,
+              "to": 2029,
+              "count": 11,
+              "endpoints": [
+                "kms.corp.contoso.example",
+                "docs.contoso.example",
+                "pms.corp.contoso.example",
+                "custody-feed.contoso.example",
+                "mail.contoso.example",
+                "reports-legacy.contoso.example",
+                "sql-reports.corp.contoso.example",
+                "warehouse.corp.contoso.example",
+                "fix.contoso.example",
+                "trade.contoso.example",
+                "vpn.contoso.example"
+              ]
+            },
+            {
+              "wave": 3,
+              "label": "Wave 3",
+              "window": "2029 to 2030",
+              "from": 2029,
+              "to": 2031,
+              "count": 3,
+              "endpoints": [
+                "backup.corp.contoso.example",
+                "vcenter.corp.contoso.example",
+                "sso.contoso.example"
+              ]
+            }
+          ],
+          "phases": [
+            {
+              "id": "inventory",
+              "label": "Inventory and crypto-agility",
+              "from": 2026,
+              "to": 2027.5,
+              "text": "Keep the CBOM current, name an owner for each endpoint, and ask each vendor for its post-quantum date.",
+              "endpointCount": 24
+            },
+            {
+              "id": "wave1",
+              "label": "Hybrid key exchange on exposed endpoints",
+              "from": 2026.9,
+              "to": 2028,
+              "text": "Turn on X25519MLKEM768 where TLS 1.3 is already running and the data outlives the planning year.",
+              "endpointCount": 7
+            },
+            {
+              "id": "wave2",
+              "label": "TLS 1.3 upgrades, then hybrid key exchange",
+              "from": 2028,
+              "to": 2029,
+              "text": "Endpoints on TLS 1.2 or older cannot negotiate ML-KEM until the TLS stack is upgraded.",
+              "endpointCount": 11
+            },
+            {
+              "id": "wave3",
+              "label": "Remaining classical key exchange",
+              "from": 2029,
+              "to": 2031,
+              "text": "Internal and short-lived data. Finish before NIST deprecates classical key exchange after 2030.",
+              "endpointCount": 3
+            },
+            {
+              "id": "signatures",
+              "label": "Post-quantum certificates and retirement",
+              "from": 2030,
+              "to": 2036,
+              "text": "Move certificate signatures to ML-DSA (FIPS 204) as CAs and clients support it, then retire RSA and ECDSA.",
+              "endpointCount": 24
+            }
+          ],
+          "milestones": [
+            {
+              "year": 2024.62,
+              "date": "August 2024",
+              "label": "NIST publishes ML-KEM, ML-DSA, and SLH-DSA",
+              "source": "FIPS 203, 204, 205"
+            },
+            {
+              "year": 2025.48,
+              "date": "June 2025",
+              "label": "EU agrees a coordinated post-quantum roadmap",
+              "source": "EU PQC roadmap"
+            },
+            {
+              "year": 2026.82,
+              "date": "October 2026",
+              "label": "NIST sets the RSA and ECC retirement schedule",
+              "source": "NIST IR 8547"
+            },
+            {
+              "year": 2027,
+              "date": "End of 2026",
+              "label": "EU: national plans and cryptographic inventories in place",
+              "source": "EU PQC roadmap"
+            },
+            {
+              "year": 2031,
+              "date": "End of 2030",
+              "label": "EU: high-risk systems, finance included, migrated",
+              "source": "EU PQC roadmap"
+            },
+            {
+              "year": 2031,
+              "date": "After 2030",
+              "label": "NIST deprecates RSA, ECDSA, EdDSA, and ECDH",
+              "source": "NIST IR 8547"
+            },
+            {
+              "year": 2033,
+              "date": "2033",
+              "label": "NSA requires post-quantum only for web and cloud services",
+              "source": "CNSA 2.0"
+            },
+            {
+              "year": 2036,
+              "date": "After 2035",
+              "label": "NIST disallows quantum-vulnerable public-key algorithms",
+              "source": "NIST IR 8547, NSM-10"
+            }
+          ],
+          "endpoints": [
+            {
+              "location": "app-api.contoso.example",
+              "system": "Mobile app API",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 25,
+              "shelfLifeAssumed": false,
+              "terminator": "load-balancer",
+              "migrationYears": 1,
+              "confidentialUntil": 2051,
+              "moscaMargin": -22.9,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "crm.corp.contoso.example",
+              "system": "Client relationship management",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2036,
+              "moscaMargin": -8.4,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "advisors.contoso.example",
+              "system": "Advisor workstation portal",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "load-balancer",
+              "migrationYears": 1,
+              "confidentialUntil": 2036,
+              "moscaMargin": -7.9,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "onboarding.contoso.example",
+              "system": "Client onboarding and KYC",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 3072",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "load-balancer",
+              "migrationYears": 1,
+              "confidentialUntil": 2036,
+              "moscaMargin": -7.9,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "pay.contoso.example",
+              "system": "Client money movement",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "load-balancer",
+              "migrationYears": 1,
+              "confidentialUntil": 2036,
+              "moscaMargin": -7.9,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "hr.corp.contoso.example",
+              "system": "HR and payroll",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 7,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2033,
+              "moscaMargin": -5.4,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "events.corp.contoso.example",
+              "system": "Event streaming",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 2,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2028,
+              "moscaMargin": -0.4,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "kms.corp.contoso.example",
+              "system": "Key management and HSM",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-384",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 3072",
+              "shelfLifeYears": 30,
+              "shelfLifeAssumed": false,
+              "terminator": "appliance",
+              "migrationYears": 2,
+              "confidentialUntil": 2056,
+              "moscaMargin": -28.9,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "docs.contoso.example",
+              "system": "Document vault: statements and tax forms",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 30,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2056,
+              "moscaMargin": -28.4,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "pms.corp.contoso.example",
+              "system": "Portfolio management system",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 30,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2056,
+              "moscaMargin": -28.4,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "custody-feed.contoso.example",
+              "system": "Custodian position feed",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "partner",
+              "migrationYears": 3,
+              "confidentialUntil": 2036,
+              "moscaMargin": -9.9,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 with the counterparty. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) with the counterparty, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "mail.contoso.example",
+              "system": "Email gateway",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "appliance",
+              "migrationYears": 2,
+              "confidentialUntil": 2036,
+              "moscaMargin": -8.9,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "reports-legacy.contoso.example",
+              "system": "Legacy performance reports",
+              "exposure": "internet",
+              "tls": "1.1",
+              "keyExchange": "RSA key transport",
+              "keyExchangeFamily": "rsa",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2036,
+              "moscaMargin": -8.4,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "sql-reports.corp.contoso.example",
+              "system": "SQL Server reporting",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "RSA key transport",
+              "keyExchangeFamily": "rsa",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2036,
+              "moscaMargin": -8.4,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "warehouse.corp.contoso.example",
+              "system": "Data warehouse",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-384",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 4096",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "terminator": "server",
+              "migrationYears": 1.5,
+              "confidentialUntil": 2036,
+              "moscaMargin": -8.4,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "fix.contoso.example",
+              "system": "FIX sessions with executing brokers",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "RSA key transport",
+              "keyExchangeFamily": "rsa",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 7,
+              "shelfLifeAssumed": false,
+              "terminator": "partner",
+              "migrationYears": 3,
+              "confidentialUntil": 2033,
+              "moscaMargin": -6.9,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+                "Upgrade to TLS 1.3 with the counterparty. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) with the counterparty, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "trade.contoso.example",
+              "system": "Order routing API",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-384",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 3072",
+              "shelfLifeYears": 7,
+              "shelfLifeAssumed": false,
+              "terminator": "appliance",
+              "migrationYears": 2,
+              "confidentialUntil": 2033,
+              "moscaMargin": -5.9,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "vpn.contoso.example",
+              "system": "Remote access VPN",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 3,
+              "shelfLifeAssumed": false,
+              "terminator": "appliance",
+              "migrationYears": 2,
+              "confidentialUntil": 2029,
+              "moscaMargin": -1.9,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "backup.corp.contoso.example",
+              "system": "Backup console",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "terminator": "appliance",
+              "migrationYears": 2,
+              "confidentialUntil": 2027,
+              "moscaMargin": 0.1,
+              "harvestNowDecryptLater": false,
+              "status": "blocked",
+              "wave": 3,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "vcenter.corp.contoso.example",
+              "system": "Virtualization management",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "RSA 2048",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "terminator": "appliance",
+              "migrationYears": 2,
+              "confidentialUntil": 2027,
+              "moscaMargin": 0.1,
+              "harvestNowDecryptLater": false,
+              "status": "blocked",
+              "wave": 3,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "sso.contoso.example",
+              "system": "Single sign-on",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "keyExchangeFamily": "classical",
+              "keyExchangeRecorded": true,
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "terminator": "load-balancer",
+              "migrationYears": 1,
+              "confidentialUntil": 2027,
+              "moscaMargin": 1.1,
+              "harvestNowDecryptLater": false,
+              "status": "classical",
+              "wave": 3,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "clients.contoso.example",
+              "system": "Client portal",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519MLKEM768",
+              "keyExchangeFamily": "pq",
+              "keyExchangeRecorded": true,
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 25,
+              "shelfLifeAssumed": false,
+              "terminator": "cdn",
+              "migrationYears": 0.5,
+              "confidentialUntil": 2051,
+              "moscaMargin": -22.4,
+              "harvestNowDecryptLater": false,
+              "status": "protected",
+              "wave": 0,
+              "steps": [
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "ingress.corp.contoso.example",
+              "system": "Internal platform ingress",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519MLKEM768",
+              "keyExchangeFamily": "pq",
+              "keyExchangeRecorded": true,
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 2,
+              "shelfLifeAssumed": false,
+              "terminator": "load-balancer",
+              "migrationYears": 1,
+              "confidentialUntil": 2028,
+              "moscaMargin": 0.1,
+              "harvestNowDecryptLater": false,
+              "status": "protected",
+              "wave": 0,
+              "steps": [
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "www.contoso.example",
+              "system": "Public website",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519MLKEM768",
+              "keyExchangeFamily": "pq",
+              "keyExchangeRecorded": true,
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "terminator": "cdn",
+              "migrationYears": 0.5,
+              "confidentialUntil": 2027,
+              "moscaMargin": 1.6,
+              "harvestNowDecryptLater": false,
+              "status": "protected",
+              "wave": 0,
+              "steps": [
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            }
+          ]
+        },
+        "controls": {
+          "exposureScore": 60,
+          "band": "high",
+          "perimeter": {
+            "score": 77,
+            "services": [
+              {
+                "host": "203.0.113.18",
+                "port": 1433,
+                "service": "SQL Server",
+                "product": "Reporting vendor access",
+                "mfa": false,
+                "behindWaf": false,
+                "severity": "critical",
+                "points": 40,
+                "action": "Remove SQL Server on 203.0.113.18:1433 from the internet. Put it behind the VPN or a bastion with MFA"
+              },
+              {
+                "host": "sftp.contoso.example",
+                "port": 22,
+                "service": "SSH",
+                "product": "Custodian file drop",
+                "mfa": false,
+                "behindWaf": false,
+                "severity": "high",
+                "points": 25,
+                "action": "Require MFA on the SSH at sftp.contoso.example"
+              },
+              {
+                "host": "reports-legacy.contoso.example",
+                "port": 443,
+                "service": "HTTPS",
+                "product": null,
+                "mfa": false,
+                "behindWaf": false,
+                "severity": "medium",
+                "points": 8,
+                "action": "Put reports-legacy.contoso.example behind the WAF or the CDN"
+              },
+              {
+                "host": "advisors.contoso.example",
+                "port": 443,
+                "service": "HTTPS",
+                "product": null,
+                "mfa": false,
+                "behindWaf": true,
+                "severity": "low",
+                "points": 1,
+                "action": null
+              },
+              {
+                "host": "clients.contoso.example",
+                "port": 443,
+                "service": "HTTPS",
+                "product": null,
+                "mfa": false,
+                "behindWaf": true,
+                "severity": "low",
+                "points": 1,
+                "action": null
+              },
+              {
+                "host": "rdgw.contoso.example",
+                "port": 443,
+                "service": "RD Gateway",
+                "product": "Administrator access",
+                "mfa": true,
+                "behindWaf": false,
+                "severity": "low",
+                "points": 4,
+                "action": null
+              },
+              {
+                "host": "vpn.contoso.example",
+                "port": 443,
+                "service": "SSL VPN",
+                "product": "Staff remote access",
+                "mfa": true,
+                "behindWaf": false,
+                "severity": "low",
+                "points": 4,
+                "action": null
+              }
+            ],
+            "exposedCount": 7,
+            "criticalCount": 1,
+            "wafCoveragePct": 75
+          },
+          "segmentation": {
+            "score": 32,
+            "coveragePct": 47,
+            "workloads": 646,
+            "segmented": 302,
+            "flatCount": 1
+          },
+          "isolation": {
+            "score": 43,
+            "required": 3,
+            "airGapped": 1,
+            "logical": 1,
+            "connected": 1
+          },
+          "environments": [
+            {
+              "name": "Client data and portfolio accounting",
+              "criticality": "high",
+              "workloads": 140,
+              "segmented": 96,
+              "coveragePct": 69,
+              "flat": false,
+              "isolation": "connected",
+              "isolationRequired": false
+            },
+            {
+              "name": "Trading and order management",
+              "criticality": "high",
+              "workloads": 48,
+              "segmented": 44,
+              "coveragePct": 92,
+              "flat": false,
+              "isolation": "connected",
+              "isolationRequired": false
+            },
+            {
+              "name": "Corporate IT and end-user devices",
+              "criticality": "medium",
+              "workloads": 380,
+              "segmented": 120,
+              "coveragePct": 32,
+              "flat": false,
+              "isolation": "connected",
+              "isolationRequired": false
+            },
+            {
+              "name": "Legacy reporting",
+              "criticality": "medium",
+              "workloads": 6,
+              "segmented": 0,
+              "coveragePct": 0,
+              "flat": true,
+              "isolation": "connected",
+              "isolationRequired": false
+            },
+            {
+              "name": "Backup vault",
+              "criticality": "high",
+              "workloads": 8,
+              "segmented": 8,
+              "coveragePct": 100,
+              "flat": false,
+              "isolation": "logically-isolated",
+              "isolationRequired": true
+            },
+            {
+              "name": "Disaster recovery site",
+              "criticality": "high",
+              "workloads": 60,
+              "segmented": 30,
+              "coveragePct": 50,
+              "flat": false,
+              "isolation": "connected",
+              "isolationRequired": true
+            },
+            {
+              "name": "Key management",
+              "criticality": "high",
+              "workloads": 4,
+              "segmented": 4,
+              "coveragePct": 100,
+              "flat": false,
+              "isolation": "air-gapped",
+              "isolationRequired": true
+            }
+          ],
+          "legacy": {
+            "score": 83,
+            "assets": [
+              {
+                "product": "Windows Server",
+                "version": "2012 R2",
+                "label": "Windows Server 2012 R2",
+                "count": 2,
+                "environment": "Legacy reporting",
+                "internetFacing": true,
+                "endOfSupport": "2023-10-10",
+                "esuThrough": "2026-10-13",
+                "esuEstimated": false,
+                "esuName": "Extended Security Updates",
+                "esuNote": null,
+                "esuEnrolled": true,
+                "daysToEos": -1146,
+                "status": "unsupported",
+                "action": "Migrate or isolate the 2 Windows Server 2012 R2 systems. Extended updates ended on October 13, 2026"
+              },
+              {
+                "product": "SQL Server",
+                "version": "2014",
+                "label": "SQL Server 2014",
+                "count": 1,
+                "environment": "Legacy reporting",
+                "internetFacing": false,
+                "endOfSupport": "2024-07-09",
+                "esuThrough": "2027-07-12",
+                "esuEstimated": false,
+                "esuName": "Extended Security Updates",
+                "esuNote": null,
+                "esuEnrolled": false,
+                "daysToEos": -873,
+                "status": "unsupported",
+                "action": "Enroll the 1 SQL Server 2014 system in Extended Security Updates or migrate it. It gets no security updates today"
+              },
+              {
+                "product": "VMware vSphere",
+                "version": "7.0",
+                "label": "VMware vSphere 7.0",
+                "count": 12,
+                "environment": "Primary data center",
+                "internetFacing": false,
+                "endOfSupport": "2025-10-02",
+                "esuThrough": null,
+                "esuEstimated": false,
+                "esuName": null,
+                "esuNote": null,
+                "esuEnrolled": false,
+                "daysToEos": -423,
+                "status": "unsupported",
+                "action": "Migrate or isolate the 12 VMware vSphere 7.0 systems. No security updates are available"
+              },
+              {
+                "product": "Windows Server",
+                "version": "2016",
+                "label": "Windows Server 2016",
+                "count": 31,
+                "environment": "Client data and portfolio accounting",
+                "internetFacing": false,
+                "endOfSupport": "2027-01-12",
+                "esuThrough": "2030-01-12",
+                "esuEstimated": true,
+                "esuName": "Extended Security Updates",
+                "esuNote": "Offered through Azure Arc",
+                "esuEnrolled": false,
+                "daysToEos": 44,
+                "status": "ending-soon",
+                "action": "Decide by January 12, 2027 whether to migrate the 31 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
+              },
+              {
+                "product": "Windows",
+                "version": "10",
+                "label": "Windows 10",
+                "count": 85,
+                "environment": "Corporate IT and end-user devices",
+                "internetFacing": false,
+                "endOfSupport": "2025-10-14",
+                "esuThrough": "2028-10-10",
+                "esuEstimated": false,
+                "esuName": "Extended Security Updates for organizations",
+                "esuNote": null,
+                "esuEnrolled": true,
+                "daysToEos": -411,
+                "status": "esu",
+                "action": "Plan the migration of Windows 10 before extended updates end on October 10, 2028"
+              },
+              {
+                "product": "SQL Server",
+                "version": "2016",
+                "label": "SQL Server 2016",
+                "count": 4,
+                "environment": "Client data and portfolio accounting",
+                "internetFacing": false,
+                "endOfSupport": "2026-07-14",
+                "esuThrough": "2029-07-14",
+                "esuEstimated": true,
+                "esuName": "Extended Security Updates",
+                "esuNote": null,
+                "esuEnrolled": true,
+                "daysToEos": -138,
+                "status": "esu",
+                "action": "Plan the migration of SQL Server 2016 before extended updates end, about July 2029"
+              },
+              {
+                "product": "VMware vSphere",
+                "version": "8.0",
+                "label": "VMware vSphere 8.0",
+                "count": 4,
+                "environment": "Disaster recovery site",
+                "internetFacing": false,
+                "endOfSupport": "2027-10-11",
+                "esuThrough": null,
+                "esuEstimated": false,
+                "esuName": null,
+                "esuNote": null,
+                "esuEnrolled": false,
+                "daysToEos": 316,
+                "status": "supported",
+                "action": null
+              },
+              {
+                "product": "Windows Server",
+                "version": "2022",
+                "label": "Windows Server 2022",
+                "count": 46,
+                "environment": "Trading and order management",
+                "internetFacing": false,
+                "endOfSupport": "2031-10-14",
+                "esuThrough": null,
+                "esuEstimated": false,
+                "esuName": null,
+                "esuNote": null,
+                "esuEnrolled": false,
+                "daysToEos": 1780,
+                "status": "supported",
+                "action": null
+              }
+            ],
+            "systems": 185,
+            "unsupported": 15,
+            "endingSoon": 31,
+            "esu": 89,
+            "supported": 50
+          },
+          "findings": [
+            {
+              "area": "perimeter",
+              "severity": "critical",
+              "action": "Remove SQL Server on 203.0.113.18:1433 from the internet. Put it behind the VPN or a bastion with MFA"
+            },
+            {
+              "area": "isolation",
+              "severity": "critical",
+              "action": "Isolate Disaster recovery site. It must survive ransomware but is reachable from the production network"
+            },
+            {
+              "area": "legacy",
+              "severity": "critical",
+              "action": "Migrate or isolate the 2 Windows Server 2012 R2 systems. Extended updates ended on October 13, 2026"
+            },
+            {
+              "area": "perimeter",
+              "severity": "high",
+              "action": "Require MFA on the SSH at sftp.contoso.example"
+            },
+            {
+              "area": "segmentation",
+              "severity": "high",
+              "action": "Raise micro-segmentation in Client data and portfolio accounting from 69% of workloads"
+            },
+            {
+              "area": "segmentation",
+              "severity": "high",
+              "action": "Segment Legacy reporting. It is a flat network, so one compromised workload can reach all 6"
+            },
+            {
+              "area": "segmentation",
+              "severity": "high",
+              "action": "Raise micro-segmentation in Disaster recovery site from 50% of workloads"
+            },
+            {
+              "area": "legacy",
+              "severity": "high",
+              "action": "Enroll the 1 SQL Server 2014 system in Extended Security Updates or migrate it. It gets no security updates today"
+            },
+            {
+              "area": "legacy",
+              "severity": "high",
+              "action": "Migrate or isolate the 12 VMware vSphere 7.0 systems. No security updates are available"
+            },
+            {
+              "area": "legacy",
+              "severity": "high",
+              "action": "Decide by January 12, 2027 whether to migrate the 31 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
+            },
+            {
+              "area": "perimeter",
+              "severity": "medium",
+              "action": "Put reports-legacy.contoso.example behind the WAF or the CDN"
+            },
+            {
+              "area": "perimeter",
+              "severity": "medium",
+              "action": "Extend WAF coverage from 75% of internet-facing web applications to all of them"
+            },
+            {
+              "area": "segmentation",
+              "severity": "medium",
+              "action": "Raise micro-segmentation in Corporate IT and end-user devices from 32% of workloads"
+            },
+            {
+              "area": "isolation",
+              "severity": "medium",
+              "action": "Test a restore from Backup vault, and consider an offline copy for the systems you cannot rebuild"
+            },
+            {
+              "area": "legacy",
+              "severity": "medium",
+              "action": "Plan the migration of Windows 10 before extended updates end on October 10, 2028"
+            },
+            {
+              "area": "legacy",
+              "severity": "medium",
+              "action": "Plan the migration of SQL Server 2016 before extended updates end, about July 2029"
             }
           ]
         }
@@ -928,10 +3205,18 @@ window.TRANCHE_DATA = {
         "components": [
           {
             "name": "express",
-            "version": "4.17.1",
-            "purl": "pkg:npm/express@4.17.1",
+            "version": "4.21.2",
+            "purl": "pkg:npm/express@4.21.2",
             "supplier": "OpenJS Foundation",
             "exposure": "internet",
+            "license": "MIT"
+          },
+          {
+            "name": "body-parser",
+            "version": "1.20.3",
+            "purl": "pkg:npm/body-parser@1.20.3",
+            "supplier": "OpenJS Foundation",
+            "exposure": "internal",
             "license": "MIT"
           },
           {
@@ -939,6 +3224,14 @@ window.TRANCHE_DATA = {
             "version": "4.17.21",
             "purl": "pkg:npm/lodash@4.17.21",
             "supplier": "OpenJS Foundation",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "axios",
+            "version": "1.7.7",
+            "purl": "pkg:npm/axios@1.7.7",
+            "supplier": "Matt Zabriskie and contributors",
             "exposure": "internal",
             "license": "MIT"
           },
@@ -951,523 +3244,129 @@ window.TRANCHE_DATA = {
             "license": "MIT"
           },
           {
-            "name": "pg",
-            "version": "8.11.3",
-            "purl": "pkg:npm/pg@8.11.3",
-            "supplier": "node-postgres contributors",
-            "exposure": "internal",
-            "license": "MIT"
-          }
-        ]
-      },
-      "cbom": {
-        "cryptoAssets": [
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.2",
-            "location": "online.harbor-financial.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "RSA",
-            "keyBits": 2048,
-            "expiresAt": "2027-02-10T00:00:00Z",
-            "location": "online.harbor-financial.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-256-GCM",
-            "location": "online.harbor-financial.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-128-CBC",
-            "location": "online.harbor-financial.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.3",
-            "location": "payments.harbor-financial.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "ECDSA",
-            "keyBits": 256,
-            "expiresAt": "2027-05-01T00:00:00Z",
-            "location": "payments.harbor-financial.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-256-GCM",
-            "location": "payments.harbor-financial.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.2",
-            "location": "batch.harbor-financial.example",
-            "exposure": "internal"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "RSA",
-            "keyBits": 2048,
-            "expiresAt": "2026-12-18T00:00:00Z",
-            "location": "batch.harbor-financial.example",
-            "exposure": "internal"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-256-GCM",
-            "location": "batch.harbor-financial.example",
-            "exposure": "internal"
-          }
-        ]
-      }
-    },
-    {
-      "assessment": {
-        "companyId": "pc-004",
-        "name": "Lumen Retail",
-        "sector": "Retail",
-        "generatedAt": "2026-11-30T00:08:40.901Z",
-        "scores": {
-          "software": 33,
-          "crypto": 7.7,
-          "overall": 22,
-          "band": "low"
-        },
-        "actions": [
-          {
-            "id": "sw-vuln:pkg:npm/axios@0.21.1",
-            "area": "software",
-            "title": "axios 0.21.1 has 1 known vulnerability",
-            "action": "Upgrade axios to 0.21.4",
-            "effort": "low",
-            "scoreReduction": 14.6,
-            "priority": 14.6
-          },
-          {
-            "id": "sw-vuln:pkg:npm/lodash@4.17.20",
-            "area": "software",
-            "title": "lodash 4.17.20 has 1 known vulnerability",
-            "action": "Upgrade lodash to 4.17.21",
-            "effort": "low",
-            "scoreReduction": 2.5,
-            "priority": 2.5
-          },
-          {
-            "id": "cr-pqc:shop.lumen-retail.example",
-            "area": "crypto",
-            "title": "ECDSA key at shop.lumen-retail.example is vulnerable to future quantum attacks",
-            "action": "Add shop.lumen-retail.example to the post-quantum migration plan",
-            "effort": "high",
-            "scoreReduction": 1.7,
-            "priority": 0.6
-          },
-          {
-            "id": "cr-pqc:checkout.lumen-retail.example",
-            "area": "crypto",
-            "title": "ECDSA key at checkout.lumen-retail.example is vulnerable to future quantum attacks",
-            "action": "Add checkout.lumen-retail.example to the post-quantum migration plan",
-            "effort": "high",
-            "scoreReduction": 1.7,
-            "priority": 0.6
-          }
-        ],
-        "vulnerablePurls": [
-          "pkg:npm/axios@0.21.1"
-        ],
-        "dependencies": {
-          "total": 4,
-          "clean": 2,
-          "fixable": 2,
-          "noFixPath": 0,
-          "eol": 0,
-          "readyPct": 50
-        },
-        "vendors": [
-          {
-            "vendor": "Matt Zabriskie and contributors",
-            "components": [
-              "axios@0.21.1"
-            ],
-            "componentCount": 1,
-            "criticalComponents": 1,
-            "tier": "watch",
-            "options": [
-              {
-                "kind": "internet-facing",
-                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
-              },
-              {
-                "kind": "pin",
-                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
-              }
-            ]
-          },
-          {
-            "vendor": "OpenJS Foundation",
-            "components": [
-              "express@4.18.2",
-              "lodash@4.17.20"
-            ],
-            "componentCount": 2,
-            "criticalComponents": 0,
-            "tier": "stable",
-            "options": [
-              {
-                "kind": "internet-facing",
-                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
-              },
-              {
-                "kind": "pin",
-                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
-              }
-            ]
-          },
-          {
-            "vendor": "Stripe, Inc.",
-            "components": [
-              "stripe@12.0.0"
-            ],
-            "componentCount": 1,
-            "criticalComponents": 0,
-            "tier": "stable",
-            "options": [
-              {
-                "kind": "pin",
-                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
-              }
-            ]
-          }
-        ],
-        "crypto": {
-          "endpointCount": 2,
-          "ready": 2,
-          "partial": 0,
-          "remediate": 0,
-          "readyPct": 100,
-          "pqcPlanned": 2,
-          "endpoints": [
-            {
-              "location": "shop.lumen-retail.example",
-              "exposure": "internet",
-              "tls": "1.3",
-              "key": {
-                "algorithm": "ECDSA",
-                "bits": 256,
-                "expiresAt": "2027-08-01T00:00:00Z"
-              },
-              "ciphers": [
-                "AES-256-GCM"
-              ],
-              "readiness": "ready",
-              "steps": [
-                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
-              ]
-            },
-            {
-              "location": "checkout.lumen-retail.example",
-              "exposure": "internet",
-              "tls": "1.3",
-              "key": {
-                "algorithm": "ECDSA",
-                "bits": 256,
-                "expiresAt": "2027-08-01T00:00:00Z"
-              },
-              "ciphers": [
-                "AES-256-GCM"
-              ],
-              "readiness": "ready",
-              "steps": [
-                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
-              ]
-            }
-          ]
-        }
-      },
-      "sbom": {
-        "components": [
-          {
-            "name": "express",
-            "version": "4.18.2",
-            "purl": "pkg:npm/express@4.18.2",
-            "supplier": "OpenJS Foundation",
+            "name": "node-forge",
+            "version": "1.2.1",
+            "purl": "pkg:npm/node-forge@1.2.1",
+            "supplier": "Digital Bazaar",
             "exposure": "internet",
-            "license": "MIT"
-          },
-          {
-            "name": "lodash",
-            "version": "4.17.20",
-            "purl": "pkg:npm/lodash@4.17.20",
-            "supplier": "OpenJS Foundation",
-            "exposure": "internal",
-            "license": "MIT"
-          },
-          {
-            "name": "axios",
-            "version": "0.21.1",
-            "purl": "pkg:npm/axios@0.21.1",
-            "supplier": "Matt Zabriskie and contributors",
-            "exposure": "internet",
-            "license": "MIT"
-          },
-          {
-            "name": "stripe",
-            "version": "12.0.0",
-            "purl": "pkg:npm/stripe@12.0.0",
-            "supplier": "Stripe, Inc.",
-            "exposure": "internal",
-            "license": "MIT"
-          }
-        ]
-      },
-      "cbom": {
-        "cryptoAssets": [
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.3",
-            "location": "shop.lumen-retail.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "ECDSA",
-            "keyBits": 256,
-            "expiresAt": "2027-08-01T00:00:00Z",
-            "location": "shop.lumen-retail.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-256-GCM",
-            "location": "shop.lumen-retail.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "protocol",
-            "algorithm": "TLS",
-            "version": "1.3",
-            "location": "checkout.lumen-retail.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "certificate",
-            "algorithm": "ECDSA",
-            "keyBits": 256,
-            "expiresAt": "2027-08-01T00:00:00Z",
-            "location": "checkout.lumen-retail.example",
-            "exposure": "internet"
-          },
-          {
-            "kind": "cipher",
-            "algorithm": "AES-256-GCM",
-            "location": "checkout.lumen-retail.example",
-            "exposure": "internet"
-          }
-        ]
-      }
-    },
-    {
-      "assessment": {
-        "companyId": "pc-002",
-        "name": "Northwind Logistics",
-        "sector": "Logistics",
-        "generatedAt": "2026-11-30T00:08:40.901Z",
-        "scores": {
-          "software": 4.6,
-          "crypto": 14.8,
-          "overall": 9,
-          "band": "low"
-        },
-        "actions": [
-          {
-            "id": "cr-expiring:ops.northwind-logistics.example",
-            "area": "crypto",
-            "title": "Certificate at ops.northwind-logistics.example expires in 19 days",
-            "action": "Renew the certificate at ops.northwind-logistics.example before it expires",
-            "effort": "low",
-            "scoreReduction": 4,
-            "priority": 4
-          },
-          {
-            "id": "sw-supplier:pkg:npm/%40northwind/tracking-sdk@1.4.2",
-            "area": "software",
-            "title": "No supplier recorded for @northwind/tracking-sdk",
-            "action": "Confirm who supplies @northwind/tracking-sdk",
-            "effort": "low",
-            "scoreReduction": 1.8,
-            "priority": 1.8
-          },
-          {
-            "id": "sw-vuln:pkg:npm/fastify@4.26.0",
-            "area": "software",
-            "title": "fastify 4.26.0 has 1 known vulnerability",
-            "action": "Upgrade fastify to 4.28.0",
-            "effort": "low",
-            "scoreReduction": 0.7,
-            "priority": 0.7
-          },
-          {
-            "id": "cr-pqc:track.northwind-logistics.example",
-            "area": "crypto",
-            "title": "RSA key at track.northwind-logistics.example is vulnerable to future quantum attacks",
-            "action": "Add track.northwind-logistics.example to the post-quantum migration plan",
-            "effort": "high",
-            "scoreReduction": 1.6,
-            "priority": 0.5
-          },
-          {
-            "id": "cr-pqc:ops.northwind-logistics.example",
-            "area": "crypto",
-            "title": "RSA key at ops.northwind-logistics.example is vulnerable to future quantum attacks",
-            "action": "Add ops.northwind-logistics.example to the post-quantum migration plan",
-            "effort": "high",
-            "scoreReduction": 0.8,
-            "priority": 0.3
-          }
-        ],
-        "vulnerablePurls": [],
-        "dependencies": {
-          "total": 3,
-          "clean": 2,
-          "fixable": 1,
-          "noFixPath": 0,
-          "eol": 0,
-          "readyPct": 67
-        },
-        "vendors": [
-          {
-            "vendor": "Fastify maintainers",
-            "components": [
-              "fastify@4.26.0"
-            ],
-            "componentCount": 1,
-            "criticalComponents": 0,
-            "tier": "stable",
-            "options": [
-              {
-                "kind": "internet-facing",
-                "text": "1 internet-facing component depends on this supplier. Keep a tested fallback or a second release line."
-              },
-              {
-                "kind": "pin",
-                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
-              }
-            ]
-          },
-          {
-            "vendor": "node-postgres contributors",
-            "components": [
-              "pg@8.11.3"
-            ],
-            "componentCount": 1,
-            "criticalComponents": 0,
-            "tier": "stable",
-            "options": [
-              {
-                "kind": "pin",
-                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
-              }
-            ]
-          },
-          {
-            "vendor": "Unknown supplier",
-            "components": [
-              "@northwind/tracking-sdk@1.4.2"
-            ],
-            "componentCount": 1,
-            "criticalComponents": 0,
-            "tier": "stable",
-            "options": [
-              {
-                "kind": "pin",
-                "text": "Pin exact versions and keep mirrored copies of the artifacts, so a supplier outage does not block rebuilds."
-              }
-            ]
-          }
-        ],
-        "crypto": {
-          "endpointCount": 2,
-          "ready": 1,
-          "partial": 1,
-          "remediate": 0,
-          "readyPct": 50,
-          "pqcPlanned": 2,
-          "endpoints": [
-            {
-              "location": "track.northwind-logistics.example",
-              "exposure": "internet",
-              "tls": "1.3",
-              "key": {
-                "algorithm": "RSA",
-                "bits": 4096,
-                "expiresAt": "2027-03-15T00:00:00Z"
-              },
-              "ciphers": [
-                "AES-256-GCM"
-              ],
-              "readiness": "ready",
-              "steps": [
-                "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
-              ]
-            },
-            {
-              "location": "ops.northwind-logistics.example",
-              "exposure": "internal",
-              "tls": "1.2",
-              "key": {
-                "algorithm": "RSA",
-                "bits": 2048,
-                "expiresAt": "2026-12-20T00:00:00Z"
-              },
-              "ciphers": [
-                "AES-128-CBC"
-              ],
-              "readiness": "partial",
-              "steps": [
-                "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
-                "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-                "Renew the certificate; it expires in 19 days",
-                "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305"
-              ]
-            }
-          ]
-        }
-      },
-      "sbom": {
-        "components": [
-          {
-            "name": "fastify",
-            "version": "4.26.0",
-            "purl": "pkg:npm/fastify@4.26.0",
-            "supplier": "Fastify maintainers",
-            "exposure": "internet",
-            "license": "MIT"
+            "license": "(BSD-3-Clause OR GPL-2.0)"
           },
           {
             "name": "pg",
-            "version": "8.11.3",
-            "purl": "pkg:npm/pg@8.11.3",
+            "version": "8.13.1",
+            "purl": "pkg:npm/pg@8.13.1",
             "supplier": "node-postgres contributors",
             "exposure": "internal",
             "license": "MIT"
           },
           {
-            "name": "@northwind/tracking-sdk",
-            "version": "1.4.2",
-            "purl": "pkg:npm/%40northwind/tracking-sdk@1.4.2",
+            "name": "mssql",
+            "version": "10.0.4",
+            "purl": "pkg:npm/mssql@10.0.4",
+            "supplier": "tediousjs maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "tedious",
+            "version": "16.7.1",
+            "purl": "pkg:npm/tedious@16.7.1",
+            "supplier": "tediousjs maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "moment",
+            "version": "2.29.1",
+            "purl": "pkg:npm/moment@2.29.1",
+            "supplier": "Moment.js maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "xlsx",
+            "version": "0.18.5",
+            "purl": "pkg:npm/xlsx@0.18.5",
+            "supplier": "SheetJS",
+            "exposure": "internal",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "node-uuid",
+            "version": "1.4.8",
+            "purl": "pkg:npm/node-uuid@1.4.8",
+            "supplier": "Community maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "helmet",
+            "version": "8.0.0",
+            "purl": "pkg:npm/helmet@8.0.0",
+            "supplier": "Helmet maintainers",
+            "exposure": "internet",
+            "license": "MIT"
+          },
+          {
+            "name": "ws",
+            "version": "8.18.0",
+            "purl": "pkg:npm/ws@8.18.0",
+            "supplier": "ws maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "pino",
+            "version": "9.5.0",
+            "purl": "pkg:npm/pino@9.5.0",
+            "supplier": "Pino maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "zod",
+            "version": "3.23.8",
+            "purl": "pkg:npm/zod@3.23.8",
+            "supplier": "Zod maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "xml2js",
+            "version": "0.4.23",
+            "purl": "pkg:npm/xml2js@0.4.23",
+            "supplier": "Community maintainers",
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "nodemailer",
+            "version": "6.9.16",
+            "purl": "pkg:npm/nodemailer@6.9.16",
+            "supplier": null,
+            "exposure": "internal",
+            "license": "MIT-0"
+          },
+          {
+            "name": "pdfmake",
+            "version": "0.2.15",
+            "purl": "pkg:npm/pdfmake@0.2.15",
+            "supplier": null,
+            "exposure": "internal",
+            "license": "MIT"
+          },
+          {
+            "name": "@contoso/statements",
+            "version": "3.4.0",
+            "purl": "pkg:npm/%40contoso/statements@3.4.0",
+            "supplier": null,
+            "exposure": "internal",
+            "license": "UNLICENSED"
+          },
+          {
+            "name": "@contoso/advisor-ui",
+            "version": "5.1.2",
+            "purl": "pkg:npm/%40contoso/advisor-ui@5.1.2",
             "supplier": null,
             "exposure": "internal",
             "license": "UNLICENSED"
@@ -1480,42 +3379,738 @@ window.TRANCHE_DATA = {
             "kind": "protocol",
             "algorithm": "TLS",
             "version": "1.3",
-            "location": "track.northwind-logistics.example",
+            "location": "www.contoso.example",
+            "exposure": "internet",
+            "system": "Public website",
+            "dataShelfLifeYears": 1,
+            "terminator": "cdn"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519MLKEM768",
+            "location": "www.contoso.example",
             "exposure": "internet"
           },
           {
             "kind": "certificate",
-            "algorithm": "RSA",
-            "keyBits": 4096,
-            "expiresAt": "2027-03-15T00:00:00Z",
-            "location": "track.northwind-logistics.example",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-08-30T00:00:00Z",
+            "location": "www.contoso.example",
             "exposure": "internet"
           },
           {
             "kind": "cipher",
             "algorithm": "AES-256-GCM",
-            "location": "track.northwind-logistics.example",
+            "location": "www.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "clients.contoso.example",
+            "exposure": "internet",
+            "system": "Client portal",
+            "dataShelfLifeYears": 25,
+            "terminator": "cdn"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519MLKEM768",
+            "location": "clients.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-06-14T00:00:00Z",
+            "location": "clients.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "clients.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "app-api.contoso.example",
+            "exposure": "internet",
+            "system": "Mobile app API",
+            "dataShelfLifeYears": 25,
+            "terminator": "load-balancer"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "app-api.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-05-02T00:00:00Z",
+            "location": "app-api.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-128-GCM",
+            "location": "app-api.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "CHACHA20-POLY1305",
+            "location": "app-api.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "advisors.contoso.example",
+            "exposure": "internet",
+            "system": "Advisor workstation portal",
+            "dataShelfLifeYears": 10,
+            "terminator": "load-balancer"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "advisors.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-03-20T00:00:00Z",
+            "location": "advisors.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "advisors.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "onboarding.contoso.example",
+            "exposure": "internet",
+            "system": "Client onboarding and KYC",
+            "dataShelfLifeYears": 10,
+            "terminator": "load-balancer"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "onboarding.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 3072,
+            "expiresAt": "2027-09-01T00:00:00Z",
+            "location": "onboarding.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "onboarding.contoso.example",
             "exposure": "internet"
           },
           {
             "kind": "protocol",
             "algorithm": "TLS",
             "version": "1.2",
-            "location": "ops.northwind-logistics.example",
+            "location": "docs.contoso.example",
+            "exposure": "internet",
+            "system": "Document vault: statements and tax forms",
+            "dataShelfLifeYears": 30,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P256",
+            "location": "docs.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-02-11T00:00:00Z",
+            "location": "docs.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "docs.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-128-CBC",
+            "location": "docs.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "trade.contoso.example",
+            "exposure": "internet",
+            "system": "Order routing API",
+            "dataShelfLifeYears": 7,
+            "terminator": "appliance"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P384",
+            "location": "trade.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 3072,
+            "expiresAt": "2027-04-18T00:00:00Z",
+            "location": "trade.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "trade.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "fix.contoso.example",
+            "exposure": "internet",
+            "system": "FIX sessions with executing brokers",
+            "dataShelfLifeYears": 7,
+            "terminator": "partner"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "RSA",
+            "location": "fix.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-01-31T00:00:00Z",
+            "location": "fix.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-CBC",
+            "location": "fix.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "custody-feed.contoso.example",
+            "exposure": "internet",
+            "system": "Custodian position feed",
+            "dataShelfLifeYears": 10,
+            "terminator": "partner"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P256",
+            "location": "custody-feed.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2026-12-22T00:00:00Z",
+            "location": "custody-feed.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "custody-feed.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "sso.contoso.example",
+            "exposure": "internet",
+            "system": "Single sign-on",
+            "dataShelfLifeYears": 1,
+            "terminator": "load-balancer"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "sso.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-07-01T00:00:00Z",
+            "location": "sso.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "sso.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "vpn.contoso.example",
+            "exposure": "internet",
+            "system": "Remote access VPN",
+            "dataShelfLifeYears": 3,
+            "terminator": "appliance"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P256",
+            "location": "vpn.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-05-30T00:00:00Z",
+            "location": "vpn.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "vpn.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "mail.contoso.example",
+            "exposure": "internet",
+            "system": "Email gateway",
+            "dataShelfLifeYears": 10,
+            "terminator": "appliance"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P256",
+            "location": "mail.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-03-05T00:00:00Z",
+            "location": "mail.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "mail.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-128-CBC",
+            "location": "mail.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "pay.contoso.example",
+            "exposure": "internet",
+            "system": "Client money movement",
+            "dataShelfLifeYears": 10,
+            "terminator": "load-balancer"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "pay.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-06-01T00:00:00Z",
+            "location": "pay.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "pay.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.1",
+            "location": "reports-legacy.contoso.example",
+            "exposure": "internet",
+            "system": "Legacy performance reports",
+            "dataShelfLifeYears": 10,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "RSA",
+            "location": "reports-legacy.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-01-15T00:00:00Z",
+            "location": "reports-legacy.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-128-CBC",
+            "location": "reports-legacy.contoso.example",
+            "exposure": "internet"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "pms.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Portfolio management system",
+            "dataShelfLifeYears": 30,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P256",
+            "location": "pms.corp.contoso.example",
             "exposure": "internal"
           },
           {
             "kind": "certificate",
             "algorithm": "RSA",
             "keyBits": 2048,
-            "expiresAt": "2026-12-20T00:00:00Z",
-            "location": "ops.northwind-logistics.example",
+            "expiresAt": "2027-08-09T00:00:00Z",
+            "location": "pms.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "pms.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "crm.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Client relationship management",
+            "dataShelfLifeYears": 10,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "crm.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-04-22T00:00:00Z",
+            "location": "crm.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "crm.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "warehouse.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Data warehouse",
+            "dataShelfLifeYears": 10,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P384",
+            "location": "warehouse.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 4096,
+            "expiresAt": "2027-10-30T00:00:00Z",
+            "location": "warehouse.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "warehouse.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "sql-reports.corp.contoso.example",
+            "exposure": "internal",
+            "system": "SQL Server reporting",
+            "dataShelfLifeYears": 10,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "RSA",
+            "location": "sql-reports.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-02-28T00:00:00Z",
+            "location": "sql-reports.corp.contoso.example",
             "exposure": "internal"
           },
           {
             "kind": "cipher",
             "algorithm": "AES-128-CBC",
-            "location": "ops.northwind-logistics.example",
+            "location": "sql-reports.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "events.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Event streaming",
+            "dataShelfLifeYears": 2,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "events.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-11-15T00:00:00Z",
+            "location": "events.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-128-GCM",
+            "location": "events.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "ingress.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Internal platform ingress",
+            "dataShelfLifeYears": 2,
+            "terminator": "load-balancer"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519MLKEM768",
+            "location": "ingress.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "ECDSA",
+            "keyBits": 256,
+            "expiresAt": "2027-09-12T00:00:00Z",
+            "location": "ingress.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "ingress.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.3",
+            "location": "hr.corp.contoso.example",
+            "exposure": "internal",
+            "system": "HR and payroll",
+            "dataShelfLifeYears": 7,
+            "terminator": "server"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "X25519",
+            "location": "hr.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-05-19T00:00:00Z",
+            "location": "hr.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "hr.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "backup.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Backup console",
+            "dataShelfLifeYears": 1,
+            "terminator": "appliance"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P256",
+            "location": "backup.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2026-12-15T00:00:00Z",
+            "location": "backup.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "backup.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "vcenter.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Virtualization management",
+            "dataShelfLifeYears": 1,
+            "terminator": "appliance"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P256",
+            "location": "vcenter.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 2048,
+            "expiresAt": "2027-01-20T00:00:00Z",
+            "location": "vcenter.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "vcenter.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "protocol",
+            "algorithm": "TLS",
+            "version": "1.2",
+            "location": "kms.corp.contoso.example",
+            "exposure": "internal",
+            "system": "Key management and HSM",
+            "dataShelfLifeYears": 30,
+            "terminator": "appliance"
+          },
+          {
+            "kind": "key-exchange",
+            "algorithm": "ECDHE-P384",
+            "location": "kms.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "certificate",
+            "algorithm": "RSA",
+            "keyBits": 3072,
+            "expiresAt": "2028-03-01T00:00:00Z",
+            "location": "kms.corp.contoso.example",
+            "exposure": "internal"
+          },
+          {
+            "kind": "cipher",
+            "algorithm": "AES-256-GCM",
+            "location": "kms.corp.contoso.example",
             "exposure": "internal"
           }
         ]

@@ -1,0 +1,30 @@
+{
+  "id": "co-contoso",
+  "name": "Contoso",
+  "sector": "Wealth management",
+  "internetFacing": [
+    "express",
+    "helmet",
+    "jsonwebtoken",
+    "node-forge"
+  ],
+  "suppliers": {
+    "express": "OpenJS Foundation",
+    "body-parser": "OpenJS Foundation",
+    "lodash": "OpenJS Foundation",
+    "axios": "Matt Zabriskie and contributors",
+    "jsonwebtoken": "Auth0 maintainers",
+    "node-forge": "Digital Bazaar",
+    "pg": "node-postgres contributors",
+    "mssql": "tediousjs maintainers",
+    "tedious": "tediousjs maintainers",
+    "moment": "Moment.js maintainers",
+    "xlsx": "SheetJS",
+    "node-uuid": "Community maintainers",
+    "helmet": "Helmet maintainers",
+    "ws": "ws maintainers",
+    "pino": "Pino maintainers",
+    "zod": "Zod maintainers",
+    "xml2js": "Community maintainers"
+  }
+}

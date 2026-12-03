@@ -3,14 +3,14 @@
 The web app: a login, two demo accounts, the company dossier, and the portfolio view. It runs on Cloudflare Workers. It also contains onboarding for new companies and new private equity firms, which is switched off by default (see "Two modes"). See `DEPLOY.md` to put it on the web.
 
 ## Demo login (school project)
-Both demo accounts use the same password, which is public on purpose. All data is invented.
+The two demo accounts have public passwords on purpose. All data is invented. The two demos show different data: the company demo is one company on its own, and the private equity demo is a four-company fund that does not include it.
 
 | Demo | Email | Password |
 |---|---|---|
-| Company (portco) view | `demo-company@demo.tranche.example` | `tranche-demo-2026` |
-| Private equity (portfolio) view | `demo-pe@demo.tranche.example` | `tranche-demo-2026` |
+| Company view: Contoso, a fictional wealth manager | `info@contoso.com` | `demo2026` |
+| Private equity view: Fund III, four fictional portcos | `demo-pe@demo.tranche.example` | `tranche-demo-2026` |
 
-The sign-in page shows the same details with a "Fill in this account" button. The password is set in `worker/demo.mjs` (`DEFAULT_DEMO_PASSWORD`). Changing it there also changes what the sign-in page shows. Because it is in the repository, never reuse it for anything real.
+The sign-in page shows the same details with a "Fill in this account" button. The passwords are set in `worker/demo.mjs`. Changing them there also changes what the sign-in page shows. Because they are in the repository, never reuse them for anything real. In full mode, a `DEMO_PASSWORD` secret replaces both.
 
 ## Two modes
 - **Demo-only (default).** No storage, no secrets, no password hashing. Only the two demo accounts work, and they are read-only. This runs on Cloudflare's Free plan.
@@ -31,12 +31,12 @@ $env:FULL_MODE = "1"; node platform\dev-server.mjs
 ## What each account sees
 | Account | Sees |
 |---|---|
-| `demo-company@demo.tranche.example` | A company dossier with two fictional companies, and a guide on sign-in. Read-only. |
-| `demo-pe@demo.tranche.example` | A four-company fund: ledger, supplier concentration, shared components, breach scenario. A guide on sign-in. Read-only. |
+| `info@contoso.com` | Contoso's dossier on its own, with no portfolio and no company picker: Brief, Third Party Risk, Quantum Safe, Compensating Controls, and Connectors. A guide on sign-in. Read-only. |
+| `demo-pe@demo.tranche.example` | A four-company fund: ledger, supplier concentration, shared components, breach scenario, Quantum Safe and network exposure across the fund, and shared end-of-support platforms. A guide on sign-in. Read-only. |
 | A new company workspace | A Get started checklist, an upload form, and the connector setup guides. Then the dossier. |
 | A new private equity workspace | The same checklist, an Add a company form, and the portfolio view once companies are added. |
 
-In demo-only mode only the first two rows exist. In full mode, a `DEMO_PASSWORD` secret replaces the fixed demo password, and creating a workspace needs the `SIGNUP_CODE` invite code.
+In demo-only mode only the first two rows exist. In full mode, a `DEMO_PASSWORD` secret replaces the fixed demo passwords, and creating a workspace needs the `SIGNUP_CODE` invite code.
 
 ## How a new customer gets data in
 - **Software:** upload an npm `package-lock.json` (lockfile version 2 or 3) or an SBOM with a `components` list.

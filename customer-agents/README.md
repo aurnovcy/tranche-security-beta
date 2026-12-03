@@ -1,6 +1,6 @@
 # Customer agents
 
-Connects customer data sources, refreshes dependency and crypto readiness on a schedule, and raises supplier (TPRM) alerts. Agents draft plans. They never change production systems.
+Connects customer data sources, refreshes third-party risk and Quantum Safe status on a schedule, and raises supplier (TPRM) alerts. Agents draft plans. They never change production systems.
 
 ## Connect a data source
 The connector catalog is in `connectors/registry.mjs`. The dashboard's **Connectors** tab shows the same catalog, with setup steps for each source.

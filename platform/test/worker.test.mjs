@@ -10,12 +10,12 @@ build();
 const { default: worker } = await import("../worker/index.mjs");
 const { MemoryKV } = await import("../dev/memory-kv.mjs");
 const { hashPassword, verifyPassword, signToken } = await import("../worker/auth.mjs");
-const { DEFAULT_DEMO_PASSWORD, DEMO_ONLY_SESSION_SECRET } = await import("../worker/demo.mjs");
+const { CONTOSO_DEMO_PASSWORD, DEFAULT_DEMO_PASSWORD, DEMO_ONLY_SESSION_SECRET } = await import("../worker/demo.mjs");
 
 const SECRET = "s".repeat(40);
 const ORIGIN = "https://app.test";
 const DEMO_PE = "demo-pe@demo.tranche.example";
-const DEMO_CO = "demo-company@demo.tranche.example";
+const DEMO_CO = "info@contoso.com";
 
 function makeEnv(extra = {}) {
   return {
@@ -122,6 +122,7 @@ test("demo login works with the shared password and sets a hardened cookie", asy
 test("with no DEMO_PASSWORD secret, the fixed demo password applies, and nothing else does", async () => {
   const env = makeEnv({ DEMO_PASSWORD: undefined });
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "undefined" } })).status, 401);
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_CO, password: CONTOSO_DEMO_PASSWORD } })).status, 200);
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "" } })).status, 401);
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: DEFAULT_DEMO_PASSWORD } })).status, 200);
 });
@@ -136,8 +137,14 @@ test("demo-only mode: both demo accounts sign in with the fixed password and see
   const ws = await call(env, "GET", "/api/workspace", { cookie: pe });
   assert.equal(ws.status, 200);
   assert.equal(ws.data.companies.length, 4);
-  const co = await signIn(env, DEMO_CO, DEFAULT_DEMO_PASSWORD);
-  assert.equal((await call(env, "GET", "/api/workspace", { cookie: co })).data.companies.length, 2);
+  const co = await signIn(env, DEMO_CO, CONTOSO_DEMO_PASSWORD);
+  assert.equal(CONTOSO_DEMO_PASSWORD, "demo2026");
+  const coWs = (await call(env, "GET", "/api/workspace", { cookie: co })).data;
+  assert.deepEqual(coWs.companies.map((c) => c.assessment.name), ["Contoso"]);
+  assert.equal(coWs.portfolio, null);
+  // Each demo has its own password.
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_CO, password: DEFAULT_DEMO_PASSWORD } })).status, 401);
+  assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: CONTOSO_DEMO_PASSWORD } })).status, 401);
   assert.ok((await call(env, "GET", "/api/me", { cookie: pe })).data.guidance);
 });
 
@@ -164,10 +171,10 @@ test("demo-only mode: demo accounts stay read-only, and health reports the mode 
   assert.equal((await call(env, "POST", "/api/companies", { cookie, body: { meta: { name: "x" } } })).status, 403);
   const h = (await call(env, "GET", "/api/health")).data;
   assert.equal(h.mode, "demo-only");
-  assert.equal(h.demoPassword, DEFAULT_DEMO_PASSWORD);
+  assert.deepEqual(h.demoPasswords, { [DEMO_CO]: CONTOSO_DEMO_PASSWORD, [DEMO_PE]: DEFAULT_DEMO_PASSWORD });
   const full = (await call(makeEnv(), "GET", "/api/health")).data;
   assert.equal(full.mode, "full");
-  assert.equal(full.demoPassword, null);
+  assert.equal(full.demoPasswords, null);
 });
 
 test("five wrong passwords lock the account for a while, even against the right password", async () => {
@@ -253,18 +260,36 @@ test("a new company starts empty, then scores once inputs are uploaded", async (
 
   const empty = await call(env, "GET", "/api/workspace", { cookie });
   assert.equal(empty.data.companies.length, 1);
-  assert.deepEqual(empty.data.companies[0].coverage, { sbom: false, cbom: false, vulns: false });
+  assert.deepEqual(empty.data.companies[0].coverage, { sbom: false, cbom: false, vulns: false, controls: false });
   assert.equal(empty.data.portfolio, null);
 
   const put = await call(env, "PUT", "/api/companies/main", { cookie, body: { meta: { name: "Acme Health", sector: "Healthcare", internetFacing: ["express"] }, ...inputs("acme-health") } });
   assert.equal(put.status, 200, put.text);
 
   const full = await call(env, "GET", "/api/companies/main", { cookie });
-  assert.deepEqual(full.data.coverage, { sbom: true, cbom: true, vulns: true });
+  assert.deepEqual(full.data.coverage, { sbom: true, cbom: true, vulns: true, controls: false });
   assert.equal(full.data.assessment.dependencies.total, 5);
-  assert.equal(full.data.assessment.crypto.endpointCount, 3);
+  assert.equal(full.data.assessment.crypto.endpointCount, 7);
   assert.ok(full.data.assessment.scores.overall > 0);
   assert.equal(full.data.sbom.components.find((c) => c.name === "express").exposure, "internet");
+});
+
+test("a company can upload a controls.json, and Compensating Controls scores it", async () => {
+  const env = makeEnv();
+  const cookie = await signUp(env, "company", "ceo@acme.example", "Acme");
+  const controls = JSON.parse(readFileSync(join(ROOT, "risk-engine", "demo-company", "contoso", "controls.json"), "utf8"));
+  const put = await call(env, "PUT", "/api/companies/main", { cookie, body: { packageLock: fx("acme-health", "package-lock.json"), tlsScan: fx("acme-health", "tls-scan.json"), controls } });
+  assert.equal(put.status, 200);
+  const r = await call(env, "GET", "/api/companies/main", { cookie });
+  assert.equal(r.data.coverage.controls, true);
+  assert.equal(r.data.assessment.controls.exposureScore > 0, true);
+  assert.ok(r.data.assessment.controls.perimeter.services.length > 0);
+  // A later update that sends no controls keeps them.
+  await call(env, "PUT", "/api/companies/main", { cookie, body: { tlsScan: fx("acme-health", "tls-scan.json") } });
+  assert.equal((await call(env, "GET", "/api/companies/main", { cookie })).data.coverage.controls, true);
+  // A malformed controls file is refused with a clear message.
+  const bad = await call(env, "PUT", "/api/companies/main", { cookie, body: { controls: { perimeter: "nope" } } });
+  assert.equal(bad.status, 400);
 });
 
 test("a later update that sends only a TLS scan keeps the earlier software inputs", async () => {
@@ -407,13 +432,14 @@ test("demo accounts show fictional data, guidance, and are read-only", async () 
   assert.equal(me.demo, true);
   assert.ok(me.guidance.headline && me.guidance.steps.length >= 3);
   const ws = (await call(env, "GET", "/api/workspace", { cookie: co })).data;
-  assert.deepEqual(ws.companies.map((c) => c.assessment.name), ["Acme Health", "Northwind Logistics"]);
+  assert.deepEqual(ws.companies.map((c) => c.assessment.name), ["Contoso"]);
   assert.equal(ws.portfolio, null);
-  assert.equal((await call(env, "PUT", "/api/companies/pc-001", { cookie: co, body: { meta: { name: "x" } } })).status, 403);
+  assert.equal((await call(env, "PUT", "/api/companies/co-contoso", { cookie: co, body: { meta: { name: "x" } } })).status, 403);
 
   const pe = await signIn(env, DEMO_PE, "demo-pass-123");
   const wsPe = (await call(env, "GET", "/api/workspace", { cookie: pe })).data;
   assert.equal(wsPe.companies.length, 4);
+  assert.ok(!wsPe.companies.some((c) => c.assessment.name === "Contoso"), "Contoso is not in the fund");
   assert.equal(wsPe.portfolio.companyCount, 4);
   assert.equal((await call(env, "POST", "/api/companies", { cookie: pe, body: { meta: { name: "x" } } })).status, 403);
   assert.equal((await call(env, "DELETE", "/api/companies/pc-001", { cookie: pe })).status, 403);
@@ -422,40 +448,66 @@ test("demo accounts show fictional data, guidance, and are read-only", async () 
 test("the demo company account cannot open the PE companies", async () => {
   const env = makeEnv();
   const co = await signIn(env, DEMO_CO, "demo-pass-123");
-  assert.equal((await call(env, "GET", "/api/companies/pc-003", { cookie: co })).status, 404);
-  assert.equal((await call(env, "GET", "/api/companies/pc-001", { cookie: co })).status, 200);
+  for (const id of ["pc-001", "pc-002", "pc-003", "pc-004"]) assert.equal((await call(env, "GET", `/api/companies/${id}`, { cookie: co })).status, 404, id);
+  assert.equal((await call(env, "GET", "/api/companies/co-contoso", { cookie: co })).status, 200);
+  const pe = await signIn(env, DEMO_PE, "demo-pass-123");
+  assert.equal((await call(env, "GET", "/api/companies/co-contoso", { cookie: pe })).status, 404);
 });
 
 test("the demo guidance matches what the engine computes", async () => {
   const env = makeEnv();
   const co = await signIn(env, DEMO_CO, "demo-pass-123");
-  const acme = (await call(env, "GET", "/api/companies/pc-001", { cookie: co })).data.assessment;
-  const north = (await call(env, "GET", "/api/companies/pc-002", { cookie: co })).data.assessment;
+  const a = (await call(env, "GET", "/api/companies/co-contoso", { cookie: co })).data.assessment;
   const g = (await call(env, "GET", "/api/me", { cookie: co })).data.guidance;
-  assert.equal(acme.scores.overall, 55);
-  assert.equal(north.scores.overall, 9);
-  assert.match(g.standfirst, /Acme Health scores 55 and Northwind Logistics scores 9/);
-  assert.match(acme.actions[0].action, /axios/);
-  assert.equal(acme.actions[0].scoreReduction, 6.6);
-  assert.match(g.steps[0].text, /6\.6 points/);
-  assert.equal(acme.crypto.remediate, 2);
-  assert.equal(acme.crypto.endpointCount, 3);
-  assert.ok(acme.vendors.find((v) => v.vendor === "Community maintainers").tier === "act");
+  assert.equal(a.scores.overall, 67);
+  assert.match(g.headline, /Contoso scores 67/);
+  assert.equal(a.quantum.endpointCount, 24);
+  assert.equal(a.quantum.harvestNowDecryptLater, 18);
+  assert.match(g.headline, /18 of its 24 endpoints/);
+  assert.equal(a.quantum.protected, 3);
+  assert.equal(a.quantum.blocked, 13);
+  assert.match(g.steps[1].text, /3 of 24 endpoints/);
+  assert.match(g.steps[1].text, /13 run TLS 1\.2 or older/);
+  assert.match(a.actions[0].action, /node-forge/);
+  assert.equal(a.actions[0].scoreReduction, 10.7);
+  assert.match(g.steps[0].text, /10\.7 points/);
+  for (const v of ["SheetJS", "Community maintainers"]) assert.equal(a.vendors.find((x) => x.vendor === v).tier, "act", v);
+  const sql = a.controls.perimeter.services.find((x) => x.service === "SQL Server");
+  assert.equal(sql.severity, "critical");
+  assert.match(g.steps[3].text, /SQL Server faces the internet/);
+  const ws2016 = a.controls.legacy.assets.find((x) => x.label === "Windows Server 2016");
+  assert.equal(ws2016.count, 31);
+  assert.equal(ws2016.endOfSupport, "2027-01-12");
+  assert.match(g.steps[3].text, /31 Windows Server 2016 systems/);
+  assert.match(g.steps[4].text, /41 sources/);
 
   const pe = await signIn(env, DEMO_PE, "demo-pass-123");
   const p = (await call(env, "GET", "/api/workspace", { cookie: pe })).data.portfolio;
   const gp = (await call(env, "GET", "/api/me", { cookie: pe })).data.guidance;
   assert.equal(p.suppliers[0].vendor, "OpenJS Foundation");
   assert.equal(Math.round(p.suppliers[0].share * 100), 75);
-  assert.equal(p.averageOverall, 26);
-  assert.deepEqual(p.ledger.map((l) => l.overall), [55, 22, 18, 9]);
+  assert.equal(p.averageOverall, 29);
+  assert.deepEqual(p.ledger.map((l) => l.overall), [56, 26, 21, 12]);
   const axios = p.sharedComponents.find((s) => s.component === "axios@0.21.1");
   assert.deepEqual(axios.companies, ["Acme Health", "Lumen Retail"]);
   assert.equal(axios.critical, true);
+  const ws = p.sharedLegacy.find((x) => x.label === "Windows Server 2016");
+  assert.equal(ws.systems, 46);
+  assert.deepEqual(ws.companies.map((c) => c.name).sort(), ["Acme Health", "Harbor Financial Services", "Northwind Logistics"]);
+  const harbor = p.controls.find((x) => x.name === "Harbor Financial Services");
+  assert.equal(harbor.exposure, 51);
+  assert.equal(p.ledger.find((l) => l.name === "Harbor Financial Services").overall, 21);
+  assert.equal(p.quantum.endpoints, 22);
+  assert.equal(p.quantum.protected, 5);
+  assert.equal(p.quantum.harvestNowDecryptLater, 17);
   assert.match(gp.headline, /Three of four portcos/);
   assert.match(gp.standfirst, /75%/);
-  assert.match(gp.steps[0].text, /between 9 and 22/);
-  assert.match(gp.steps[0].text, /26/);
+  assert.match(gp.standfirst, /46 servers/);
+  assert.match(gp.steps[0].text, /between 12 and 26/);
+  assert.match(gp.steps[0].text, /29/);
+  assert.match(gp.steps[1].text, /Harbor Financial Services scores 21 on risk but 51 on network exposure/);
+  assert.match(gp.steps[3].text, /5 of 22 endpoints/);
+  assert.match(gp.steps[3].text, /17 carry data/);
 });
 
 // ---- Copy rules ------------------------------------------------------------------

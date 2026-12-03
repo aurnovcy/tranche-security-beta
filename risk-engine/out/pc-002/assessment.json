@@ -5,8 +5,8 @@
   "generatedAt": "2026-11-29T00:00:00.000Z",
   "scores": {
     "software": 4.6,
-    "crypto": 14.8,
-    "overall": 9,
+    "crypto": 21.3,
+    "overall": 12,
     "band": "low"
   },
   "actions": [
@@ -16,8 +16,8 @@
       "title": "Certificate at ops.northwind-logistics.example expires in 21 days",
       "action": "Renew the certificate at ops.northwind-logistics.example before it expires",
       "effort": "low",
-      "scoreReduction": 4,
-      "priority": 4
+      "scoreReduction": 3.7,
+      "priority": 3.7
     },
     {
       "id": "sw-supplier:pkg:npm/%40northwind/tracking-sdk@1.4.2",
@@ -43,7 +43,25 @@
       "title": "RSA key at track.northwind-logistics.example is vulnerable to future quantum attacks",
       "action": "Add track.northwind-logistics.example to the post-quantum migration plan",
       "effort": "high",
-      "scoreReduction": 1.6,
+      "scoreReduction": 1.4,
+      "priority": 0.5
+    },
+    {
+      "id": "cr-pqc:portal.northwind-logistics.example",
+      "area": "crypto",
+      "title": "ECDSA key at portal.northwind-logistics.example is vulnerable to future quantum attacks",
+      "action": "Add portal.northwind-logistics.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 1.4,
+      "priority": 0.5
+    },
+    {
+      "id": "cr-pqc:edi.northwind-logistics.example",
+      "area": "crypto",
+      "title": "RSA key at edi.northwind-logistics.example is vulnerable to future quantum attacks",
+      "action": "Add edi.northwind-logistics.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 1.4,
       "priority": 0.5
     },
     {
@@ -52,8 +70,8 @@
       "title": "RSA key at ops.northwind-logistics.example is vulnerable to future quantum attacks",
       "action": "Add ops.northwind-logistics.example to the post-quantum migration plan",
       "effort": "high",
-      "scoreReduction": 0.8,
-      "priority": 0.3
+      "scoreReduction": 0.7,
+      "priority": 0.2
     }
   ],
   "vulnerablePurls": [],
@@ -117,12 +135,12 @@
     }
   ],
   "crypto": {
-    "endpointCount": 2,
-    "ready": 1,
-    "partial": 1,
+    "endpointCount": 4,
+    "ready": 2,
+    "partial": 2,
     "remediate": 0,
     "readyPct": 50,
-    "pqcPlanned": 2,
+    "pqcPlanned": 4,
     "endpoints": [
       {
         "location": "track.northwind-logistics.example",
@@ -160,6 +178,500 @@
           "Renew the certificate; it expires in 21 days",
           "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305"
         ]
+      },
+      {
+        "location": "portal.northwind-logistics.example",
+        "exposure": "internet",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "ECDSA",
+          "bits": 256,
+          "expiresAt": "2027-06-12T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": [
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "edi.northwind-logistics.example",
+        "exposure": "internet",
+        "tls": "1.2",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 2048,
+          "expiresAt": "2027-04-04T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "partial",
+        "steps": [
+          "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+          "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      }
+    ]
+  },
+  "quantum": {
+    "asOf": "2026-11-29T00:00:00.000Z",
+    "asOfYear": 2026.9,
+    "planningYear": 2030,
+    "endpointCount": 4,
+    "protected": 1,
+    "exposed": 1,
+    "blocked": 2,
+    "classical": 0,
+    "harvestNowDecryptLater": 3,
+    "assumedShelfLife": 0,
+    "safePct": 25,
+    "keyExchangeMix": [
+      {
+        "label": "ECDHE P-256",
+        "count": 1,
+        "safe": false
+      },
+      {
+        "label": "RSA key transport",
+        "count": 1,
+        "safe": false
+      },
+      {
+        "label": "X25519",
+        "count": 1,
+        "safe": false
+      },
+      {
+        "label": "X25519MLKEM768",
+        "count": 1,
+        "safe": true
+      }
+    ],
+    "signatureMix": [
+      {
+        "label": "RSA 2048",
+        "count": 2,
+        "safe": false
+      },
+      {
+        "label": "ECDSA 256",
+        "count": 1,
+        "safe": false
+      },
+      {
+        "label": "RSA 4096",
+        "count": 1,
+        "safe": false
+      }
+    ],
+    "waves": [
+      {
+        "wave": 1,
+        "label": "Wave 1",
+        "window": "Now to end of 2027",
+        "from": 2026.9,
+        "to": 2028,
+        "count": 1,
+        "endpoints": [
+          "portal.northwind-logistics.example"
+        ]
+      },
+      {
+        "wave": 2,
+        "label": "Wave 2",
+        "window": "2028",
+        "from": 2028,
+        "to": 2029,
+        "count": 2,
+        "endpoints": [
+          "edi.northwind-logistics.example",
+          "ops.northwind-logistics.example"
+        ]
+      },
+      {
+        "wave": 3,
+        "label": "Wave 3",
+        "window": "2029 to 2030",
+        "from": 2029,
+        "to": 2031,
+        "count": 0,
+        "endpoints": []
+      }
+    ],
+    "phases": [
+      {
+        "id": "inventory",
+        "label": "Inventory and crypto-agility",
+        "from": 2026,
+        "to": 2027.5,
+        "text": "Keep the CBOM current, name an owner for each endpoint, and ask each vendor for its post-quantum date.",
+        "endpointCount": 4
+      },
+      {
+        "id": "wave1",
+        "label": "Hybrid key exchange on exposed endpoints",
+        "from": 2026.9,
+        "to": 2028,
+        "text": "Turn on X25519MLKEM768 where TLS 1.3 is already running and the data outlives the planning year.",
+        "endpointCount": 1
+      },
+      {
+        "id": "wave2",
+        "label": "TLS 1.3 upgrades, then hybrid key exchange",
+        "from": 2028,
+        "to": 2029,
+        "text": "Endpoints on TLS 1.2 or older cannot negotiate ML-KEM until the TLS stack is upgraded.",
+        "endpointCount": 2
+      },
+      {
+        "id": "wave3",
+        "label": "Remaining classical key exchange",
+        "from": 2029,
+        "to": 2031,
+        "text": "Internal and short-lived data. Finish before NIST deprecates classical key exchange after 2030.",
+        "endpointCount": 0
+      },
+      {
+        "id": "signatures",
+        "label": "Post-quantum certificates and retirement",
+        "from": 2030,
+        "to": 2036,
+        "text": "Move certificate signatures to ML-DSA (FIPS 204) as CAs and clients support it, then retire RSA and ECDSA.",
+        "endpointCount": 4
+      }
+    ],
+    "milestones": [
+      {
+        "year": 2024.62,
+        "date": "August 2024",
+        "label": "NIST publishes ML-KEM, ML-DSA, and SLH-DSA",
+        "source": "FIPS 203, 204, 205"
+      },
+      {
+        "year": 2025.48,
+        "date": "June 2025",
+        "label": "EU agrees a coordinated post-quantum roadmap",
+        "source": "EU PQC roadmap"
+      },
+      {
+        "year": 2026.82,
+        "date": "October 2026",
+        "label": "NIST sets the RSA and ECC retirement schedule",
+        "source": "NIST IR 8547"
+      },
+      {
+        "year": 2027,
+        "date": "End of 2026",
+        "label": "EU: national plans and cryptographic inventories in place",
+        "source": "EU PQC roadmap"
+      },
+      {
+        "year": 2031,
+        "date": "End of 2030",
+        "label": "EU: high-risk systems, finance included, migrated",
+        "source": "EU PQC roadmap"
+      },
+      {
+        "year": 2031,
+        "date": "After 2030",
+        "label": "NIST deprecates RSA, ECDSA, EdDSA, and ECDH",
+        "source": "NIST IR 8547"
+      },
+      {
+        "year": 2033,
+        "date": "2033",
+        "label": "NSA requires post-quantum only for web and cloud services",
+        "source": "CNSA 2.0"
+      },
+      {
+        "year": 2036,
+        "date": "After 2035",
+        "label": "NIST disallows quantum-vulnerable public-key algorithms",
+        "source": "NIST IR 8547, NSM-10"
+      }
+    ],
+    "endpoints": [
+      {
+        "location": "portal.northwind-logistics.example",
+        "system": "Customer shipping portal",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519",
+        "keyExchangeFamily": "classical",
+        "keyExchangeRecorded": true,
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 3,
+        "shelfLifeAssumed": false,
+        "terminator": "load-balancer",
+        "migrationYears": 1,
+        "confidentialUntil": 2029,
+        "moscaMargin": -0.9,
+        "harvestNowDecryptLater": true,
+        "status": "exposed",
+        "wave": 1,
+        "steps": [
+          "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      },
+      {
+        "location": "edi.northwind-logistics.example",
+        "system": "EDI exchange with carriers",
+        "exposure": "internet",
+        "tls": "1.2",
+        "keyExchange": "RSA key transport",
+        "keyExchangeFamily": "rsa",
+        "keyExchangeRecorded": true,
+        "signature": "RSA 2048",
+        "shelfLifeYears": 7,
+        "shelfLifeAssumed": false,
+        "terminator": "partner",
+        "migrationYears": 3,
+        "confidentialUntil": 2033,
+        "moscaMargin": -6.9,
+        "harvestNowDecryptLater": true,
+        "status": "blocked",
+        "wave": 2,
+        "steps": [
+          "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+          "Upgrade to TLS 1.3 with the counterparty. Hybrid ML-KEM key exchange needs it",
+          "Enable hybrid key exchange (X25519MLKEM768) with the counterparty, keeping X25519 as the fallback",
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      },
+      {
+        "location": "ops.northwind-logistics.example",
+        "system": "Warehouse operations",
+        "exposure": "internal",
+        "tls": "1.2",
+        "keyExchange": "ECDHE P-256",
+        "keyExchangeFamily": "classical",
+        "keyExchangeRecorded": true,
+        "signature": "RSA 2048",
+        "shelfLifeYears": 5,
+        "shelfLifeAssumed": false,
+        "terminator": "server",
+        "migrationYears": 1.5,
+        "confidentialUntil": 2031,
+        "moscaMargin": -3.4,
+        "harvestNowDecryptLater": true,
+        "status": "blocked",
+        "wave": 2,
+        "steps": [
+          "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+          "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      },
+      {
+        "location": "track.northwind-logistics.example",
+        "system": "Shipment tracking",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519MLKEM768",
+        "keyExchangeFamily": "pq",
+        "keyExchangeRecorded": true,
+        "signature": "RSA 4096",
+        "shelfLifeYears": 1,
+        "shelfLifeAssumed": false,
+        "terminator": "cdn",
+        "migrationYears": 0.5,
+        "confidentialUntil": 2027,
+        "moscaMargin": 1.6,
+        "harvestNowDecryptLater": false,
+        "status": "protected",
+        "wave": 0,
+        "steps": [
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      }
+    ]
+  },
+  "controls": {
+    "exposureScore": 30,
+    "band": "moderate",
+    "perimeter": {
+      "score": 28,
+      "services": [
+        {
+          "host": "edi.northwind-logistics.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "mfa": false,
+          "behindWaf": false,
+          "severity": "medium",
+          "points": 8,
+          "action": "Put edi.northwind-logistics.example behind the WAF or the CDN"
+        },
+        {
+          "host": "bastion.northwind-logistics.example",
+          "port": 22,
+          "service": "SSH",
+          "product": "Operations bastion",
+          "mfa": true,
+          "behindWaf": false,
+          "severity": "low",
+          "points": 4,
+          "action": null
+        },
+        {
+          "host": "portal.northwind-logistics.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "mfa": false,
+          "behindWaf": true,
+          "severity": "low",
+          "points": 1,
+          "action": null
+        }
+      ],
+      "exposedCount": 3,
+      "criticalCount": 0,
+      "wafCoveragePct": 67
+    },
+    "segmentation": {
+      "score": 23,
+      "coveragePct": 73,
+      "workloads": 183,
+      "segmented": 133,
+      "flatCount": 0
+    },
+    "isolation": {
+      "score": 30,
+      "required": 1,
+      "airGapped": 0,
+      "logical": 1,
+      "connected": 0
+    },
+    "environments": [
+      {
+        "name": "Warehouse operations",
+        "criticality": "high",
+        "workloads": 60,
+        "segmented": 30,
+        "coveragePct": 50,
+        "flat": false,
+        "isolation": "connected",
+        "isolationRequired": false
+      },
+      {
+        "name": "Corporate network",
+        "criticality": "medium",
+        "workloads": 120,
+        "segmented": 100,
+        "coveragePct": 83,
+        "flat": false,
+        "isolation": "connected",
+        "isolationRequired": false
+      },
+      {
+        "name": "Backup vault",
+        "criticality": "high",
+        "workloads": 3,
+        "segmented": 3,
+        "coveragePct": 100,
+        "flat": false,
+        "isolation": "logically-isolated",
+        "isolationRequired": true
+      }
+    ],
+    "legacy": {
+      "score": 41,
+      "assets": [
+        {
+          "product": "CentOS Linux",
+          "version": "7",
+          "label": "CentOS Linux 7",
+          "count": 5,
+          "environment": "Warehouse operations",
+          "internetFacing": false,
+          "endOfSupport": "2024-06-30",
+          "esuThrough": null,
+          "esuEstimated": false,
+          "esuName": null,
+          "esuNote": null,
+          "esuEnrolled": false,
+          "daysToEos": -882,
+          "status": "unsupported",
+          "action": "Migrate or isolate the 5 CentOS Linux 7 systems. No security updates are available"
+        },
+        {
+          "product": "Windows Server",
+          "version": "2016",
+          "label": "Windows Server 2016",
+          "count": 6,
+          "environment": "Warehouse operations",
+          "internetFacing": false,
+          "endOfSupport": "2027-01-12",
+          "esuThrough": "2030-01-12",
+          "esuEstimated": true,
+          "esuName": "Extended Security Updates",
+          "esuNote": "Offered through Azure Arc",
+          "esuEnrolled": false,
+          "daysToEos": 44,
+          "status": "ending-soon",
+          "action": "Decide by January 12, 2027 whether to migrate the 6 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
+        },
+        {
+          "product": "Windows Server",
+          "version": "2022",
+          "label": "Windows Server 2022",
+          "count": 10,
+          "environment": "Corporate network",
+          "internetFacing": false,
+          "endOfSupport": "2031-10-14",
+          "esuThrough": null,
+          "esuEstimated": false,
+          "esuName": null,
+          "esuNote": null,
+          "esuEnrolled": false,
+          "daysToEos": 1780,
+          "status": "supported",
+          "action": null
+        }
+      ],
+      "systems": 21,
+      "unsupported": 5,
+      "endingSoon": 6,
+      "esu": 0,
+      "supported": 10
+    },
+    "findings": [
+      {
+        "area": "perimeter",
+        "severity": "high",
+        "action": "Extend WAF coverage from 67% of internet-facing web applications to all of them"
+      },
+      {
+        "area": "segmentation",
+        "severity": "high",
+        "action": "Raise micro-segmentation in Warehouse operations from 50% of workloads"
+      },
+      {
+        "area": "legacy",
+        "severity": "high",
+        "action": "Migrate or isolate the 5 CentOS Linux 7 systems. No security updates are available"
+      },
+      {
+        "area": "legacy",
+        "severity": "high",
+        "action": "Decide by January 12, 2027 whether to migrate the 6 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
+      },
+      {
+        "area": "perimeter",
+        "severity": "medium",
+        "action": "Put edi.northwind-logistics.example behind the WAF or the CDN"
+      },
+      {
+        "area": "isolation",
+        "severity": "medium",
+        "action": "Test a restore from Backup vault, and consider an offline copy for the systems you cannot rebuild"
       }
     ]
   }

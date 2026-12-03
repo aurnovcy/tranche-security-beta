@@ -5,8 +5,8 @@
   "generatedAt": "2026-11-29T00:00:00.000Z",
   "scores": {
     "software": 34.3,
-    "crypto": 80.5,
-    "overall": 55,
+    "crypto": 82.7,
+    "overall": 56,
     "band": "high"
   },
   "actions": [
@@ -25,8 +25,8 @@
       "title": "3DES is offered at api.acme-health.example",
       "action": "Disable 3DES on api.acme-health.example",
       "effort": "low",
-      "scoreReduction": 4.3,
-      "priority": 4.3
+      "scoreReduction": 3.8,
+      "priority": 3.8
     },
     {
       "id": "cr-tls:api.acme-health.example",
@@ -34,17 +34,8 @@
       "title": "TLS 1.0 is enabled at api.acme-health.example",
       "action": "Disable TLS 1.0 on api.acme-health.example",
       "effort": "low",
-      "scoreReduction": 3.5,
-      "priority": 3.5
-    },
-    {
-      "id": "cr-expired:internal.acme-health.example",
-      "area": "crypto",
-      "title": "Certificate at internal.acme-health.example expired 28 days ago",
-      "action": "Replace the expired certificate at internal.acme-health.example",
-      "effort": "low",
-      "scoreReduction": 2.7,
-      "priority": 2.7
+      "scoreReduction": 3.1,
+      "priority": 3.1
     },
     {
       "id": "sw-vuln:pkg:npm/lodash@4.17.20",
@@ -54,6 +45,15 @@
       "effort": "low",
       "scoreReduction": 2.5,
       "priority": 2.5
+    },
+    {
+      "id": "cr-expired:internal.acme-health.example",
+      "area": "crypto",
+      "title": "Certificate at internal.acme-health.example expired 28 days ago",
+      "action": "Replace the expired certificate at internal.acme-health.example",
+      "effort": "low",
+      "scoreReduction": 2.4,
+      "priority": 2.4
     },
     {
       "id": "sw-vuln:pkg:npm/express@4.17.1",
@@ -70,8 +70,8 @@
       "title": "Certificate at api.acme-health.example expires in 11 days",
       "action": "Renew the certificate at api.acme-health.example before it expires",
       "effort": "low",
-      "scoreReduction": 1.9,
-      "priority": 1.9
+      "scoreReduction": 1.7,
+      "priority": 1.7
     },
     {
       "id": "cr-weak-key:api.acme-health.example",
@@ -79,8 +79,8 @@
       "title": "RSA key of 1024 bits at api.acme-health.example",
       "action": "Re-issue the api.acme-health.example certificate with an RSA key of at least 2048 bits",
       "effort": "medium",
-      "scoreReduction": 3.5,
-      "priority": 1.7
+      "scoreReduction": 3.1,
+      "priority": 1.5
     },
     {
       "id": "sw-eol:pkg:npm/request@2.88.2",
@@ -106,7 +106,7 @@
       "title": "RSA key at portal.acme-health.example is vulnerable to future quantum attacks",
       "action": "Add portal.acme-health.example to the post-quantum migration plan",
       "effort": "high",
-      "scoreReduction": 0.4,
+      "scoreReduction": 0.3,
       "priority": 0.1
     },
     {
@@ -115,7 +115,25 @@
       "title": "RSA key at api.acme-health.example is vulnerable to future quantum attacks",
       "action": "Add api.acme-health.example to the post-quantum migration plan",
       "effort": "high",
-      "scoreReduction": 0.4,
+      "scoreReduction": 0.3,
+      "priority": 0.1
+    },
+    {
+      "id": "cr-pqc:records.acme-health.example",
+      "area": "crypto",
+      "title": "ECDSA key at records.acme-health.example is vulnerable to future quantum attacks",
+      "action": "Add records.acme-health.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.3,
+      "priority": 0.1
+    },
+    {
+      "id": "cr-pqc:telehealth.acme-health.example",
+      "area": "crypto",
+      "title": "ECDSA key at telehealth.acme-health.example is vulnerable to future quantum attacks",
+      "action": "Add telehealth.acme-health.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.3,
       "priority": 0.1
     },
     {
@@ -123,6 +141,24 @@
       "area": "crypto",
       "title": "ECDSA key at internal.acme-health.example is vulnerable to future quantum attacks",
       "action": "Add internal.acme-health.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.2,
+      "priority": 0.1
+    },
+    {
+      "id": "cr-pqc:ehr-gateway.acme-health.example",
+      "area": "crypto",
+      "title": "RSA key at ehr-gateway.acme-health.example is vulnerable to future quantum attacks",
+      "action": "Add ehr-gateway.acme-health.example to the post-quantum migration plan",
+      "effort": "high",
+      "scoreReduction": 0.2,
+      "priority": 0.1
+    },
+    {
+      "id": "cr-pqc:billing.acme-health.example",
+      "area": "crypto",
+      "title": "RSA key at billing.acme-health.example is vulnerable to future quantum attacks",
+      "action": "Add billing.acme-health.example to the post-quantum migration plan",
       "effort": "high",
       "scoreReduction": 0.2,
       "priority": 0.1
@@ -211,12 +247,12 @@
     }
   ],
   "crypto": {
-    "endpointCount": 3,
-    "ready": 0,
-    "partial": 1,
+    "endpointCount": 7,
+    "ready": 3,
+    "partial": 2,
     "remediate": 2,
-    "readyPct": 0,
-    "pqcPlanned": 3,
+    "readyPct": 43,
+    "pqcPlanned": 7,
     "endpoints": [
       {
         "location": "portal.acme-health.example",
@@ -274,6 +310,674 @@
         "steps": [
           "Replace the expired certificate"
         ]
+      },
+      {
+        "location": "records.acme-health.example",
+        "exposure": "internet",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "ECDSA",
+          "bits": 256,
+          "expiresAt": "2027-09-01T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": [
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "telehealth.acme-health.example",
+        "exposure": "internet",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "ECDSA",
+          "bits": 256,
+          "expiresAt": "2027-07-15T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": [
+          "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
+        ]
+      },
+      {
+        "location": "ehr-gateway.acme-health.example",
+        "exposure": "internal",
+        "tls": "1.2",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 2048,
+          "expiresAt": "2027-04-30T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "partial",
+        "steps": [
+          "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
+          "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal"
+        ]
+      },
+      {
+        "location": "billing.acme-health.example",
+        "exposure": "internal",
+        "tls": "1.3",
+        "key": {
+          "algorithm": "RSA",
+          "bits": 3072,
+          "expiresAt": "2027-10-01T00:00:00Z"
+        },
+        "ciphers": [
+          "AES-256-GCM"
+        ],
+        "readiness": "ready",
+        "steps": []
+      }
+    ]
+  },
+  "quantum": {
+    "asOf": "2026-11-29T00:00:00.000Z",
+    "asOfYear": 2026.9,
+    "planningYear": 2030,
+    "endpointCount": 7,
+    "protected": 1,
+    "exposed": 3,
+    "blocked": 3,
+    "classical": 0,
+    "harvestNowDecryptLater": 6,
+    "assumedShelfLife": 0,
+    "safePct": 14,
+    "keyExchangeMix": [
+      {
+        "label": "X25519",
+        "count": 3,
+        "safe": false
+      },
+      {
+        "label": "ECDHE P-256",
+        "count": 2,
+        "safe": false
+      },
+      {
+        "label": "RSA key transport",
+        "count": 1,
+        "safe": false
+      },
+      {
+        "label": "X25519MLKEM768",
+        "count": 1,
+        "safe": true
+      }
+    ],
+    "signatureMix": [
+      {
+        "label": "ECDSA 256",
+        "count": 3,
+        "safe": false
+      },
+      {
+        "label": "RSA 2048",
+        "count": 2,
+        "safe": false
+      },
+      {
+        "label": "RSA 1024",
+        "count": 1,
+        "safe": false
+      },
+      {
+        "label": "RSA 3072",
+        "count": 1,
+        "safe": false
+      }
+    ],
+    "waves": [
+      {
+        "wave": 1,
+        "label": "Wave 1",
+        "window": "Now to end of 2027",
+        "from": 2026.9,
+        "to": 2028,
+        "count": 3,
+        "endpoints": [
+          "records.acme-health.example",
+          "billing.acme-health.example",
+          "internal.acme-health.example"
+        ]
+      },
+      {
+        "wave": 2,
+        "label": "Wave 2",
+        "window": "2028",
+        "from": 2028,
+        "to": 2029,
+        "count": 3,
+        "endpoints": [
+          "ehr-gateway.acme-health.example",
+          "portal.acme-health.example",
+          "api.acme-health.example"
+        ]
+      },
+      {
+        "wave": 3,
+        "label": "Wave 3",
+        "window": "2029 to 2030",
+        "from": 2029,
+        "to": 2031,
+        "count": 0,
+        "endpoints": []
+      }
+    ],
+    "phases": [
+      {
+        "id": "inventory",
+        "label": "Inventory and crypto-agility",
+        "from": 2026,
+        "to": 2027.5,
+        "text": "Keep the CBOM current, name an owner for each endpoint, and ask each vendor for its post-quantum date.",
+        "endpointCount": 7
+      },
+      {
+        "id": "wave1",
+        "label": "Hybrid key exchange on exposed endpoints",
+        "from": 2026.9,
+        "to": 2028,
+        "text": "Turn on X25519MLKEM768 where TLS 1.3 is already running and the data outlives the planning year.",
+        "endpointCount": 3
+      },
+      {
+        "id": "wave2",
+        "label": "TLS 1.3 upgrades, then hybrid key exchange",
+        "from": 2028,
+        "to": 2029,
+        "text": "Endpoints on TLS 1.2 or older cannot negotiate ML-KEM until the TLS stack is upgraded.",
+        "endpointCount": 3
+      },
+      {
+        "id": "wave3",
+        "label": "Remaining classical key exchange",
+        "from": 2029,
+        "to": 2031,
+        "text": "Internal and short-lived data. Finish before NIST deprecates classical key exchange after 2030.",
+        "endpointCount": 0
+      },
+      {
+        "id": "signatures",
+        "label": "Post-quantum certificates and retirement",
+        "from": 2030,
+        "to": 2036,
+        "text": "Move certificate signatures to ML-DSA (FIPS 204) as CAs and clients support it, then retire RSA and ECDSA.",
+        "endpointCount": 7
+      }
+    ],
+    "milestones": [
+      {
+        "year": 2024.62,
+        "date": "August 2024",
+        "label": "NIST publishes ML-KEM, ML-DSA, and SLH-DSA",
+        "source": "FIPS 203, 204, 205"
+      },
+      {
+        "year": 2025.48,
+        "date": "June 2025",
+        "label": "EU agrees a coordinated post-quantum roadmap",
+        "source": "EU PQC roadmap"
+      },
+      {
+        "year": 2026.82,
+        "date": "October 2026",
+        "label": "NIST sets the RSA and ECC retirement schedule",
+        "source": "NIST IR 8547"
+      },
+      {
+        "year": 2027,
+        "date": "End of 2026",
+        "label": "EU: national plans and cryptographic inventories in place",
+        "source": "EU PQC roadmap"
+      },
+      {
+        "year": 2031,
+        "date": "End of 2030",
+        "label": "EU: high-risk systems, finance included, migrated",
+        "source": "EU PQC roadmap"
+      },
+      {
+        "year": 2031,
+        "date": "After 2030",
+        "label": "NIST deprecates RSA, ECDSA, EdDSA, and ECDH",
+        "source": "NIST IR 8547"
+      },
+      {
+        "year": 2033,
+        "date": "2033",
+        "label": "NSA requires post-quantum only for web and cloud services",
+        "source": "CNSA 2.0"
+      },
+      {
+        "year": 2036,
+        "date": "After 2035",
+        "label": "NIST disallows quantum-vulnerable public-key algorithms",
+        "source": "NIST IR 8547, NSM-10"
+      }
+    ],
+    "endpoints": [
+      {
+        "location": "records.acme-health.example",
+        "system": "Medical records release",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519",
+        "keyExchangeFamily": "classical",
+        "keyExchangeRecorded": true,
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 25,
+        "shelfLifeAssumed": false,
+        "terminator": "load-balancer",
+        "migrationYears": 1,
+        "confidentialUntil": 2051,
+        "moscaMargin": -22.9,
+        "harvestNowDecryptLater": true,
+        "status": "exposed",
+        "wave": 1,
+        "steps": [
+          "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      },
+      {
+        "location": "billing.acme-health.example",
+        "system": "Billing and claims",
+        "exposure": "internal",
+        "tls": "1.3",
+        "keyExchange": "X25519",
+        "keyExchangeFamily": "classical",
+        "keyExchangeRecorded": true,
+        "signature": "RSA 3072",
+        "shelfLifeYears": 7,
+        "shelfLifeAssumed": false,
+        "terminator": "server",
+        "migrationYears": 1.5,
+        "confidentialUntil": 2033,
+        "moscaMargin": -5.4,
+        "harvestNowDecryptLater": true,
+        "status": "exposed",
+        "wave": 1,
+        "steps": [
+          "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      },
+      {
+        "location": "internal.acme-health.example",
+        "system": "Staff intranet",
+        "exposure": "internal",
+        "tls": "1.3",
+        "keyExchange": "X25519",
+        "keyExchangeFamily": "classical",
+        "keyExchangeRecorded": true,
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 3,
+        "shelfLifeAssumed": false,
+        "terminator": "server",
+        "migrationYears": 1.5,
+        "confidentialUntil": 2029,
+        "moscaMargin": -1.4,
+        "harvestNowDecryptLater": true,
+        "status": "exposed",
+        "wave": 1,
+        "steps": [
+          "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      },
+      {
+        "location": "ehr-gateway.acme-health.example",
+        "system": "EHR integration gateway",
+        "exposure": "internal",
+        "tls": "1.2",
+        "keyExchange": "ECDHE P-256",
+        "keyExchangeFamily": "classical",
+        "keyExchangeRecorded": true,
+        "signature": "RSA 2048",
+        "shelfLifeYears": 25,
+        "shelfLifeAssumed": false,
+        "terminator": "appliance",
+        "migrationYears": 2,
+        "confidentialUntil": 2051,
+        "moscaMargin": -23.9,
+        "harvestNowDecryptLater": true,
+        "status": "blocked",
+        "wave": 2,
+        "steps": [
+          "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+          "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      },
+      {
+        "location": "portal.acme-health.example",
+        "system": "Patient portal",
+        "exposure": "internet",
+        "tls": "1.2",
+        "keyExchange": "ECDHE P-256",
+        "keyExchangeFamily": "classical",
+        "keyExchangeRecorded": true,
+        "signature": "RSA 2048",
+        "shelfLifeYears": 25,
+        "shelfLifeAssumed": false,
+        "terminator": "load-balancer",
+        "migrationYears": 1,
+        "confidentialUntil": 2051,
+        "moscaMargin": -22.9,
+        "harvestNowDecryptLater": true,
+        "status": "blocked",
+        "wave": 2,
+        "steps": [
+          "Upgrade to TLS 1.3 on the load balancer. Hybrid ML-KEM key exchange needs it",
+          "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      },
+      {
+        "location": "api.acme-health.example",
+        "system": "Partner claims API",
+        "exposure": "internet",
+        "tls": "1.0",
+        "keyExchange": "RSA key transport",
+        "keyExchangeFamily": "rsa",
+        "keyExchangeRecorded": true,
+        "signature": "RSA 1024",
+        "shelfLifeYears": 10,
+        "shelfLifeAssumed": false,
+        "terminator": "server",
+        "migrationYears": 1.5,
+        "confidentialUntil": 2036,
+        "moscaMargin": -8.4,
+        "harvestNowDecryptLater": true,
+        "status": "blocked",
+        "wave": 2,
+        "steps": [
+          "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+          "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+          "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      },
+      {
+        "location": "telehealth.acme-health.example",
+        "system": "Telehealth visits",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519MLKEM768",
+        "keyExchangeFamily": "pq",
+        "keyExchangeRecorded": true,
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 10,
+        "shelfLifeAssumed": false,
+        "terminator": "cdn",
+        "migrationYears": 0.5,
+        "confidentialUntil": 2036,
+        "moscaMargin": -7.4,
+        "harvestNowDecryptLater": false,
+        "status": "protected",
+        "wave": 0,
+        "steps": [
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      }
+    ]
+  },
+  "controls": {
+    "exposureScore": 53,
+    "band": "high",
+    "perimeter": {
+      "score": 64,
+      "services": [
+        {
+          "host": "198.51.100.40",
+          "port": 3389,
+          "service": "RDP",
+          "product": "Clinic admin server",
+          "mfa": false,
+          "behindWaf": false,
+          "severity": "critical",
+          "points": 40,
+          "action": "Remove RDP on 198.51.100.40:3389 from the internet. Put it behind the VPN or a bastion with MFA"
+        },
+        {
+          "host": "api.acme-health.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "mfa": false,
+          "behindWaf": false,
+          "severity": "medium",
+          "points": 8,
+          "action": "Put api.acme-health.example behind the WAF or the CDN"
+        },
+        {
+          "host": "portal.acme-health.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "mfa": false,
+          "behindWaf": true,
+          "severity": "low",
+          "points": 1,
+          "action": null
+        },
+        {
+          "host": "vpn.acme-health.example",
+          "port": 443,
+          "service": "SSL VPN",
+          "product": "Remote clinician access",
+          "mfa": true,
+          "behindWaf": false,
+          "severity": "low",
+          "points": 4,
+          "action": null
+        }
+      ],
+      "exposedCount": 4,
+      "criticalCount": 1,
+      "wafCoveragePct": 60
+    },
+    "segmentation": {
+      "score": 50,
+      "coveragePct": 11,
+      "workloads": 426,
+      "segmented": 46,
+      "flatCount": 1
+    },
+    "isolation": {
+      "score": 30,
+      "required": 1,
+      "airGapped": 0,
+      "logical": 1,
+      "connected": 0
+    },
+    "environments": [
+      {
+        "name": "Clinical systems",
+        "criticality": "high",
+        "workloads": 120,
+        "segmented": 40,
+        "coveragePct": 33,
+        "flat": false,
+        "isolation": "connected",
+        "isolationRequired": false
+      },
+      {
+        "name": "Corporate network",
+        "criticality": "medium",
+        "workloads": 300,
+        "segmented": 0,
+        "coveragePct": 0,
+        "flat": true,
+        "isolation": "connected",
+        "isolationRequired": false
+      },
+      {
+        "name": "Backup vault",
+        "criticality": "high",
+        "workloads": 6,
+        "segmented": 6,
+        "coveragePct": 100,
+        "flat": false,
+        "isolation": "logically-isolated",
+        "isolationRequired": true
+      }
+    ],
+    "legacy": {
+      "score": 63,
+      "assets": [
+        {
+          "product": "Windows Server",
+          "version": "2012 R2",
+          "label": "Windows Server 2012 R2",
+          "count": 3,
+          "environment": "Clinical systems",
+          "internetFacing": false,
+          "endOfSupport": "2023-10-10",
+          "esuThrough": "2026-10-13",
+          "esuEstimated": false,
+          "esuName": "Extended Security Updates",
+          "esuNote": null,
+          "esuEnrolled": true,
+          "daysToEos": -1146,
+          "status": "unsupported",
+          "action": "Migrate or isolate the 3 Windows Server 2012 R2 systems. Extended updates ended on October 13, 2026"
+        },
+        {
+          "product": "VMware vSphere",
+          "version": "7.0",
+          "label": "VMware vSphere 7.0",
+          "count": 6,
+          "environment": "Clinical systems",
+          "internetFacing": false,
+          "endOfSupport": "2025-10-02",
+          "esuThrough": null,
+          "esuEstimated": false,
+          "esuName": null,
+          "esuNote": null,
+          "esuEnrolled": false,
+          "daysToEos": -423,
+          "status": "unsupported",
+          "action": "Migrate or isolate the 6 VMware vSphere 7.0 systems. No security updates are available"
+        },
+        {
+          "product": "Windows Server",
+          "version": "2016",
+          "label": "Windows Server 2016",
+          "count": 18,
+          "environment": "Clinical systems",
+          "internetFacing": false,
+          "endOfSupport": "2027-01-12",
+          "esuThrough": "2030-01-12",
+          "esuEstimated": true,
+          "esuName": "Extended Security Updates",
+          "esuNote": "Offered through Azure Arc",
+          "esuEnrolled": false,
+          "daysToEos": 44,
+          "status": "ending-soon",
+          "action": "Decide by January 12, 2027 whether to migrate the 18 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
+        },
+        {
+          "product": "SQL Server",
+          "version": "2014",
+          "label": "SQL Server 2014",
+          "count": 2,
+          "environment": "Clinical systems",
+          "internetFacing": false,
+          "endOfSupport": "2024-07-09",
+          "esuThrough": "2027-07-12",
+          "esuEstimated": false,
+          "esuName": "Extended Security Updates",
+          "esuNote": null,
+          "esuEnrolled": true,
+          "daysToEos": -873,
+          "status": "esu",
+          "action": "Plan the migration of SQL Server 2014 before extended updates end on July 12, 2027"
+        },
+        {
+          "product": "Windows Server",
+          "version": "2022",
+          "label": "Windows Server 2022",
+          "count": 24,
+          "environment": "Corporate network",
+          "internetFacing": false,
+          "endOfSupport": "2031-10-14",
+          "esuThrough": null,
+          "esuEstimated": false,
+          "esuName": null,
+          "esuNote": null,
+          "esuEnrolled": false,
+          "daysToEos": 1780,
+          "status": "supported",
+          "action": null
+        }
+      ],
+      "systems": 53,
+      "unsupported": 9,
+      "endingSoon": 18,
+      "esu": 2,
+      "supported": 24
+    },
+    "findings": [
+      {
+        "area": "perimeter",
+        "severity": "critical",
+        "action": "Remove RDP on 198.51.100.40:3389 from the internet. Put it behind the VPN or a bastion with MFA"
+      },
+      {
+        "area": "perimeter",
+        "severity": "high",
+        "action": "Extend WAF coverage from 60% of internet-facing web applications to all of them"
+      },
+      {
+        "area": "segmentation",
+        "severity": "high",
+        "action": "Raise micro-segmentation in Clinical systems from 33% of workloads"
+      },
+      {
+        "area": "segmentation",
+        "severity": "high",
+        "action": "Segment Corporate network. It is a flat network, so one compromised workload can reach all 300"
+      },
+      {
+        "area": "legacy",
+        "severity": "high",
+        "action": "Migrate or isolate the 3 Windows Server 2012 R2 systems. Extended updates ended on October 13, 2026"
+      },
+      {
+        "area": "legacy",
+        "severity": "high",
+        "action": "Migrate or isolate the 6 VMware vSphere 7.0 systems. No security updates are available"
+      },
+      {
+        "area": "legacy",
+        "severity": "high",
+        "action": "Decide by January 12, 2027 whether to migrate the 18 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
+      },
+      {
+        "area": "perimeter",
+        "severity": "medium",
+        "action": "Put api.acme-health.example behind the WAF or the CDN"
+      },
+      {
+        "area": "isolation",
+        "severity": "medium",
+        "action": "Test a restore from Backup vault, and consider an offline copy for the systems you cannot rebuild"
+      },
+      {
+        "area": "legacy",
+        "severity": "medium",
+        "action": "Plan the migration of SQL Server 2014 before extended updates end on July 12, 2027"
       }
     ]
   }

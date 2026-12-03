@@ -1,0 +1,158 @@
+{
+  "perimeter": {
+    "services": [
+      {
+        "host": "vpn.contoso.example",
+        "port": 443,
+        "service": "SSL VPN",
+        "product": "Staff remote access",
+        "mfa": true
+      },
+      {
+        "host": "203.0.113.18",
+        "port": 1433,
+        "service": "SQL Server",
+        "product": "Reporting vendor access"
+      },
+      {
+        "host": "sftp.contoso.example",
+        "port": 22,
+        "service": "SSH",
+        "product": "Custodian file drop"
+      },
+      {
+        "host": "reports-legacy.contoso.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": false
+      },
+      {
+        "host": "clients.contoso.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": true
+      },
+      {
+        "host": "advisors.contoso.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": true
+      },
+      {
+        "host": "rdgw.contoso.example",
+        "port": 443,
+        "service": "RD Gateway",
+        "product": "Administrator access",
+        "mfa": true
+      }
+    ],
+    "wafCoverage": {
+      "covered": 9,
+      "total": 12
+    }
+  },
+  "environments": [
+    {
+      "name": "Client data and portfolio accounting",
+      "criticality": "high",
+      "workloads": 140,
+      "segmented": 96
+    },
+    {
+      "name": "Trading and order management",
+      "criticality": "high",
+      "workloads": 48,
+      "segmented": 44
+    },
+    {
+      "name": "Corporate IT and end-user devices",
+      "criticality": "medium",
+      "workloads": 380,
+      "segmented": 120
+    },
+    {
+      "name": "Legacy reporting",
+      "criticality": "medium",
+      "workloads": 6,
+      "flat": true
+    },
+    {
+      "name": "Backup vault",
+      "criticality": "high",
+      "workloads": 8,
+      "segmented": 8,
+      "isolation": "logically-isolated",
+      "isolationRequired": true
+    },
+    {
+      "name": "Disaster recovery site",
+      "criticality": "high",
+      "workloads": 60,
+      "segmented": 30,
+      "isolation": "connected",
+      "isolationRequired": true
+    },
+    {
+      "name": "Key management",
+      "criticality": "high",
+      "workloads": 4,
+      "segmented": 4,
+      "isolation": "air-gapped",
+      "isolationRequired": true
+    }
+  ],
+  "infrastructure": [
+    {
+      "product": "Windows Server",
+      "version": "2016",
+      "count": 31,
+      "environment": "Client data and portfolio accounting"
+    },
+    {
+      "product": "Windows Server",
+      "version": "2012 R2",
+      "count": 2,
+      "environment": "Legacy reporting",
+      "internetFacing": true,
+      "esuEnrolled": true
+    },
+    {
+      "product": "SQL Server",
+      "version": "2016",
+      "count": 4,
+      "environment": "Client data and portfolio accounting",
+      "esuEnrolled": true
+    },
+    {
+      "product": "SQL Server",
+      "version": "2014",
+      "count": 1,
+      "environment": "Legacy reporting"
+    },
+    {
+      "product": "VMware vSphere",
+      "version": "7.0",
+      "count": 12,
+      "environment": "Primary data center"
+    },
+    {
+      "product": "VMware vSphere",
+      "version": "8.0",
+      "count": 4,
+      "environment": "Disaster recovery site"
+    },
+    {
+      "product": "Windows",
+      "version": "10",
+      "count": 85,
+      "environment": "Corporate IT and end-user devices",
+      "esuEnrolled": true
+    },
+    {
+      "product": "Windows Server",
+      "version": "2022",
+      "count": 46,
+      "environment": "Trading and order management"
+    }
+  ]
+}

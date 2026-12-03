@@ -1,0 +1,79 @@
+{
+  "perimeter": {
+    "services": [
+      {
+        "host": "remote.harbor-financial.example",
+        "port": 443,
+        "service": "Citrix",
+        "product": "Branch staff remote access",
+        "mfa": true
+      },
+      {
+        "host": "sftp.harbor-financial.example",
+        "port": 22,
+        "service": "SSH",
+        "product": "Correspondent bank file drop"
+      },
+      {
+        "host": "online.harbor-financial.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": true
+      }
+    ],
+    "wafCoverage": {
+      "covered": 6,
+      "total": 6
+    }
+  },
+  "environments": [
+    {
+      "name": "Core banking",
+      "criticality": "high",
+      "workloads": 80,
+      "flat": true
+    },
+    {
+      "name": "Corporate network",
+      "criticality": "medium",
+      "workloads": 200,
+      "segmented": 150
+    },
+    {
+      "name": "Backup vault",
+      "criticality": "high",
+      "workloads": 10,
+      "segmented": 10,
+      "isolation": "connected",
+      "isolationRequired": true
+    }
+  ],
+  "infrastructure": [
+    {
+      "product": "Windows Server",
+      "version": "2016",
+      "count": 22,
+      "environment": "Core banking"
+    },
+    {
+      "product": "SQL Server",
+      "version": "2016",
+      "count": 6,
+      "environment": "Core banking",
+      "esuEnrolled": true
+    },
+    {
+      "product": "Red Hat Enterprise Linux",
+      "version": "7",
+      "count": 4,
+      "environment": "Core banking",
+      "esuEnrolled": true
+    },
+    {
+      "product": "Windows Server",
+      "version": "2019",
+      "count": 30,
+      "environment": "Corporate network"
+    }
+  ]
+}

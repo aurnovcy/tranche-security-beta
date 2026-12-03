@@ -1,0 +1,71 @@
+{
+  "perimeter": {
+    "services": [
+      {
+        "host": "bastion.northwind-logistics.example",
+        "port": 22,
+        "service": "SSH",
+        "product": "Operations bastion",
+        "mfa": true
+      },
+      {
+        "host": "portal.northwind-logistics.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": true
+      },
+      {
+        "host": "edi.northwind-logistics.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": false
+      }
+    ],
+    "wafCoverage": {
+      "covered": 2,
+      "total": 3
+    }
+  },
+  "environments": [
+    {
+      "name": "Warehouse operations",
+      "criticality": "high",
+      "workloads": 60,
+      "segmented": 30
+    },
+    {
+      "name": "Corporate network",
+      "criticality": "medium",
+      "workloads": 120,
+      "segmented": 100
+    },
+    {
+      "name": "Backup vault",
+      "criticality": "high",
+      "workloads": 3,
+      "segmented": 3,
+      "isolation": "logically-isolated",
+      "isolationRequired": true
+    }
+  ],
+  "infrastructure": [
+    {
+      "product": "Windows Server",
+      "version": "2016",
+      "count": 6,
+      "environment": "Warehouse operations"
+    },
+    {
+      "product": "CentOS Linux",
+      "version": "7",
+      "count": 5,
+      "environment": "Warehouse operations"
+    },
+    {
+      "product": "Windows Server",
+      "version": "2022",
+      "count": 10,
+      "environment": "Corporate network"
+    }
+  ]
+}

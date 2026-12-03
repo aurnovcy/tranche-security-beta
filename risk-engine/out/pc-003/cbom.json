@@ -5,6 +5,15 @@
       "algorithm": "TLS",
       "version": "1.2",
       "location": "online.harbor-financial.example",
+      "exposure": "internet",
+      "system": "Online banking",
+      "dataShelfLifeYears": 10,
+      "terminator": "load-balancer"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "ECDHE-P256",
+      "location": "online.harbor-financial.example",
       "exposure": "internet"
     },
     {
@@ -32,6 +41,15 @@
       "algorithm": "TLS",
       "version": "1.3",
       "location": "payments.harbor-financial.example",
+      "exposure": "internet",
+      "system": "Card payments API",
+      "dataShelfLifeYears": 7,
+      "terminator": "load-balancer"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "payments.harbor-financial.example",
       "exposure": "internet"
     },
     {
@@ -53,6 +71,15 @@
       "algorithm": "TLS",
       "version": "1.2",
       "location": "batch.harbor-financial.example",
+      "exposure": "internal",
+      "system": "Nightly settlement batch",
+      "dataShelfLifeYears": 10,
+      "terminator": "mainframe"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "ECDHE-P256",
+      "location": "batch.harbor-financial.example",
       "exposure": "internal"
     },
     {
@@ -67,6 +94,96 @@
       "kind": "cipher",
       "algorithm": "AES-256-GCM",
       "location": "batch.harbor-financial.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "advisors.harbor-financial.example",
+      "exposure": "internet",
+      "system": "Advisor portal",
+      "dataShelfLifeYears": 10,
+      "terminator": "cdn"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519MLKEM768",
+      "location": "advisors.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-08-20T00:00:00Z",
+      "location": "advisors.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "advisors.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.2",
+      "location": "swift.harbor-financial.example",
+      "exposure": "internet",
+      "system": "Payments messaging gateway",
+      "dataShelfLifeYears": 10,
+      "terminator": "partner"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "ECDHE-P384",
+      "location": "swift.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 3072,
+      "expiresAt": "2027-06-30T00:00:00Z",
+      "location": "swift.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "swift.harbor-financial.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "ledger.harbor-financial.example",
+      "exposure": "internal",
+      "system": "General ledger",
+      "dataShelfLifeYears": 10,
+      "terminator": "server"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "ledger.harbor-financial.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-09-30T00:00:00Z",
+      "location": "ledger.harbor-financial.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "ledger.harbor-financial.example",
       "exposure": "internal"
     }
   ]

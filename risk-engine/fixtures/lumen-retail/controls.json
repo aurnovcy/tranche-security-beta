@@ -1,0 +1,72 @@
+{
+  "perimeter": {
+    "services": [
+      {
+        "host": "vpn.lumen-retail.example",
+        "port": 443,
+        "service": "SSL VPN",
+        "product": "Store manager access",
+        "mfa": true
+      },
+      {
+        "host": "shop.lumen-retail.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": true
+      },
+      {
+        "host": "checkout.lumen-retail.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": true
+      }
+    ],
+    "wafCoverage": {
+      "covered": 4,
+      "total": 4
+    }
+  },
+  "environments": [
+    {
+      "name": "Store systems",
+      "criticality": "medium",
+      "workloads": 400,
+      "segmented": 360
+    },
+    {
+      "name": "Cardholder data environment",
+      "criticality": "high",
+      "workloads": 30,
+      "segmented": 30
+    },
+    {
+      "name": "Backup vault",
+      "criticality": "high",
+      "workloads": 4,
+      "segmented": 4,
+      "isolation": "air-gapped",
+      "isolationRequired": true
+    }
+  ],
+  "infrastructure": [
+    {
+      "product": "Windows",
+      "version": "10",
+      "count": 250,
+      "environment": "Store systems",
+      "esuEnrolled": true
+    },
+    {
+      "product": "VMware vSphere",
+      "version": "7.0",
+      "count": 8,
+      "environment": "Store systems"
+    },
+    {
+      "product": "Windows Server",
+      "version": "2019",
+      "count": 12,
+      "environment": "Cardholder data environment"
+    }
+  ]
+}

@@ -1,8 +1,9 @@
-// Portfolio view for a PE owner: ledger, supplier concentration, shared components, breach scenario.
+// Portfolio view for a PE owner: ledger, supplier concentration, shared components, breach scenario,
+// Quantum Safe across the fund, and compensating controls with end-of-support platforms shared across portcos.
 // Usage: TranchePortfolio.mount(root, view, { orgName, onOpen(companyId) })
 // view comes from risk-engine/src/portfolio.mjs (portfolioView). Requires window.TrancheUI.
 (function () {
-  const { h, plural, bandTag, readinessBar, figure, table } = window.TrancheUI;
+  const { h, plural, bandTag, readinessBar, stackBar, figure, table, lifecycleTag, longDate } = window.TrancheUI;
 
   function thesis(v) {
     const top = v.suppliers[0];
@@ -21,18 +22,21 @@
   function mount(root, v, opts = {}) {
     const n = v.companyCount;
 
+    const open = (id, name) => h("button", { className: "linkbtn", type: "button", onclick: () => opts.onOpen && opts.onOpen(id) }, name);
     const ledger = table(
-      ["Portco", "Sector", "Risk", "Deps clean", "Endpoints ready", "Open fixes", "Top fix"],
+      ["Portco", "Sector", "Risk", "Deps clean", "Endpoints ready", "Quantum safe", "Exposure", "Open fixes", "Top fix"],
       v.ledger.map((l) => [
-        h("button", { className: "linkbtn", type: "button", onclick: () => opts.onOpen && opts.onOpen(l.id) }, l.name),
+        open(l.id, l.name),
         l.sector || "",
         h("span", null, h("strong", { className: "num", text: String(l.overall) }), " ", bandTag(l.band)),
         `${l.dependenciesReadyPct}%`,
         `${l.cryptoReadyPct}%`,
+        l.quantumSafePct === null ? "Not scanned" : `${l.quantumSafePct}%`,
+        l.exposure === null ? "No inventory" : l.exposure,
         l.openFixes,
-        l.topFix ?? "None",
+        h("span", { className: "topfix", text: l.topFix ?? "None" }),
       ]),
-      [3, 4, 5],
+      [3, 4, 5, 6, 7],
     );
 
     const bars = v.suppliers.slice(0, 8).map((s) => {
@@ -66,6 +70,30 @@
         ]))
       : h("p", { className: "muted", text: "No component appears at more than one portco." });
 
+    const q = v.quantum;
+    const quantumParts = [
+      { label: "Hybrid ML-KEM", n: q.protected, color: "--viz-teal" },
+      { label: "Classical, inside the margin", n: q.classical, color: "--viz-sand" },
+      { label: "Needs TLS 1.3 first", n: q.blocked, color: "--viz-amber" },
+      { label: "Exposed", n: q.exposed, color: "--viz-crimson" },
+    ];
+
+    const controls = v.controls.length
+      ? table(["Portco", "Exposure", "Perimeter", "Segmentation", "Isolation", "End of support", "Top finding"], v.controls.map((c) => [
+          open(c.id, c.name),
+          h("span", null, h("strong", { className: "num", text: String(c.exposure) }), " ", bandTag(c.band)),
+          c.perimeter, c.segmentation, c.isolation, c.legacy,
+          h("span", { className: "topfix", text: c.topFinding ?? "None" }),
+        ]), [2, 3, 4, 5])
+      : h("p", { className: "muted", text: "No portco has a network and infrastructure inventory yet." });
+
+    const legacyList = v.sharedLegacy.length
+      ? h("ul", { className: "bulletins" }, v.sharedLegacy.slice(0, 6).map((r) =>
+          h("li", null,
+            h("div", { className: "small" }, lifecycleTag(r.status), " ", h("strong", { text: r.label })),
+            h("div", { className: "small muted", text: `${r.companies.length} of ${n} portcos, ${plural(r.systems, "system", "systems")}. ${r.status === "ending-soon" ? "Support ends" : "Support ended"} ${longDate(r.endOfSupport)}. ${r.companies.map((c) => c.name).join(", ")}.` }))))
+      : h("p", { className: "muted", text: "No end-of-support platforms recorded." });
+
     root.replaceChildren(
       h("header", { className: "masthead embedded" },
         h("p", { className: "kicker", text: `Portfolio edition · ${opts.orgName ?? ""}` }),
@@ -87,11 +115,21 @@
           h("div", { className: "lead" }, h("h2", { text: "Supplier concentration" }),
             h("p", { className: "small muted", text: n >= 3 ? "Share of portcos that depend on each supplier. Red marks 50% or more." : "Fewer than three portcos, so concentration is shown as counts and not flagged." }),
             bars.length ? bars : h("p", { className: "muted", text: "No named suppliers recorded yet." })),
-          h("aside", { className: "briefing" }, h("h2", { text: "Crypto readiness across the fund" }),
-            h("p", { className: "small muted", text: `${v.crypto.endpoints} endpoints across ${plural(n, "portco", "portcos")}.` }),
+          h("aside", { className: "briefing" }, h("h2", { text: "Quantum Safe across the fund" }),
+            h("p", { className: "small muted", text: `${q.protected} of ${q.endpoints} endpoints across ${plural(n, "portco", "portcos")} use hybrid ML-KEM key exchange. ${plural(q.harvestNowDecryptLater, "endpoint carries", "endpoints carry")} data that must stay confidential past 2030.` }),
+            stackBar(quantumParts),
+            h("p", { className: "small muted", style: "margin-top: 16px", text: "TLS and certificate hygiene" }),
             readinessBar(v.crypto, v.crypto.endpoints)))),
       h("section", { className: "section" }, h("h2", { text: "Components shared across portcos" }),
-        h("p", { className: "small muted", text: "The same package and version at more than one portco. One fix playbook can cover all of them." }), shared));
+        h("p", { className: "small muted", text: "The same package and version at more than one portco. One fix playbook can cover all of them." }), shared),
+      h("section", { className: "section" },
+        h("div", { className: "editorial-grid" },
+          h("div", { className: "lead" }, h("h2", { text: "Compensating controls" }),
+            h("p", { className: "small muted", text: "Network exposure by portco, 0 to 100, where higher means more exposed. A low risk score with high exposure means a breach would spread further than the score suggests." }),
+            controls),
+          h("aside", { className: "briefing" }, h("h2", { text: "End-of-support platforms across portcos" }),
+            h("p", { className: "small muted", text: "The same platform leaving support at several portcos is one migration program and one extended-updates negotiation." }),
+            legacyList))));
   }
 
   window.TranchePortfolio = { mount };

@@ -131,6 +131,7 @@
     const software = h("input", { type: "file", accept: ".json,application/json" });
     const tls = h("input", { type: "file", accept: ".json,application/json" });
     const vulns = h("input", { type: "file", accept: ".json,application/json" });
+    const controlsFile = h("input", { type: "file", accept: ".json,application/json" });
     const error = h("p", { className: "form-error", role: "alert" });
     const ok = h("p", { className: "form-ok", role: "status" });
     const button = h("button", { className: "btn btn-primary", type: "submit" }, create ? "Add company" : "Save and score");
@@ -145,7 +146,8 @@
         h("div", null,
           field("Software: package-lock.json or SBOM", software, "An npm lockfile (version 2 or 3) or an SBOM with a components list."),
           field("Crypto: TLS scan", tls, "A tls-scan.json from the scan helper."),
-          field("Vulnerabilities (optional)", vulns, "Keyed by package URL. Without it the software score understates risk."))),
+          field("Vulnerabilities (optional)", vulns, "Keyed by package URL. Without it the software score understates risk."),
+          field("Network and infrastructure (optional)", controlsFile, "A controls.json with perimeter services, environments, and platforms. It fills Compensating Controls."))),
       button, error, ok);
 
     form.addEventListener("submit", async (event) => {
@@ -166,6 +168,7 @@
         }
         if (tls.files[0]) body.tlsScan = await readJsonFile(tls.files[0], "The TLS scan");
         if (vulns.files[0]) body.vulns = await readJsonFile(vulns.files[0], "The vulnerability file");
+        if (controlsFile.files[0]) body.controls = await readJsonFile(controlsFile.files[0], "The network and infrastructure file");
         if (JSON.stringify(body).length > 3_900_000) throw new Error("That upload is too large. The limit is 4 MB. Remove the vulnerability file or split the company.");
         const res = create ? await api("POST", "/api/companies", body) : await api("PUT", `/api/companies/${companyId}`, body);
         ok.textContent = "Saved. Scores are updated.";
@@ -197,12 +200,13 @@
     return h("section", { className: "section" },
       h("p", { className: "kicker", text: "Get started" }),
       h("h1", { text: `Set up ${co.assessment.name}` }),
-      h("p", { className: "standfirst", text: "Four steps give you a scored dossier. Your data stays in your workspace and is shown only to your signed-in users." }),
+      h("p", { className: "standfirst", text: "Four steps give you a scored dossier, and a fifth adds compensating controls. Your data stays in your workspace and is shown only to your signed-in users." }),
       stepList([
         { title: "Describe the company", text: "Name and sector were saved when you created the workspace. You can change them below.", done: true },
         { title: "Produce your software inputs", text: "Use your npm package-lock.json (npm 7 or later) or an SBOM with a components list. Optionally add a vulnerability file keyed by package URL.", done: cov.sbom },
         { title: "Produce your crypto inputs", text: "Run the scan helper on a machine that can reach your hosts. It records the TLS version, key, cipher, and certificate expiry each host presents.", command: SCAN_CMD, done: cov.cbom },
-        { title: "Review the dossier", text: "Open the Dossier tab for ranked fixes, supplier options, and crypto readiness.", done: cov.sbom && cov.cbom },
+        { title: "Describe your network (optional)", text: "Upload a controls.json listing internet-facing services, environments with their segmentation, and platforms with versions. Connectors such as Palo Alto Networks and VMware vCenter can supply it.", done: cov.controls },
+        { title: "Review the dossier", text: "Open the Dossier tab for ranked fixes, third-party risk, Quantum Safe, and compensating controls.", done: cov.sbom && cov.cbom },
       ]),
       h("h2", { className: "mt-24", text: "Add or update data" }),
       uploader({ create: false, companyId: "main", current: { name: co.assessment.name, sector: co.assessment.sector }, onDone: () => go({ name: "dossier" }) }),
@@ -233,7 +237,7 @@
           h("td", null, h("button", { className: "linkbtn", type: "button", onclick: () => go({ name: "dossier", id: c.id }) }, c.assessment.name)),
           h("td", { text: c.assessment.sector || "" }),
           h("td", { text: `${c.assessment.scores.overall} · ${c.assessment.scores.band}` }),
-          h("td", { text: [cov.sbom ? "software" : null, cov.cbom ? "crypto" : null, cov.vulns ? "vulnerabilities" : null].filter(Boolean).join(", ") || "none yet" }),
+          h("td", { text: [cov.sbom ? "software" : null, cov.cbom ? "crypto" : null, cov.vulns ? "vulnerabilities" : null, cov.controls ? "network" : null].filter(Boolean).join(", ") || "none yet" }),
           h("td", null, remove));
       }))));
   }
@@ -248,7 +252,7 @@
         { title: "Create your firm", text: "Done when you created this workspace.", done: true },
         { title: "Add your first portfolio company", text: "Enter its name and sector, then upload its lockfile or SBOM and a TLS scan. Run the scan helper for the crypto inputs.", command: SCAN_CMD, done: n > 0 },
         { title: "Add the rest of the portfolio", text: "Concentration needs at least three companies. Shared components appear when two companies use the same package version.", done: n >= 3 },
-        { title: "Read the portfolio view", text: "The ledger, supplier concentration, and breach scenario update as you add companies.", done: n > 0 },
+        { title: "Read the portfolio view", text: "The ledger, supplier concentration, breach scenario, Quantum Safe, and compensating controls update as you add companies.", done: n > 0 },
       ]),
       h("h2", { className: "mt-24", text: "Add a company" }),
       uploader({ create: true, onDone: () => go({ name: "portfolio" }) }),
@@ -288,8 +292,9 @@
       companies: details.map((d) => ({ assessment: d.assessment, sbom: d.sbom, cbom: d.cbom, coverage: d.coverage })),
     }, {
       embedded: true,
+      audience: isPe ? "portco" : "company",
       sourceNote: state.me.demo
-        ? "Fictional companies and suppliers. Vulnerability IDs are placeholders, not CVEs. Scores are as of November 29, 2026."
+        ? `${isPe ? "Fictional companies" : "A fictional company"}, suppliers, and hosts. Vulnerability IDs are placeholders, not CVEs. Scores are as of November 29, 2026.`
         : `Scores use the data you uploaded and today's date. Generated ${new Date(first.generatedAt).toLocaleDateString()}.`,
     });
     return h("div", null,

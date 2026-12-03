@@ -1,0 +1,91 @@
+{
+  "perimeter": {
+    "services": [
+      {
+        "host": "198.51.100.40",
+        "port": 3389,
+        "service": "RDP",
+        "product": "Clinic admin server"
+      },
+      {
+        "host": "vpn.acme-health.example",
+        "port": 443,
+        "service": "SSL VPN",
+        "product": "Remote clinician access",
+        "mfa": true
+      },
+      {
+        "host": "portal.acme-health.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": true
+      },
+      {
+        "host": "api.acme-health.example",
+        "port": 443,
+        "service": "HTTPS",
+        "behindWaf": false
+      }
+    ],
+    "wafCoverage": {
+      "covered": 3,
+      "total": 5
+    }
+  },
+  "environments": [
+    {
+      "name": "Clinical systems",
+      "criticality": "high",
+      "workloads": 120,
+      "segmented": 40
+    },
+    {
+      "name": "Corporate network",
+      "criticality": "medium",
+      "workloads": 300,
+      "flat": true
+    },
+    {
+      "name": "Backup vault",
+      "criticality": "high",
+      "workloads": 6,
+      "segmented": 6,
+      "isolation": "logically-isolated",
+      "isolationRequired": true
+    }
+  ],
+  "infrastructure": [
+    {
+      "product": "Windows Server",
+      "version": "2016",
+      "count": 18,
+      "environment": "Clinical systems"
+    },
+    {
+      "product": "Windows Server",
+      "version": "2012 R2",
+      "count": 3,
+      "environment": "Clinical systems",
+      "esuEnrolled": true
+    },
+    {
+      "product": "SQL Server",
+      "version": "2014",
+      "count": 2,
+      "environment": "Clinical systems",
+      "esuEnrolled": true
+    },
+    {
+      "product": "VMware vSphere",
+      "version": "7.0",
+      "count": 6,
+      "environment": "Clinical systems"
+    },
+    {
+      "product": "Windows Server",
+      "version": "2022",
+      "count": 24,
+      "environment": "Corporate network"
+    }
+  ]
+}

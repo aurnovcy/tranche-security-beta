@@ -10,6 +10,8 @@ import { CONNECTORS } from "../../customer-agents/connectors/registry.mjs";
 import { assess, sbomFromPackageLock, cbomFromTlsScan } from "./core.mjs";
 
 export * from "./core.mjs";
+export * from "./quantum.mjs";
+export * from "./controls.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..", "..");
@@ -26,7 +28,9 @@ export function loadCompany(dir) {
     : sbomFromPackageLock(read("package-lock.json"), meta);
   const cbom = cbomFromTlsScan(read("tls-scan.json"));
   const vulns = read("vulns.json");
-  return { meta, sbom, cbom, vulns };
+  // Optional network and infrastructure inventory for the Compensating Controls view.
+  const controls = existsSync(join(dir, "controls.json")) ? read("controls.json") : null;
+  return { meta, sbom, cbom, vulns, controls };
 }
 
 export function runAll(inputsDir, now = new Date()) {
@@ -39,7 +43,18 @@ export function runAll(inputsDir, now = new Date()) {
     });
 }
 
-export function writeOutputs(companies, now, dashboardFile) {
+export const FUND_DIR = join(ROOT, "risk-engine", "fixtures");
+export const DEMO_COMPANY_DIR = join(ROOT, "risk-engine", "demo-company");
+
+/**
+ * The companies the local company dashboard shows. With the built-in fund inputs it shows the standalone demo
+ * company (Contoso) on its own, so the company view is a single-company view. With any other inputs it shows those.
+ */
+export function dashboardCompanies(inputsDir, companies, now) {
+  return resolve(inputsDir) === resolve(FUND_DIR) ? runAll(DEMO_COMPANY_DIR, now) : companies;
+}
+
+export function writeOutputs(companies, now, dashboardFile, dashboardList = companies) {
   const outDir = join(ROOT, "risk-engine", "out");
   for (const c of companies) {
     const dir = join(outDir, c.meta.id);
@@ -51,7 +66,7 @@ export function writeOutputs(companies, now, dashboardFile) {
   const payload = {
     generatedAt: now.toISOString(),
     connectors: CONNECTORS,
-    companies: companies.map((c) => ({ assessment: c.assessment, sbom: c.sbom, cbom: c.cbom })),
+    companies: dashboardList.map((c) => ({ assessment: c.assessment, sbom: c.sbom, cbom: c.cbom })),
   };
   writeFileSync(dashboardFile, "window.TRANCHE_DATA = " + JSON.stringify(payload, null, 2) + ";\n");
 }
@@ -63,7 +78,7 @@ function main() {
   const now = nowArg ? new Date(nowArg) : new Date();
 
   const companies = runAll(inputsDir, now);
-  writeOutputs(companies, now, dashboardFile);
+  writeOutputs(companies, now, dashboardFile, dashboardCompanies(inputsDir, companies, now));
 
   for (const c of companies) {
     const a = c.assessment;

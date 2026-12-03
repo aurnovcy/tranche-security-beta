@@ -5,12 +5,12 @@
 //
 // Two modes:
 //   Demo-only (default, no DATA binding): nothing to configure. The two demo accounts sign in with the
-//     fixed password in demo.mjs. No storage, no password hashing, so it runs on Cloudflare's Free plan.
+//     fixed passwords in demo.mjs. No storage, no password hashing, so it runs on Cloudflare's Free plan.
 //   Full (DATA bound): accounts and workspaces are stored in KV and passwords are hashed with PBKDF2,
 //     which needs the Paid plan. Also set these secrets:
 //       DATA            KV namespace: accounts, workspaces, login rate limits
 //       SESSION_SECRET  at least 32 random characters, signs session cookies
-//       DEMO_PASSWORD   optional, replaces the fixed demo password
+//       DEMO_PASSWORD   optional, replaces the fixed demo passwords
 //       SIGNUP_CODE     invite code for creating a workspace. Unset = signup off
 
 import { assess } from "../../risk-engine/src/core.mjs";
@@ -20,7 +20,7 @@ import {
   SESSION_SECONDS, SESSION_COOKIE, clearCookie, hashPassword, readCookie, safeEqualStrings,
   sessionCookie, signToken, verifyPassword, verifyToken,
 } from "./auth.mjs";
-import { DEFAULT_DEMO_PASSWORD, DEMO_ACCOUNTS, DEMO_AS_OF, DEMO_ONLY_SESSION_SECRET, GUIDANCE, demoRecords } from "./demo.mjs";
+import { DEMO_ACCOUNTS, DEMO_AS_OF, DEMO_ONLY_SESSION_SECRET, GUIDANCE, demoPassword, demoRecords } from "./demo.mjs";
 import { ValidationError, LIMITS, applyUpdate } from "./validate.mjs";
 
 const MAX_BODY = 4_000_000;
@@ -130,12 +130,14 @@ function companyView(id, rec, now) {
     sbom: rec.sbom,
     cbom: rec.cbom,
     vulns: rec.vulns ?? {},
+    controls: rec.controls ?? null,
     now,
   });
   const coverage = {
     sbom: rec.sbom.components.length > 0,
     cbom: rec.cbom.cryptoAssets.length > 0,
     vulns: Object.keys(rec.vulns ?? {}).length > 0,
+    controls: Boolean(assessment.controls),
   };
   return { id, assessment, sbom: rec.sbom, cbom: rec.cbom, coverage };
 }
@@ -174,7 +176,7 @@ async function handleLogin(request, env, url) {
   if (email && password && password.length <= 200) {
     const demo = DEMO_ACCOUNTS[email];
     if (demo) {
-      if (await safeEqualStrings(password, env.DEMO_PASSWORD || DEFAULT_DEMO_PASSWORD)) identity = { sub: email, role: demo.role, org: "demo" };
+      if (await safeEqualStrings(password, demoPassword(email, env))) identity = { sub: email, role: demo.role, org: "demo" };
     } else if (!demoOnly(env)) {
       const user = await getUser(env, email);
       // Hash even when the account does not exist, so response time does not reveal which emails are registered.
@@ -211,7 +213,7 @@ async function handleSignup(request, env, url) {
   const password = typeof body.password === "string" ? body.password : "";
   const kind = body.kind === "pe" ? "pe" : body.kind === "company" ? "company" : null;
   const orgName = typeof body.orgName === "string" ? body.orgName.trim().slice(0, 80) : "";
-  if (!EMAIL.test(email) || email.endsWith("@demo.tranche.example")) return fail(400, "Enter a valid work email.");
+  if (!EMAIL.test(email) || email.endsWith("@demo.tranche.example") || DEMO_ACCOUNTS[email]) return fail(400, "Enter a valid work email.");
   if (password.length < MIN_PASSWORD || password.length > 200) return fail(400, `Use a password of at least ${MIN_PASSWORD} characters.`);
   if (!kind) return fail(400, "Choose a company or a private equity firm.");
   if (orgName.length < 2) return fail(400, kind === "pe" ? "Enter your firm's name." : "Enter your company's name.");
@@ -315,8 +317,10 @@ async function handleApi(request, env, url, session) {
   const method = request.method;
 
   if (path === "/api/health" && method === "GET") {
-    // The login page reads this to hide workspace creation in demo-only mode and to show the demo password.
-    return json({ ok: true, mode: demoOnly(env) ? "demo-only" : "full", demoPassword: env.DEMO_PASSWORD ? null : DEFAULT_DEMO_PASSWORD });
+    // The login page reads this to hide workspace creation in demo-only mode and to show the demo passwords.
+    // They are shown only while they are the public defaults, never when a DEMO_PASSWORD secret is set.
+    const demoPasswords = env.DEMO_PASSWORD ? null : Object.fromEntries(Object.entries(DEMO_ACCOUNTS).map(([email, a]) => [email, a.password]));
+    return json({ ok: true, mode: demoOnly(env) ? "demo-only" : "full", demoPasswords });
   }
 
   if (method !== "GET" && method !== "HEAD" && !sameOrigin(request, url)) return fail(403, "Cross-site requests are not allowed.");

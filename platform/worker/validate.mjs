@@ -11,7 +11,10 @@ export class ValidationError extends Error {
   }
 }
 
-export const LIMITS = { components: 10_000, endpoints: 500, vulns: 10_000, listed: 2_000, companies: 50 };
+export const LIMITS = { components: 10_000, endpoints: 500, vulns: 10_000, listed: 2_000, companies: 50, services: 500, environments: 100, infrastructure: 500 };
+const TERMINATORS = new Set(["cdn", "load-balancer", "server", "appliance", "mainframe", "partner"]);
+const ISOLATION = new Set(["air-gapped", "logically-isolated", "connected"]);
+const CRITICALITY = new Set(["high", "medium", "low"]);
 const SEVERITIES = new Set(["critical", "high", "medium", "low"]);
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -114,6 +117,11 @@ function parseTlsScan(scan) {
       keyBits: bits,
       notAfter,
       cipherAlgorithms: strList(e.cipherAlgorithms, "cipherAlgorithms").map((c) => c.slice(0, 40)),
+      // Optional Quantum Safe context. The scan helper records keyExchange; the rest is added by hand.
+      keyExchange: typeof e.keyExchange === "string" && e.keyExchange.trim() ? e.keyExchange.trim().slice(0, 40) : undefined,
+      system: typeof e.system === "string" && e.system.trim() ? e.system.trim().slice(0, 80) : undefined,
+      dataShelfLifeYears: Number.isFinite(e.dataShelfLifeYears) && e.dataShelfLifeYears >= 0 && e.dataShelfLifeYears <= 100 ? e.dataShelfLifeYears : undefined,
+      terminator: TERMINATORS.has(e.terminator) ? e.terminator : undefined,
     });
   }
   return cbomFromTlsScan({ endpoints });
@@ -138,6 +146,62 @@ function parseVulns(vulns) {
   return out;
 }
 
+const count = (v, max) => (Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), max) : 0);
+const txt = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+const isoDay = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) && !Number.isNaN(Date.parse(v)) ? v.slice(0, 10) : undefined);
+
+/** Network and infrastructure inventory for the Compensating Controls view. */
+function parseControls(c) {
+  if (!isObj(c)) throw new ValidationError("The network and infrastructure file must be a JSON object.");
+  const list = (v, label, max) => {
+    if (v === undefined || v === null) return [];
+    if (!Array.isArray(v)) throw new ValidationError(`${label} must be a list.`);
+    if (v.length > max) throw new ValidationError(`${label} has more than ${max} entries.`);
+    return v.filter(isObj);
+  };
+  const p = isObj(c.perimeter) ? c.perimeter : {};
+  const services = list(p.services, "perimeter.services", LIMITS.services)
+    .map((s) => ({
+      host: txt(s.host, 253),
+      port: Number.isInteger(s.port) && s.port > 0 && s.port < 65536 ? s.port : null,
+      service: txt(s.service, 40),
+      product: txt(s.product, 80) ?? undefined,
+      mfa: s.mfa === true ? true : undefined,
+      behindWaf: s.behindWaf === true ? true : undefined,
+      supported: s.supported === false ? false : undefined,
+    }))
+    .filter((s) => s.host && s.service);
+  const waf = isObj(p.wafCoverage) && count(p.wafCoverage.total, 100_000) > 0
+    ? { covered: Math.min(count(p.wafCoverage.covered, 100_000), count(p.wafCoverage.total, 100_000)), total: count(p.wafCoverage.total, 100_000) }
+    : undefined;
+  const environments = list(c.environments, "environments", LIMITS.environments)
+    .map((e) => ({
+      name: txt(e.name, 80),
+      criticality: CRITICALITY.has(e.criticality) ? e.criticality : "medium",
+      workloads: count(e.workloads, 1_000_000),
+      segmented: count(e.segmented, 1_000_000),
+      flat: e.flat === true ? true : undefined,
+      isolation: ISOLATION.has(e.isolation) ? e.isolation : undefined,
+      isolationRequired: e.isolationRequired === true ? true : undefined,
+    }))
+    .filter((e) => e.name);
+  const infrastructure = list(c.infrastructure, "infrastructure", LIMITS.infrastructure)
+    .map((a) => ({
+      product: txt(a.product, 60),
+      version: txt(String(a.version ?? ""), 30),
+      count: Math.max(1, count(a.count, 1_000_000)),
+      environment: txt(a.environment, 80) ?? undefined,
+      internetFacing: a.internetFacing === true ? true : undefined,
+      esuEnrolled: a.esuEnrolled === true ? true : undefined,
+      endOfSupport: isoDay(a.endOfSupport),
+    }))
+    .filter((a) => a.product && a.version);
+  if (!services.length && !environments.length && !infrastructure.length) {
+    throw new ValidationError("The network and infrastructure file has no perimeter services, environments, or infrastructure.");
+  }
+  return { perimeter: { services, wafCoverage: waf }, environments, infrastructure };
+}
+
 /** Re-applies the supplier and internet-facing lists to components that already exist. */
 function reapplyMeta(sbom, meta, recomputeExposure) {
   const exposed = new Set(meta.internetFacing);
@@ -150,16 +214,16 @@ function reapplyMeta(sbom, meta, recomputeExposure) {
   };
 }
 
-const empty = () => ({ sbom: { components: [] }, cbom: { cryptoAssets: [] }, vulns: {} });
+const empty = () => ({ sbom: { components: [] }, cbom: { cryptoAssets: [] }, vulns: {}, controls: null });
 
 /**
  * Applies an update body to an existing record (or a blank one) and returns the new record.
- * Body fields, all optional: meta, packageLock, sbom, tlsScan, vulns.
+ * Body fields, all optional: meta, packageLock, sbom, tlsScan, vulns, controls.
  */
 export function applyUpdate(body, existing = null) {
   if (!isObj(body)) throw new ValidationError("Send a JSON object.");
-  const known = ["meta", "packageLock", "sbom", "tlsScan", "vulns"];
-  if (!known.some((k) => body[k] !== undefined)) throw new ValidationError("Nothing to update. Send meta, a lockfile or SBOM, a TLS scan, or vulnerability data.");
+  const known = ["meta", "packageLock", "sbom", "tlsScan", "vulns", "controls"];
+  if (!known.some((k) => body[k] !== undefined)) throw new ValidationError("Nothing to update. Send meta, a lockfile or SBOM, a TLS scan, vulnerability data, or a network and infrastructure inventory.");
   if (body.packageLock !== undefined && body.sbom !== undefined) throw new ValidationError("Send a lockfile or an SBOM, not both.");
 
   const base = existing ?? empty();
@@ -176,6 +240,7 @@ export function applyUpdate(body, existing = null) {
     sbom,
     cbom: body.tlsScan !== undefined ? parseTlsScan(body.tlsScan) : base.cbom,
     vulns: body.vulns !== undefined ? parseVulns(body.vulns) : base.vulns,
+    controls: body.controls !== undefined ? parseControls(body.controls) : base.controls ?? null,
     updatedAt: new Date().toISOString(),
   };
 }

@@ -5,6 +5,15 @@
       "algorithm": "TLS",
       "version": "1.3",
       "location": "track.northwind-logistics.example",
+      "exposure": "internet",
+      "system": "Shipment tracking",
+      "dataShelfLifeYears": 1,
+      "terminator": "cdn"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519MLKEM768",
+      "location": "track.northwind-logistics.example",
       "exposure": "internet"
     },
     {
@@ -26,6 +35,15 @@
       "algorithm": "TLS",
       "version": "1.2",
       "location": "ops.northwind-logistics.example",
+      "exposure": "internal",
+      "system": "Warehouse operations",
+      "dataShelfLifeYears": 5,
+      "terminator": "server"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "ECDHE-P256",
+      "location": "ops.northwind-logistics.example",
       "exposure": "internal"
     },
     {
@@ -41,6 +59,66 @@
       "algorithm": "AES-128-CBC",
       "location": "ops.northwind-logistics.example",
       "exposure": "internal"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "portal.northwind-logistics.example",
+      "exposure": "internet",
+      "system": "Customer shipping portal",
+      "dataShelfLifeYears": 3,
+      "terminator": "load-balancer"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "portal.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-06-12T00:00:00Z",
+      "location": "portal.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "portal.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.2",
+      "location": "edi.northwind-logistics.example",
+      "exposure": "internet",
+      "system": "EDI exchange with carriers",
+      "dataShelfLifeYears": 7,
+      "terminator": "partner"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "RSA",
+      "location": "edi.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 2048,
+      "expiresAt": "2027-04-04T00:00:00Z",
+      "location": "edi.northwind-logistics.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "edi.northwind-logistics.example",
+      "exposure": "internet"
     }
   ]
 }

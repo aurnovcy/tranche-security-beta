@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runAll, writeOutputs, ROOT } from "../risk-engine/src/assess.mjs";
+import { dashboardCompanies, runAll, writeOutputs, ROOT } from "../risk-engine/src/assess.mjs";
 import { buildAlerts } from "./tprm.mjs";
 
 const OUT = join(ROOT, "customer-agents", "out");
@@ -75,7 +75,7 @@ function main() {
   const previous = new Map(companies.map((c) => [c.meta.id, readPrevious(c.meta.id)]));
   const changes = companies.map((c) => diffAssessments(previous.get(c.meta.id), c.assessment));
 
-  writeOutputs(companies, now, join(ROOT, "company-dashboard", "data.js"));
+  writeOutputs(companies, now, join(ROOT, "company-dashboard", "data.js"), dashboardCompanies(inputsDir, companies, now));
 
   const network = JSON.parse(readFileSync(tprmFile, "utf8"));
   const statusFile = join(ROOT, "customer-agents", "fixtures", "vendor-status.json");

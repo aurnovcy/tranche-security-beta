@@ -52,7 +52,7 @@
     });
   }
 
-  // Demo-only mode has no workspaces. The server also tells us the demo password when it is the public default.
+  // Demo-only mode has no workspaces. The server also lists the demo passwords while they are the public defaults.
   fetch("/api/health", { credentials: "same-origin" })
     .then((r) => r.json())
     .then((info) => {
@@ -60,14 +60,21 @@
         tabSignup.hidden = true;
         showTab("signin");
       }
-      if (!info.demoPassword) return;
-      $("#demo-password").hidden = false;
-      $("#demo-password-value").textContent = info.demoPassword;
+      const passwords = info.demoPasswords;
+      if (!passwords) return;
+      for (const line of document.querySelectorAll("[data-password-for]")) {
+        const pw = passwords[line.dataset.passwordFor];
+        if (!pw) continue;
+        line.querySelector("strong").textContent = pw;
+        line.hidden = false;
+      }
       for (const btn of document.querySelectorAll(".demo-fill")) {
+        const pw = passwords[btn.dataset.email];
+        if (!pw) continue;
         btn.hidden = false;
         btn.addEventListener("click", () => {
           signin.elements.email.value = btn.dataset.email;
-          signin.elements.password.value = info.demoPassword;
+          signin.elements.password.value = pw;
           showTab("signin");
           signin.elements.password.focus();
         });

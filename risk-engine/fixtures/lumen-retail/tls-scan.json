@@ -1,10 +1,79 @@
 {
   "endpoints": [
-    { "host": "shop.lumen-retail.example", "internetFacing": true, "version": "1.3",
-      "keyAlgorithm": "ECDSA", "keyBits": 256, "notAfter": "2027-08-01T00:00:00Z",
-      "cipherAlgorithms": ["AES-256-GCM"] },
-    { "host": "checkout.lumen-retail.example", "internetFacing": true, "version": "1.3",
-      "keyAlgorithm": "ECDSA", "keyBits": 256, "notAfter": "2027-08-01T00:00:00Z",
-      "cipherAlgorithms": ["AES-256-GCM"] }
+    {
+      "host": "shop.lumen-retail.example",
+      "internetFacing": true,
+      "version": "1.3",
+      "keyExchange": "X25519MLKEM768",
+      "keyAlgorithm": "ECDSA",
+      "keyBits": 256,
+      "notAfter": "2027-08-01T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Online store",
+      "dataShelfLifeYears": 2,
+      "terminator": "cdn"
+    },
+    {
+      "host": "checkout.lumen-retail.example",
+      "internetFacing": true,
+      "version": "1.3",
+      "keyExchange": "X25519",
+      "keyAlgorithm": "ECDSA",
+      "keyBits": 256,
+      "notAfter": "2027-08-01T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Checkout",
+      "dataShelfLifeYears": 3,
+      "terminator": "load-balancer"
+    },
+    {
+      "host": "api.lumen-retail.example",
+      "internetFacing": true,
+      "version": "1.3",
+      "keyExchange": "X25519MLKEM768",
+      "keyAlgorithm": "ECDSA",
+      "keyBits": 256,
+      "notAfter": "2027-07-10T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Mobile app API",
+      "dataShelfLifeYears": 2,
+      "terminator": "cdn"
+    },
+    {
+      "host": "loyalty.lumen-retail.example",
+      "internetFacing": true,
+      "version": "1.3",
+      "keyExchange": "X25519",
+      "keyAlgorithm": "ECDSA",
+      "keyBits": 256,
+      "notAfter": "2027-05-25T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Loyalty program",
+      "dataShelfLifeYears": 5,
+      "terminator": "load-balancer"
+    },
+    {
+      "host": "pos-gateway.lumen-retail.example",
+      "internetFacing": false,
+      "version": "1.2",
+      "keyExchange": "ECDHE-P256",
+      "keyAlgorithm": "RSA",
+      "keyBits": 2048,
+      "notAfter": "2027-03-31T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Store point-of-sale gateway",
+      "dataShelfLifeYears": 3,
+      "terminator": "appliance"
+    }
   ]
 }

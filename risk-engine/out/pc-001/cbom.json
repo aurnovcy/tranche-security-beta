@@ -5,6 +5,15 @@
       "algorithm": "TLS",
       "version": "1.2",
       "location": "portal.acme-health.example",
+      "exposure": "internet",
+      "system": "Patient portal",
+      "dataShelfLifeYears": 25,
+      "terminator": "load-balancer"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "ECDHE-P256",
+      "location": "portal.acme-health.example",
       "exposure": "internet"
     },
     {
@@ -25,6 +34,15 @@
       "kind": "protocol",
       "algorithm": "TLS",
       "version": "1.0",
+      "location": "api.acme-health.example",
+      "exposure": "internet",
+      "system": "Partner claims API",
+      "dataShelfLifeYears": 10,
+      "terminator": "server"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "RSA",
       "location": "api.acme-health.example",
       "exposure": "internet"
     },
@@ -47,6 +65,15 @@
       "algorithm": "TLS",
       "version": "1.3",
       "location": "internal.acme-health.example",
+      "exposure": "internal",
+      "system": "Staff intranet",
+      "dataShelfLifeYears": 3,
+      "terminator": "server"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "internal.acme-health.example",
       "exposure": "internal"
     },
     {
@@ -61,6 +88,126 @@
       "kind": "cipher",
       "algorithm": "AES-128-GCM",
       "location": "internal.acme-health.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "records.acme-health.example",
+      "exposure": "internet",
+      "system": "Medical records release",
+      "dataShelfLifeYears": 25,
+      "terminator": "load-balancer"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "records.acme-health.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-09-01T00:00:00Z",
+      "location": "records.acme-health.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "records.acme-health.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "telehealth.acme-health.example",
+      "exposure": "internet",
+      "system": "Telehealth visits",
+      "dataShelfLifeYears": 10,
+      "terminator": "cdn"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519MLKEM768",
+      "location": "telehealth.acme-health.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-07-15T00:00:00Z",
+      "location": "telehealth.acme-health.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "telehealth.acme-health.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.2",
+      "location": "ehr-gateway.acme-health.example",
+      "exposure": "internal",
+      "system": "EHR integration gateway",
+      "dataShelfLifeYears": 25,
+      "terminator": "appliance"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "ECDHE-P256",
+      "location": "ehr-gateway.acme-health.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 2048,
+      "expiresAt": "2027-04-30T00:00:00Z",
+      "location": "ehr-gateway.acme-health.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "ehr-gateway.acme-health.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "billing.acme-health.example",
+      "exposure": "internal",
+      "system": "Billing and claims",
+      "dataShelfLifeYears": 7,
+      "terminator": "server"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "billing.acme-health.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 3072,
+      "expiresAt": "2027-10-01T00:00:00Z",
+      "location": "billing.acme-health.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "billing.acme-health.example",
       "exposure": "internal"
     }
   ]

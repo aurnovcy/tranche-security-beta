@@ -18,9 +18,9 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)));
 build();
 const { default: worker } = await import("./worker/index.mjs");
 const { MemoryKV } = await import("./dev/memory-kv.mjs");
-const { DEFAULT_DEMO_PASSWORD } = await import("./worker/demo.mjs");
+const { DEMO_ACCOUNTS } = await import("./worker/demo.mjs");
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".png": "image/png" };
 const generated = [];
 const pick = (name, make) => {
   if (process.env[name]) return process.env[name];
@@ -79,14 +79,13 @@ createServer(async (req, res) => {
   }
 }).listen(port, () => {
   console.log(`Tranche Security running at http://localhost:${port}`);
-  if (!fullMode) {
-    console.log(`\nDemo-only mode. Password for both demo accounts: ${DEFAULT_DEMO_PASSWORD}`);
-  } else if (generated.length) {
+  if (!fullMode) console.log("\nDemo-only mode.");
+  else if (generated.length) {
     console.log("\nNo secrets were set, so these were generated for this run:");
     for (const [k, v] of generated) console.log(`  ${k} = ${v}`);
   }
+  // In full mode a DEMO_PASSWORD (set or generated above) replaces these passwords.
   console.log("\nDemo accounts:");
-  console.log("  demo-company@demo.tranche.example");
-  console.log("  demo-pe@demo.tranche.example");
+  for (const [email, a] of Object.entries(DEMO_ACCOUNTS)) console.log(`  ${email}${fullMode ? "" : ` / ${a.password}`}  (${a.role === "demo-pe" ? "private equity view" : "company view"})`);
   if (fullMode) console.log("Create a workspace on the sign-in page with the SIGNUP_CODE above.");
 });

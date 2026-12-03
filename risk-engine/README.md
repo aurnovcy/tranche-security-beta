@@ -5,9 +5,12 @@ Owned by a teammate. Outputs a `Portfolio` JSON in the format in `../docs/data-c
 ## Customer-view additions (proposal v0.2)
 `src/assess.mjs` builds a software bill of materials (SBOM) and a cryptographic bill of materials (CBOM) for each company, scores them, and ranks the fixes by how much each one lowers the overall score.
 
-- `fixtures/<company>/`: inputs. `package-lock.json`, `tls-scan.json`, `vulns.json`, `meta.json`. Companies are fictional.
+- `fixtures/<company>/`: inputs for the four-company demo fund. `package-lock.json`, `tls-scan.json`, `vulns.json`, `meta.json`, and an optional `controls.json`. Companies are fictional.
+- `demo-company/contoso/`: the standalone company demo, kept apart so it never appears in a portfolio view. It feeds `company-dashboard/data.js` and the platform's company demo.
 - `out/<companyId>/`: generated `sbom.json`, `cbom.json`, and `assessment.json`.
-- `test/assess.test.mjs`: tests for the scoring.
+- `src/quantum.mjs`: Quantum Safe. Per-endpoint post-quantum status, harvest-now-decrypt-later exposure, migration waves, and the timeline.
+- `src/controls.mjs`: Compensating Controls. Perimeter exposure, micro-segmentation, isolation (air-gapping) of recovery systems, and end-of-support infrastructure, with a lifecycle table of published vendor dates.
+- `test/assess.test.mjs`, `test/core.test.mjs`, `test/readiness.test.mjs`, `test/quantum-controls.test.mjs`: tests.
 
 Run from the repo root (Node 18+, no npm install):
 ```
@@ -22,3 +25,9 @@ node --test risk-engine/test/assess.test.mjs
 - Each fix's `scoreReduction` is the exact drop in the overall score if that fix is completed. The ranking uses `priority = scoreReduction ÷ effort`.
 
 The weights and point values are starting points for the team to debate. See `docs/data-contract.md` proposal v0.2.
+
+### Quantum Safe and Compensating Controls
+Both are planning views. They do not change the overall risk score.
+
+- **Quantum Safe** sorts each endpoint into: already on hybrid ML-KEM key exchange (FIPS 203), classical but inside the margin, needs TLS 1.3 first, or exposed now. An endpoint is exposed when the years it takes to migrate plus the years its data must stay confidential run past the planning year, 2030 (NIST IR 8547). Optional fields in `tls-scan.json` improve it: `keyExchange`, `system`, `dataShelfLifeYears`, and `terminator` (`cdn`, `load-balancer`, `server`, `appliance`, `mainframe`, `partner`).
+- **Compensating Controls** reads an optional `controls.json` with `perimeter.services`, `perimeter.wafCoverage`, `environments` (workloads, segmented, `flat`, `isolation`), and `infrastructure` (product, version, count). Exposure is 0 to 100, higher is more exposed: 30% perimeter, 25% micro-segmentation, 20% isolation, 25% end-of-support infrastructure.

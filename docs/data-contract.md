@@ -164,3 +164,32 @@ Open questions for the adapter:
 - Should `Finding.cve` be renamed to a neutral `key` (CVE or purl) in v0.3, instead of overloading it?
 - Should `Portfolio` carry a `fund` per company so the dashboard can filter by fund?
 - Severity thresholds above are a first pass. Should the engine emit severity itself so all three pieces agree?
+
+
+## Proposal v0.3 addendum: Quantum Safe, Third Party Risk, Compensating Controls
+Proposed in this pull request. Existing fields do not change. Everything below is added.
+
+### Renamed views (no field changes)
+- "Crypto readiness" is now **Quantum Safe**. `CompanyAssessment.crypto` keeps its shape and still feeds the TLS and certificate hygiene section.
+- "Dependencies" is now **Third Party Risk**. `dependencies` and `vendors` keep their shape.
+
+### `CompanyAssessment.quantum` (new)
+`asOf`, `asOfYear`, `planningYear` (2030), `endpointCount`, `protected` (hybrid ML-KEM), `exposed`, `blocked` (needs TLS 1.3 first), `classical` (inside the margin), `harvestNowDecryptLater` (endpoints whose data must stay confidential past the planning year), `safePct`, `keyExchangeMix[]`, `signatureMix[]`, `waves[]` (`wave`, `label`, `window`, `count`, `endpoints[]`), `phases[]`, `milestones[]`, and `endpoints[]` (location, key exchange, TLS version, data shelf life, status, wave, next steps).
+
+### `CompanyAssessment.controls` (new, null when no inventory was supplied)
+`exposureScore` (0 to 100, higher is more exposed), `band`, `perimeter` (`score`, `services[]` with `severity`, `points`, `action`; WAF coverage), `segmentation` (`score`, `coveragePct`, `workloads`, `segmented`, `flatCount`), `isolation` (`score`, `required`, `airGapped`, `logical`, `connected`), `environments[]`, `legacy` (`score`, `assets[]` with `label`, `count`, `endOfSupport`, `esuThrough`, `status` of `supported`, `ending-soon`, `esu`, or `unsupported`), and `findings[]`. These scores do not change `scores.overall`.
+
+### New inputs
+- `controls.json` (optional): `perimeter.services[]` (`host`, `port`, `service`, `product`, `mfa`, `behindWaf`), `perimeter.wafCoverage` (`covered`, `total`), `environments[]` (`name`, `criticality`, `workloads`, `segmented`, `flat`, `isolation`, `isolationRequired`), `infrastructure[]` (`product`, `version`, `count`, `environment`, `internetFacing`, `esuEnrolled`, `endOfSupport`).
+- `tls-scan.json` endpoints gain optional `keyExchange`, `system`, `dataShelfLifeYears`, and `terminator`.
+- The CBOM gains `key-exchange` assets, and `protocol` assets can carry `system`, `dataShelfLifeYears`, and `terminator`.
+- The platform workspace `coverage` gains `controls` (boolean). `PUT /api/companies/:id` accepts a `controls` body.
+
+### Portfolio view (new fields)
+`quantum` (endpoint totals across the fund), `controls[]` (per-company exposure, perimeter, segmentation, isolation, legacy, and top finding), and `sharedLegacy[]` (platforms past or near end of support that several portcos run, such as Windows Server 2016 on January 12, 2027).
+
+### Connector catalog
+41 entries in 15 categories. New categories: Endpoint security, Network security, Exposure management, Zero trust and SSE, Micro-segmentation, Virtualization and platforms, Third-party risk ratings, Machine identity, and Backup and recovery.
+
+### Demo accounts
+The company demo (`info@contoso.com`) holds one company, `co-contoso`, and no portfolio. The PE demo holds `pc-001` to `pc-004`. Neither account can open the other's companies.

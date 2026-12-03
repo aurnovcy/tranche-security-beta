@@ -1,13 +1,95 @@
 {
   "endpoints": [
-    { "host": "online.harbor-financial.example", "internetFacing": true, "version": "1.2",
-      "keyAlgorithm": "RSA", "keyBits": 2048, "notAfter": "2027-02-10T00:00:00Z",
-      "cipherAlgorithms": ["AES-256-GCM", "AES-128-CBC"] },
-    { "host": "payments.harbor-financial.example", "internetFacing": true, "version": "1.3",
-      "keyAlgorithm": "ECDSA", "keyBits": 256, "notAfter": "2027-05-01T00:00:00Z",
-      "cipherAlgorithms": ["AES-256-GCM"] },
-    { "host": "batch.harbor-financial.example", "internetFacing": false, "version": "1.2",
-      "keyAlgorithm": "RSA", "keyBits": 2048, "notAfter": "2026-12-18T00:00:00Z",
-      "cipherAlgorithms": ["AES-256-GCM"] }
+    {
+      "host": "online.harbor-financial.example",
+      "internetFacing": true,
+      "version": "1.2",
+      "keyExchange": "ECDHE-P256",
+      "keyAlgorithm": "RSA",
+      "keyBits": 2048,
+      "notAfter": "2027-02-10T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM",
+        "AES-128-CBC"
+      ],
+      "system": "Online banking",
+      "dataShelfLifeYears": 10,
+      "terminator": "load-balancer"
+    },
+    {
+      "host": "payments.harbor-financial.example",
+      "internetFacing": true,
+      "version": "1.3",
+      "keyExchange": "X25519",
+      "keyAlgorithm": "ECDSA",
+      "keyBits": 256,
+      "notAfter": "2027-05-01T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Card payments API",
+      "dataShelfLifeYears": 7,
+      "terminator": "load-balancer"
+    },
+    {
+      "host": "batch.harbor-financial.example",
+      "internetFacing": false,
+      "version": "1.2",
+      "keyExchange": "ECDHE-P256",
+      "keyAlgorithm": "RSA",
+      "keyBits": 2048,
+      "notAfter": "2026-12-18T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Nightly settlement batch",
+      "dataShelfLifeYears": 10,
+      "terminator": "mainframe"
+    },
+    {
+      "host": "advisors.harbor-financial.example",
+      "internetFacing": true,
+      "version": "1.3",
+      "keyExchange": "X25519MLKEM768",
+      "keyAlgorithm": "ECDSA",
+      "keyBits": 256,
+      "notAfter": "2027-08-20T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Advisor portal",
+      "dataShelfLifeYears": 10,
+      "terminator": "cdn"
+    },
+    {
+      "host": "swift.harbor-financial.example",
+      "internetFacing": true,
+      "version": "1.2",
+      "keyExchange": "ECDHE-P384",
+      "keyAlgorithm": "RSA",
+      "keyBits": 3072,
+      "notAfter": "2027-06-30T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "Payments messaging gateway",
+      "dataShelfLifeYears": 10,
+      "terminator": "partner"
+    },
+    {
+      "host": "ledger.harbor-financial.example",
+      "internetFacing": false,
+      "version": "1.3",
+      "keyExchange": "X25519",
+      "keyAlgorithm": "ECDSA",
+      "keyBits": 256,
+      "notAfter": "2027-09-30T00:00:00Z",
+      "cipherAlgorithms": [
+        "AES-256-GCM"
+      ],
+      "system": "General ledger",
+      "dataShelfLifeYears": 10,
+      "terminator": "server"
+    }
   ]
 }

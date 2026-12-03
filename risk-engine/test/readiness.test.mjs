@@ -18,8 +18,10 @@ test("crypto readiness marks broken TLS and expired certificates as remediate", 
   assert.equal(byLoc["api.acme-health.example"].readiness, "remediate");
   assert.equal(byLoc["internal.acme-health.example"].readiness, "remediate"); // expired certificate
   assert.equal(byLoc["portal.acme-health.example"].readiness, "partial");     // TLS 1.2 only
-  assert.equal(r.endpointCount, 3);
-  assert.equal(r.readyPct, 0);
+  assert.equal(byLoc["telehealth.acme-health.example"].readiness, "ready");   // TLS 1.3, P-256, GCM
+  assert.equal(r.endpointCount, 7);
+  assert.equal(r.remediate, 2);
+  assert.equal(r.readyPct, Math.round((100 * r.ready) / r.endpointCount));
 });
 
 test("crypto readiness suggests post-quantum planning only for internet-facing key exchange", () => {
@@ -61,8 +63,9 @@ test("dependency readiness counts end-of-life packages as not ready", () => {
 
 test("assessment includes the new readiness views", () => {
   const a = assess({ ...loadCompany(fixture("acme-health")), now: NOW });
-  assert.ok(a.dependencies && a.vendors && a.crypto);
-  assert.equal(a.crypto.endpointCount, 3);
+  assert.ok(a.dependencies && a.vendors && a.crypto && a.quantum && a.controls);
+  assert.equal(a.crypto.endpointCount, 7);
+  assert.equal(a.quantum.endpointCount, a.crypto.endpointCount, "both views read the same CBOM");
 });
 
 test("parsePurl handles scoped npm packages", () => {
@@ -118,7 +121,12 @@ test("connector catalog: GitHub is code-ready, cloud and ITSM are planned, and n
   const byId = Object.fromEntries(CONNECTORS.map((c) => [c.id, c]));
   assert.equal(byId.github.status, "code-ready");
   for (const id of ["servicenow", "aws", "azure", "gcp"]) assert.equal(byId[id].status, "planned");
-  assert.ok(CONNECTORS.length >= 15, "the catalog covers code, ITSM, cloud, scanners, identity, and certificates");
+  assert.ok(CONNECTORS.length >= 41, "the catalog covers code, ITSM, cloud, scanners, identity, certificates, and the security and infrastructure stack");
+  for (const id of ["crowdstrike", "palo-alto-panos", "cortex-xpanse", "cloudflare-zero-trust", "zscaler", "illumio", "vmware-vcenter", "vmware-nsx", "azure-arc", "keyfactor"]) {
+    assert.ok(byId[id], `${id} is in the catalog`);
+  }
+  const SECTIONS = new Set(["Third Party Risk", "Quantum Safe", "Compensating Controls"]);
+  for (const c of CONNECTORS) assert.ok(c.feeds.length && c.feeds.every((f) => SECTIONS.has(f)), `${c.id} names the sections it feeds`);
   assert.equal(new Set(CONNECTORS.map((c) => c.id)).size, CONNECTORS.length, "connector ids are unique");
   for (const c of CONNECTORS) assert.ok(c.setup.length >= 3 && c.secrets.length >= 1 && c.provides.length >= 1, c.id);
   const text = JSON.stringify(CONNECTORS);

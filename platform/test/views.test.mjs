@@ -66,6 +66,7 @@ test("demo PE: guidance on sign-in, then the portfolio view, then a dossier", as
 
   const text = textOf(root);
   assert.match(text, /Demo · Portfolio view/);
+  assert.ok(!text.includes("Contoso"), "the company demo is not in the fund");
   assert.match(text, /Three of four portcos depend on one supplier/);
   assert.match(text, /3 of 4 portcos depend on OpenJS Foundation/);
   assert.match(text, /Supplier breach scenario/);
@@ -89,7 +90,7 @@ test("demo PE: guidance on sign-in, then the portfolio view, then a dossier", as
 
   // Open Acme's dossier from the ledger.
   await byText(rows[0], "button", "Acme Health").fire("click");
-  await until(() => textOf(root).includes("Acme Health: 55 of 100, high risk"));
+  await until(() => textOf(root).includes("Acme Health: 56 of 100, high risk"));
   assert.match(textOf(root), /Back to portfolio/);
   assert.match(textOf(root), /Upgrade axios to 0\.21\.4/);
   assertClean(root, "PE dossier");
@@ -97,29 +98,40 @@ test("demo PE: guidance on sign-in, then the portfolio view, then a dossier", as
   await until(() => textOf(root).includes("Portfolio ledger"));
 });
 
-test("demo company: dossier with a portco picker and all four tabs", async () => {
+test("demo company: Contoso on its own, with all five tabs and no portco picker", async () => {
   const env = makeEnv();
-  const { root } = await boot(env, await login(env, "demo-company@demo.tranche.example", "demo-pass-123"));
-  await until(() => textOf(root).includes("Acme Health: 55 of 100"));
-  assert.match(textOf(root), /Demo · Portco view/);
+  const { root } = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
+  await until(() => textOf(root).includes("Contoso: 67 of 100, high risk"));
+  assert.match(textOf(root), /Demo · Company view/);
+  assert.match(textOf(root), /Company dossier/);
+  assert.ok(!findAll(root, (n) => n.tag === "select").length, "a single company has no picker");
+  assert.ok(!textOf(root).includes("Acme Health"), "the fund's companies are not in the company demo");
 
-  for (const [tab, expected] of [["Dependencies", "Supplier resilience"], ["Crypto readiness", "Fleet readiness"], ["Connectors", "Connect data sources"]]) {
+  const tabs = [
+    ["Third Party Risk", "Supplier resilience"],
+    ["Quantum Safe", "Post-quantum readiness"],
+    ["Compensating Controls", "Network exposure"],
+    ["Connectors", "Connect data sources"],
+  ];
+  for (const [tab, expected] of tabs) {
     await byText(root, "button", tab).fire("click");
     const panel = findAll(root, (n) => n.tag === "section" && n.attrs.role === "tabpanel" && !n.hidden)[0];
     assert.match(textOf(panel), new RegExp(expected), tab);
   }
+  assert.ok(!findAll(root, (n) => n.tag === "button" && textOf(n) === "Dependencies").length, "Dependencies is now Third Party Risk");
+  assert.ok(!findAll(root, (n) => n.tag === "button" && textOf(n) === "Crypto readiness").length, "Crypto readiness is now Quantum Safe");
   assertClean(root, "company dossier");
-  const crypto = findAll(root, (n) => n.attrs?.id === "panel-crypto")[0];
-  assert.match(textOf(crypto), /2 endpoints need remediation/);
-  assert.match(textOf(crypto), /Modernization program/);
-  const connectors = findAll(root, (n) => n.attrs?.id === "panel-connectors")[0];
-  for (const name of ["GitHub", "GitLab", "ServiceNow", "Jira Service Management", "AWS", "Azure", "Google Cloud", "Snyk", "Okta", "Cloudflare", "Kubernetes", "DigiCert CertCentral"]) assert.match(textOf(connectors), new RegExp(name));
 
-  // Switch to the second company.
-  const picker = findAll(root, (n) => n.tag === "select")[0];
-  picker.value = "1";
-  await picker.fire("change");
-  assert.match(textOf(root), /Northwind Logistics: 9 of 100, low risk/);
+  const quantum = findAll(root, (n) => n.attrs?.id === "panel-quantum")[0];
+  assert.match(textOf(quantum), /24 endpoints/);
+  assert.match(textOf(quantum), /Harvest now, decrypt later/);
+  assert.match(textOf(quantum), /Migration timeline/);
+  assert.match(textOf(quantum), /Modernization program/);
+  const controls = findAll(root, (n) => n.attrs?.id === "panel-controls")[0];
+  for (const heading of ["Network perimeter", "Micro-segmentation by environment", "Isolation of recovery systems", "Legacy and end-of-support infrastructure"]) assert.match(textOf(controls), new RegExp(heading));
+  const connectors = findAll(root, (n) => n.attrs?.id === "panel-connectors")[0];
+  assert.match(textOf(connectors), /41 connectors/);
+  for (const name of ["GitHub", "ServiceNow", "CrowdStrike", "Palo Alto Networks", "Cloudflare", "VMware vCenter", "Illumio", "Snyk", "Okta"]) assert.match(textOf(connectors), new RegExp(name));
 });
 
 test("a new company is guided through onboarding and lands on a scored dossier", async () => {
@@ -137,7 +149,7 @@ test("a new company is guided through onboarding and lands on a scored dossier",
   // Fill the form the way a browser would, with files.
   const form = findAll(root, (n) => n.tag === "form")[0];
   const fileInputs = findAll(form, (n) => n.tag === "input" && n.attrs.type === "file");
-  assert.equal(fileInputs.length, 3);
+  assert.equal(fileInputs.length, 4);
   fileInputs[0].files = [jsonFile(fixture("acme-health", "package-lock.json"))];
   fileInputs[1].files = [jsonFile(fixture("acme-health", "tls-scan.json"))];
   fileInputs[2].files = [jsonFile(fixture("acme-health", "vulns.json"))];
@@ -218,11 +230,13 @@ test("the standalone local dashboard still renders from data.js", async () => {
   const root = installDom("root");
   globalThis.window = globalThis;
   new Function("window", readFileSync(join(ROOT, "company-dashboard", "data.js"), "utf8"))(globalThis);
-  assert.ok(globalThis.TRANCHE_DATA.companies.length >= 4);
+  assert.deepEqual(globalThis.TRANCHE_DATA.companies.map((c) => c.assessment.name), ["Contoso"]);
+  assert.equal(globalThis.TRANCHE_DATA.connectors.length, 41);
   for (const f of [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "dossier.js"), join(ROOT, "company-dashboard", "local.js")]) {
     await import(`${f}?local=${++counter}`);
   }
-  assert.match(textOf(root), /Acme Health: 55 of 100, high risk/);
+  assert.match(textOf(root), /Contoso: 67 of 100, high risk/);
+  assert.ok(!findAll(root, (n) => n.tag === "select").length, "the local dashboard shows one company");
   assert.match(textOf(root), /Export board packet/);
   assertClean(root, "local dashboard");
   delete globalThis.TRANCHE_DATA;

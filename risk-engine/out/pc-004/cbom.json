@@ -5,6 +5,15 @@
       "algorithm": "TLS",
       "version": "1.3",
       "location": "shop.lumen-retail.example",
+      "exposure": "internet",
+      "system": "Online store",
+      "dataShelfLifeYears": 2,
+      "terminator": "cdn"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519MLKEM768",
+      "location": "shop.lumen-retail.example",
       "exposure": "internet"
     },
     {
@@ -26,6 +35,15 @@
       "algorithm": "TLS",
       "version": "1.3",
       "location": "checkout.lumen-retail.example",
+      "exposure": "internet",
+      "system": "Checkout",
+      "dataShelfLifeYears": 3,
+      "terminator": "load-balancer"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "checkout.lumen-retail.example",
       "exposure": "internet"
     },
     {
@@ -41,6 +59,96 @@
       "algorithm": "AES-256-GCM",
       "location": "checkout.lumen-retail.example",
       "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "api.lumen-retail.example",
+      "exposure": "internet",
+      "system": "Mobile app API",
+      "dataShelfLifeYears": 2,
+      "terminator": "cdn"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519MLKEM768",
+      "location": "api.lumen-retail.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-07-10T00:00:00Z",
+      "location": "api.lumen-retail.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "api.lumen-retail.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.3",
+      "location": "loyalty.lumen-retail.example",
+      "exposure": "internet",
+      "system": "Loyalty program",
+      "dataShelfLifeYears": 5,
+      "terminator": "load-balancer"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "X25519",
+      "location": "loyalty.lumen-retail.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "ECDSA",
+      "keyBits": 256,
+      "expiresAt": "2027-05-25T00:00:00Z",
+      "location": "loyalty.lumen-retail.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "loyalty.lumen-retail.example",
+      "exposure": "internet"
+    },
+    {
+      "kind": "protocol",
+      "algorithm": "TLS",
+      "version": "1.2",
+      "location": "pos-gateway.lumen-retail.example",
+      "exposure": "internal",
+      "system": "Store point-of-sale gateway",
+      "dataShelfLifeYears": 3,
+      "terminator": "appliance"
+    },
+    {
+      "kind": "key-exchange",
+      "algorithm": "ECDHE-P256",
+      "location": "pos-gateway.lumen-retail.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "certificate",
+      "algorithm": "RSA",
+      "keyBits": 2048,
+      "expiresAt": "2027-03-31T00:00:00Z",
+      "location": "pos-gateway.lumen-retail.example",
+      "exposure": "internal"
+    },
+    {
+      "kind": "cipher",
+      "algorithm": "AES-256-GCM",
+      "location": "pos-gateway.lumen-retail.example",
+      "exposure": "internal"
     }
   ]
 }

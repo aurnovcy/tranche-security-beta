@@ -2,7 +2,7 @@
   "companyId": "pc-002",
   "name": "Northwind Logistics",
   "sector": "Logistics",
-  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "generatedAt": "2026-12-03T00:00:00.000Z",
   "scores": {
     "software": 4.6,
     "crypto": 21.3,
@@ -13,7 +13,7 @@
     {
       "id": "cr-expiring:ops.northwind-logistics.example",
       "area": "crypto",
-      "title": "Certificate at ops.northwind-logistics.example expires in 21 days",
+      "title": "Certificate at ops.northwind-logistics.example expires in 17 days",
       "action": "Renew the certificate at ops.northwind-logistics.example before it expires",
       "effort": "low",
       "scoreReduction": 3.7,
@@ -175,7 +175,7 @@
         "steps": [
           "Enable TLS 1.3 next to TLS 1.2, then retire 1.2 once clients support 1.3",
           "Move to an RSA 3072-bit or ECDSA P-256 key at the next renewal",
-          "Renew the certificate; it expires in 21 days",
+          "Renew the certificate; it expires in 17 days",
           "Replace CBC-mode ciphers with AES-GCM or ChaCha20-Poly1305"
         ]
       },
@@ -218,7 +218,7 @@
     ]
   },
   "quantum": {
-    "asOf": "2026-11-29T00:00:00.000Z",
+    "asOf": "2026-12-03T00:00:00.000Z",
     "asOfYear": 2026.9,
     "planningYear": 2030,
     "endpointCount": 4,
@@ -504,6 +504,7 @@
           "product": null,
           "mfa": false,
           "behindWaf": false,
+          "environment": null,
           "severity": "medium",
           "points": 8,
           "action": "Put edi.northwind-logistics.example behind the WAF or the CDN"
@@ -515,6 +516,7 @@
           "product": "Operations bastion",
           "mfa": true,
           "behindWaf": false,
+          "environment": null,
           "severity": "low",
           "points": 4,
           "action": null
@@ -526,6 +528,7 @@
           "product": null,
           "mfa": false,
           "behindWaf": true,
+          "environment": null,
           "severity": "low",
           "points": 1,
           "action": null
@@ -597,7 +600,7 @@
           "esuName": null,
           "esuNote": null,
           "esuEnrolled": false,
-          "daysToEos": -882,
+          "daysToEos": -886,
           "status": "unsupported",
           "action": "Migrate or isolate the 5 CentOS Linux 7 systems. No security updates are available"
         },
@@ -614,7 +617,7 @@
           "esuName": "Extended Security Updates",
           "esuNote": "Offered through Azure Arc",
           "esuEnrolled": false,
-          "daysToEos": 44,
+          "daysToEos": 40,
           "status": "ending-soon",
           "action": "Decide by January 12, 2027 whether to migrate the 6 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
         },
@@ -631,7 +634,7 @@
           "esuName": null,
           "esuNote": null,
           "esuEnrolled": false,
-          "daysToEos": 1780,
+          "daysToEos": 1776,
           "status": "supported",
           "action": null
         }
@@ -674,5 +677,535 @@
         "action": "Test a restore from Backup vault, and consider an offline copy for the systems you cannot rebuild"
       }
     ]
+  },
+  "resilience": {
+    "asOf": "2026-12-03T00:00:00.000Z",
+    "score": 59,
+    "target": 70,
+    "band": "below",
+    "gap": 11,
+    "confidence": "medium",
+    "confidenceReasons": [
+      "Velocity is estimated.",
+      "Recoverability has no restore test behind it."
+    ],
+    "weakest": "durability",
+    "verdict": "Northwind Logistics's resilience is capped by durability: 5 systems already run without security updates, and 6 more lose them in 40 days.",
+    "outlook": "Three moves would lift the score from 59 to 77: record a restore test, turn on hybrid ML-KEM, and segment warehouse operations.",
+    "pillars": {
+      "velocity": {
+        "score": 80,
+        "measured": false,
+        "basis": "Dependency age",
+        "headline": "1 of 3 dependencies are behind, end-of-life, or have no fix.",
+        "detail": "Estimated from dependency age. Connect a scanner to measure days to fix.",
+        "criticalOpen": 0,
+        "key": "velocity",
+        "label": "Velocity",
+        "weakest": false
+      },
+      "exposure": {
+        "score": 62,
+        "measured": true,
+        "basis": "Perimeter and segmentation",
+        "headline": "3 services face the internet. 48% of crown-jewel workloads sit outside enforced segments.",
+        "detail": "73% of 183 workloads are segmented.",
+        "blastRadiusPct": 48,
+        "key": "exposure",
+        "label": "Exposure",
+        "weakest": false
+      },
+      "recoverability": {
+        "score": 53,
+        "measured": true,
+        "basis": "Isolation only, no restore tests",
+        "headline": "0 of 1 recovery environments are air-gapped, the rest logically isolated.",
+        "detail": "No restore test on record.",
+        "untested": true,
+        "connected": [],
+        "restoreTests": 0,
+        "key": "recoverability",
+        "label": "Recoverability",
+        "weakest": false
+      },
+      "durability": {
+        "score": 47,
+        "measured": true,
+        "basis": "Dated runway",
+        "headline": "5 systems already run without security updates, and 6 more lose them in 40 days.",
+        "detail": "Next cliff: Windows Server 2016, 40 days.",
+        "unsafeSystems": 5,
+        "nextCliff": {
+          "label": "Windows Server 2016",
+          "days": 40,
+          "endsAt": "2027-01-12",
+          "systems": 6
+        },
+        "key": "durability",
+        "label": "Durability",
+        "weakest": true
+      }
+    },
+    "plan": {
+      "moves": [
+        {
+          "effort": "low",
+          "id": "restore-test",
+          "pillar": "recoverability",
+          "text": "Run and record a restore test of backup vault",
+          "short": "record a restore test",
+          "buys": "Turns an assumed recovery time into a measured one (gain assumes it passes within tolerance)",
+          "owner": "IT operations",
+          "gain": 8,
+          "priority": 8
+        },
+        {
+          "effort": "low",
+          "id": "hybrid-kem",
+          "pillar": "durability",
+          "text": "Enable hybrid ML-KEM on the 1 exposed TLS 1.3 endpoint",
+          "short": "turn on hybrid ML-KEM",
+          "buys": "Protects recorded traffic whose data outlives 2030",
+          "owner": "Infrastructure owner",
+          "gain": 3,
+          "priority": 3
+        },
+        {
+          "effort": "high",
+          "id": "segment:Warehouse operations",
+          "pillar": "exposure",
+          "text": "Raise micro-segmentation in Warehouse operations to full coverage",
+          "short": "segment warehouse operations",
+          "buys": "Shrinks the blast radius around crown-jewel workloads",
+          "owner": "Network security",
+          "gain": 5,
+          "priority": 1.7
+        },
+        {
+          "effort": "medium",
+          "id": "platform:Windows Server 2016",
+          "pillar": "durability",
+          "text": "Extend or migrate 6 systems of Windows Server 2016 before January 12, 2027",
+          "short": "decide the Windows Server 2016 path before January 12, 2027",
+          "buys": "Up to 36 months of runway (extend) or a closed row (migrate)",
+          "owner": "Infrastructure owner",
+          "gain": 2,
+          "priority": 1
+        },
+        {
+          "effort": "low",
+          "id": "renew-certs",
+          "pillar": "durability",
+          "text": "Renew the 1 certificate that expire within 30 days",
+          "short": "renew expiring certificates",
+          "buys": "Removes the nearest hard deadline",
+          "owner": "Infrastructure owner",
+          "gain": 1,
+          "priority": 1
+        },
+        {
+          "effort": "medium",
+          "id": "platform:CentOS Linux 7",
+          "pillar": "durability",
+          "text": "Migrate or isolate the 5 systems of CentOS Linux 7",
+          "short": "migrate CentOS Linux 7",
+          "buys": "Retires a system with no security updates",
+          "owner": "Infrastructure owner",
+          "gain": 1,
+          "priority": 0.5
+        }
+      ],
+      "projected": 77
+    },
+    "targets": [
+      {
+        "id": "score",
+        "label": "Resilience at or above 70",
+        "status": "not-met",
+        "detail": "59 now."
+      },
+      {
+        "id": "fix-days",
+        "label": "Critical issues fixed within 14 days",
+        "status": "not-measured",
+        "detail": "Needs open and close dates from a scanner."
+      },
+      {
+        "id": "isolation",
+        "label": "Every recovery environment isolated",
+        "status": "met",
+        "detail": "1 of 1 isolated."
+      },
+      {
+        "id": "restore-test",
+        "label": "A restore test every 90 days",
+        "status": "not-met",
+        "detail": "No restore test on record."
+      },
+      {
+        "id": "end-of-support",
+        "label": "No system past end of support without extended updates or containment",
+        "status": "not-met",
+        "detail": "5 systems out of support with no extended updates."
+      }
+    ],
+    "runway": [
+      {
+        "id": "platform:CentOS Linux 7",
+        "category": "platform",
+        "label": "CentOS Linux 7",
+        "systems": 5,
+        "environment": "Warehouse operations",
+        "status": "unsafe-now",
+        "detail": "Out of support since June 30, 2024",
+        "endsAt": "2024-06-30",
+        "months": 0,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2024-06-30"
+          },
+          {
+            "kind": "unsafe",
+            "from": "2024-06-30",
+            "to": "2026-12-03T00:00:00.000Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 5 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not offered by the vendor.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Warehouse operations so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "certificate:ops.northwind-logistics.example",
+        "category": "certificate",
+        "label": "ops.northwind-logistics.example certificate",
+        "systems": 1,
+        "environment": null,
+        "status": "ending",
+        "detail": "Expires December 20, 2026",
+        "endsAt": "2026-12-20T00:00:00Z",
+        "months": 0.6,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2026-12-20T00:00:00Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Renew now and automate renewal.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Issue a short-term certificate to cover the gap.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Not applicable.",
+            "available": false
+          },
+          {
+            "kind": "retire",
+            "text": "Retire the host name if it is unused.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:Windows Server 2016",
+        "category": "platform",
+        "label": "Windows Server 2016",
+        "systems": 6,
+        "environment": "Warehouse operations",
+        "status": "ending",
+        "detail": "Support ends January 12, 2027",
+        "endsAt": "2027-01-12",
+        "months": 1.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2027-01-12"
+          },
+          {
+            "kind": "extended",
+            "from": "2027-01-12",
+            "to": "2030-01-12",
+            "enrolled": false
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 6 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Buy Extended Security Updates for up to 3 years. Runway decays and costs more each year.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Warehouse operations so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "crypto:classical",
+        "category": "crypto",
+        "label": "Classical key exchange",
+        "systems": 3,
+        "environment": null,
+        "status": "ending",
+        "detail": "3 of 4 endpoints. NIST deprecates after 2030",
+        "endsAt": "2031-01-01",
+        "months": null,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2031-01-01"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Enable hybrid ML-KEM (X25519MLKEM768), starting where TLS 1.3 already runs.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not available. Classical key exchange has no extended support.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Shorten the time data must stay confidential, or end TLS at an edge that supports hybrid key exchange.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Retire endpoints nobody uses.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:Windows Server 2022",
+        "category": "platform",
+        "label": "Windows Server 2022",
+        "systems": 10,
+        "environment": "Corporate network",
+        "status": "safe",
+        "detail": "Supported until October 14, 2031",
+        "endsAt": "2031-10-14",
+        "months": 58.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2031-10-14"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 10 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not offered by the vendor.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Corporate network so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      }
+    ],
+    "services": {
+      "list": [],
+      "unmapped": [
+        "CentOS Linux 7",
+        "Windows Server 2016",
+        "Windows Server 2022",
+        "Customer shipping portal",
+        "EDI exchange with carriers",
+        "Warehouse operations",
+        "Shipment tracking"
+      ],
+      "suggested": [
+        {
+          "name": "Customer shipping portal",
+          "hosts": [
+            "portal.northwind-logistics.example"
+          ]
+        },
+        {
+          "name": "EDI exchange with carriers",
+          "hosts": [
+            "edi.northwind-logistics.example"
+          ]
+        },
+        {
+          "name": "Warehouse operations",
+          "hosts": [
+            "ops.northwind-logistics.example"
+          ]
+        },
+        {
+          "name": "Shipment tracking",
+          "hosts": [
+            "track.northwind-logistics.example"
+          ]
+        }
+      ]
+    },
+    "drill": {
+      "assumed": true,
+      "connections": [],
+      "entries": [
+        {
+          "id": "edi.northwind-logistics.example:443",
+          "host": "edi.northwind-logistics.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "severity": "medium",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 120,
+              "reachable": 20,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 83
+            }
+          ],
+          "crownReached": 0,
+          "crownTotal": 63,
+          "crownPct": 0,
+          "cut": null,
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [],
+          "untested": true,
+          "order": 0
+        },
+        {
+          "id": "bastion.northwind-logistics.example:22",
+          "host": "bastion.northwind-logistics.example",
+          "port": 22,
+          "service": "SSH",
+          "product": "Operations bastion",
+          "severity": "low",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 120,
+              "reachable": 20,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 83
+            }
+          ],
+          "crownReached": 0,
+          "crownTotal": 63,
+          "crownPct": 0,
+          "cut": null,
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [],
+          "untested": true,
+          "order": 1
+        },
+        {
+          "id": "portal.northwind-logistics.example:443",
+          "host": "portal.northwind-logistics.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "severity": "low",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 120,
+              "reachable": 20,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 83
+            }
+          ],
+          "crownReached": 0,
+          "crownTotal": 63,
+          "crownPct": 0,
+          "cut": null,
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [],
+          "untested": true,
+          "order": 2
+        }
+      ],
+      "defaultId": "edi.northwind-logistics.example:443",
+      "crownTotal": 63
+    },
+    "assumptions": [
+      "Reachability between environments is assumed from segmentation until a segmentation connector supplies flows.",
+      "Velocity is estimated from dependency age until scanner dates arrive.",
+      "Recovery times are assumed: no restore test is on record."
+    ],
+    "formula": "Resilience = 100 × Π (pillar ÷ 100)^weight, equal weights over the measured pillars."
   }
 }

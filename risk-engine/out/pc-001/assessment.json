@@ -2,7 +2,7 @@
   "companyId": "pc-001",
   "name": "Acme Health",
   "sector": "Healthcare",
-  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "generatedAt": "2026-12-03T00:00:00.000Z",
   "scores": {
     "software": 34.3,
     "crypto": 82.7,
@@ -49,7 +49,7 @@
     {
       "id": "cr-expired:internal.acme-health.example",
       "area": "crypto",
-      "title": "Certificate at internal.acme-health.example expired 28 days ago",
+      "title": "Certificate at internal.acme-health.example expired 32 days ago",
       "action": "Replace the expired certificate at internal.acme-health.example",
       "effort": "low",
       "scoreReduction": 2.4,
@@ -67,7 +67,7 @@
     {
       "id": "cr-expiring:api.acme-health.example",
       "area": "crypto",
-      "title": "Certificate at api.acme-health.example expires in 11 days",
+      "title": "Certificate at api.acme-health.example expires in 7 days",
       "action": "Renew the certificate at api.acme-health.example before it expires",
       "effort": "low",
       "scoreReduction": 1.7,
@@ -289,7 +289,7 @@
         "steps": [
           "Disable TLS 1.0 and require TLS 1.2 or higher",
           "Re-issue the certificate with an RSA key of at least 2048 bits (3072 preferred)",
-          "Renew the certificate; it expires in 11 days",
+          "Renew the certificate; it expires in 7 days",
           "Remove broken ciphers such as 3DES from the cipher list",
           "Plan a hybrid post-quantum key exchange (ML-KEM, FIPS 203) once the endpoint's TLS stack supports it"
         ]
@@ -381,7 +381,7 @@
     ]
   },
   "quantum": {
-    "asOf": "2026-11-29T00:00:00.000Z",
+    "asOf": "2026-12-03T00:00:00.000Z",
     "asOfYear": 2026.9,
     "planningYear": 2030,
     "endpointCount": 7,
@@ -745,6 +745,7 @@
           "product": "Clinic admin server",
           "mfa": false,
           "behindWaf": false,
+          "environment": null,
           "severity": "critical",
           "points": 40,
           "action": "Remove RDP on 198.51.100.40:3389 from the internet. Put it behind the VPN or a bastion with MFA"
@@ -756,6 +757,7 @@
           "product": null,
           "mfa": false,
           "behindWaf": false,
+          "environment": null,
           "severity": "medium",
           "points": 8,
           "action": "Put api.acme-health.example behind the WAF or the CDN"
@@ -767,6 +769,7 @@
           "product": null,
           "mfa": false,
           "behindWaf": true,
+          "environment": null,
           "severity": "low",
           "points": 1,
           "action": null
@@ -778,6 +781,7 @@
           "product": "Remote clinician access",
           "mfa": true,
           "behindWaf": false,
+          "environment": null,
           "severity": "low",
           "points": 4,
           "action": null
@@ -849,7 +853,7 @@
           "esuName": "Extended Security Updates",
           "esuNote": null,
           "esuEnrolled": true,
-          "daysToEos": -1146,
+          "daysToEos": -1150,
           "status": "unsupported",
           "action": "Migrate or isolate the 3 Windows Server 2012 R2 systems. Extended updates ended on October 13, 2026"
         },
@@ -866,7 +870,7 @@
           "esuName": null,
           "esuNote": null,
           "esuEnrolled": false,
-          "daysToEos": -423,
+          "daysToEos": -427,
           "status": "unsupported",
           "action": "Migrate or isolate the 6 VMware vSphere 7.0 systems. No security updates are available"
         },
@@ -883,7 +887,7 @@
           "esuName": "Extended Security Updates",
           "esuNote": "Offered through Azure Arc",
           "esuEnrolled": false,
-          "daysToEos": 44,
+          "daysToEos": 40,
           "status": "ending-soon",
           "action": "Decide by January 12, 2027 whether to migrate the 18 Windows Server 2016 systems or buy Extended Security Updates for up to 3 years"
         },
@@ -900,7 +904,7 @@
           "esuName": "Extended Security Updates",
           "esuNote": null,
           "esuEnrolled": true,
-          "daysToEos": -873,
+          "daysToEos": -877,
           "status": "esu",
           "action": "Plan the migration of SQL Server 2014 before extended updates end on July 12, 2027"
         },
@@ -917,7 +921,7 @@
           "esuName": null,
           "esuNote": null,
           "esuEnrolled": false,
-          "daysToEos": 1780,
+          "daysToEos": 1776,
           "status": "supported",
           "action": null
         }
@@ -980,5 +984,911 @@
         "action": "Plan the migration of SQL Server 2014 before extended updates end on July 12, 2027"
       }
     ]
+  },
+  "resilience": {
+    "asOf": "2026-12-03T00:00:00.000Z",
+    "score": 41,
+    "target": 70,
+    "band": "below",
+    "gap": 29,
+    "confidence": "medium",
+    "confidenceReasons": [
+      "Velocity is estimated.",
+      "Recoverability has no restore test behind it."
+    ],
+    "weakest": "exposure",
+    "verdict": "Acme Health's resilience is capped by exposure: rDP faces the internet. 63% of crown-jewel workloads sit outside enforced segments.",
+    "outlook": "Three moves would lift the score from 41 to 55: record a restore test, take RDP off the internet, and turn on hybrid ML-KEM.",
+    "pillars": {
+      "velocity": {
+        "score": 40,
+        "measured": false,
+        "basis": "Dependency age",
+        "headline": "4 of 5 dependencies are behind, end-of-life, or have no fix.",
+        "detail": "Estimated from dependency age. Connect a scanner to measure days to fix.",
+        "criticalOpen": 1,
+        "key": "velocity",
+        "label": "Velocity",
+        "weakest": false
+      },
+      "exposure": {
+        "score": 36,
+        "measured": true,
+        "basis": "Perimeter and segmentation",
+        "headline": "RDP faces the internet. 63% of crown-jewel workloads sit outside enforced segments.",
+        "detail": "11% of 426 workloads are segmented.",
+        "blastRadiusPct": 63,
+        "key": "exposure",
+        "label": "Exposure",
+        "weakest": true
+      },
+      "recoverability": {
+        "score": 53,
+        "measured": true,
+        "basis": "Isolation only, no restore tests",
+        "headline": "0 of 1 recovery environments are air-gapped, the rest logically isolated.",
+        "detail": "No restore test on record.",
+        "untested": true,
+        "connected": [],
+        "restoreTests": 0,
+        "key": "recoverability",
+        "label": "Recoverability",
+        "weakest": false
+      },
+      "durability": {
+        "score": 36,
+        "measured": true,
+        "basis": "Dated runway",
+        "headline": "9 systems already run without security updates, and 18 more lose them in 40 days.",
+        "detail": "Next cliff: Windows Server 2016, 40 days.",
+        "unsafeSystems": 9,
+        "nextCliff": {
+          "label": "Windows Server 2016",
+          "days": 40,
+          "endsAt": "2027-01-12",
+          "systems": 18
+        },
+        "key": "durability",
+        "label": "Durability",
+        "weakest": false
+      }
+    },
+    "plan": {
+      "moves": [
+        {
+          "effort": "low",
+          "id": "restore-test",
+          "pillar": "recoverability",
+          "text": "Run and record a restore test of backup vault",
+          "short": "record a restore test",
+          "buys": "Turns an assumed recovery time into a measured one (gain assumes it passes within tolerance)",
+          "owner": "IT operations",
+          "gain": 5,
+          "priority": 5
+        },
+        {
+          "effort": "low",
+          "id": "perimeter:198.51.100.40:3389",
+          "pillar": "exposure",
+          "text": "Remove RDP (port 3389) from the internet",
+          "short": "take RDP off the internet",
+          "buys": "Closes a critical entry point",
+          "owner": "Network security",
+          "gain": 4,
+          "priority": 4
+        },
+        {
+          "effort": "low",
+          "id": "hybrid-kem",
+          "pillar": "durability",
+          "text": "Enable hybrid ML-KEM on the 3 exposed TLS 1.3 endpoints",
+          "short": "turn on hybrid ML-KEM",
+          "buys": "Protects recorded traffic whose data outlives 2030",
+          "owner": "Infrastructure owner",
+          "gain": 3,
+          "priority": 3
+        },
+        {
+          "effort": "low",
+          "id": "upgrade:pkg:npm/axios@0.21.1",
+          "pillar": "velocity",
+          "text": "Upgrade axios to 0.21.4",
+          "short": "upgrade axios",
+          "buys": "Clears a critical library vulnerability",
+          "owner": "Engineering lead",
+          "gain": 3,
+          "priority": 3
+        },
+        {
+          "effort": "medium",
+          "id": "successor:pkg:npm/request@2.88.2",
+          "pillar": "durability",
+          "text": "Choose a successor for request",
+          "short": "replace request",
+          "buys": "Retires an end-of-life package",
+          "owner": "Infrastructure owner",
+          "gain": 5,
+          "priority": 2.5
+        },
+        {
+          "effort": "high",
+          "id": "segment:Clinical systems",
+          "pillar": "exposure",
+          "text": "Raise micro-segmentation in Clinical systems to full coverage",
+          "short": "segment clinical systems",
+          "buys": "Shrinks the blast radius around crown-jewel workloads",
+          "owner": "Network security",
+          "gain": 7,
+          "priority": 2.3
+        },
+        {
+          "effort": "low",
+          "id": "renew-certs",
+          "pillar": "durability",
+          "text": "Renew the 2 certificates that expire within 30 days",
+          "short": "renew expiring certificates",
+          "buys": "Removes the nearest hard deadline",
+          "owner": "Infrastructure owner",
+          "gain": 1,
+          "priority": 1
+        },
+        {
+          "effort": "medium",
+          "id": "platform:Windows Server 2016",
+          "pillar": "durability",
+          "text": "Extend or migrate 18 systems of Windows Server 2016 before January 12, 2027",
+          "short": "decide the Windows Server 2016 path before January 12, 2027",
+          "buys": "Up to 36 months of runway (extend) or a closed row (migrate)",
+          "owner": "Infrastructure owner",
+          "gain": 1,
+          "priority": 0.5
+        }
+      ],
+      "projected": 55
+    },
+    "targets": [
+      {
+        "id": "score",
+        "label": "Resilience at or above 70",
+        "status": "not-met",
+        "detail": "41 now."
+      },
+      {
+        "id": "fix-days",
+        "label": "Critical issues fixed within 14 days",
+        "status": "not-measured",
+        "detail": "Needs open and close dates from a scanner."
+      },
+      {
+        "id": "isolation",
+        "label": "Every recovery environment isolated",
+        "status": "met",
+        "detail": "1 of 1 isolated."
+      },
+      {
+        "id": "restore-test",
+        "label": "A restore test every 90 days",
+        "status": "not-met",
+        "detail": "No restore test on record."
+      },
+      {
+        "id": "end-of-support",
+        "label": "No system past end of support without extended updates or containment",
+        "status": "not-met",
+        "detail": "9 systems out of support with no extended updates."
+      }
+    ],
+    "runway": [
+      {
+        "id": "platform:Windows Server 2012 R2",
+        "category": "platform",
+        "label": "Windows Server 2012 R2",
+        "systems": 3,
+        "environment": "Clinical systems",
+        "status": "unsafe-now",
+        "detail": "Extended updates ended October 13, 2026",
+        "endsAt": "2023-10-10",
+        "months": 0,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2023-10-10"
+          },
+          {
+            "kind": "extended",
+            "from": "2023-10-10",
+            "to": "2026-10-13",
+            "enrolled": true
+          },
+          {
+            "kind": "unsafe",
+            "from": "2026-10-13",
+            "to": "2026-12-03T00:00:00.000Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 3 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Enrolled until October 13, 2026.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Clinical systems so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:VMware vSphere 7.0",
+        "category": "platform",
+        "label": "VMware vSphere 7.0",
+        "systems": 6,
+        "environment": "Clinical systems",
+        "status": "unsafe-now",
+        "detail": "Out of support since October 2, 2025",
+        "endsAt": "2025-10-02",
+        "months": 0,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2025-10-02"
+          },
+          {
+            "kind": "unsafe",
+            "from": "2025-10-02",
+            "to": "2026-12-03T00:00:00.000Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 6 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not offered by the vendor.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Clinical systems so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "certificate:internal.acme-health.example",
+        "category": "certificate",
+        "label": "internal.acme-health.example certificate",
+        "systems": 1,
+        "environment": null,
+        "status": "unsafe-now",
+        "detail": "Expired November 1, 2026",
+        "endsAt": "2026-11-01T00:00:00Z",
+        "months": 0,
+        "bars": [
+          {
+            "kind": "unsafe",
+            "from": null,
+            "to": "2026-11-01T00:00:00Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Renew now and automate renewal.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Issue a short-term certificate to cover the gap.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Not applicable.",
+            "available": false
+          },
+          {
+            "kind": "retire",
+            "text": "Retire the host name if it is unused.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "package:pkg:npm/request@2.88.2",
+        "category": "supplier",
+        "label": "request 2.88.2",
+        "systems": 1,
+        "environment": null,
+        "status": "unsafe-now",
+        "detail": "End-of-life package, no successor chosen",
+        "endsAt": null,
+        "months": 0,
+        "bars": [
+          {
+            "kind": "unsafe",
+            "from": null,
+            "to": "2026-12-03T00:00:00.000Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Replace it with a supported successor. The owning team decides which.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Pin the version and keep a mirrored copy while the successor is chosen.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Limit it to internal use and wrap it behind a thin interface.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Remove it if nothing calls it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "certificate:api.acme-health.example",
+        "category": "certificate",
+        "label": "api.acme-health.example certificate",
+        "systems": 1,
+        "environment": null,
+        "status": "ending",
+        "detail": "Expires December 10, 2026",
+        "endsAt": "2026-12-10T00:00:00Z",
+        "months": 0.2,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2026-12-10T00:00:00Z"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Renew now and automate renewal.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Issue a short-term certificate to cover the gap.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Not applicable.",
+            "available": false
+          },
+          {
+            "kind": "retire",
+            "text": "Retire the host name if it is unused.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:Windows Server 2016",
+        "category": "platform",
+        "label": "Windows Server 2016",
+        "systems": 18,
+        "environment": "Clinical systems",
+        "status": "ending",
+        "detail": "Support ends January 12, 2027",
+        "endsAt": "2027-01-12",
+        "months": 1.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2027-01-12"
+          },
+          {
+            "kind": "extended",
+            "from": "2027-01-12",
+            "to": "2030-01-12",
+            "enrolled": false
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 6 to 9 months for 18 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Buy Extended Security Updates for up to 3 years. Runway decays and costs more each year.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Clinical systems so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "crypto:classical",
+        "category": "crypto",
+        "label": "Classical key exchange",
+        "systems": 6,
+        "environment": null,
+        "status": "ending",
+        "detail": "6 of 7 endpoints. NIST deprecates after 2030",
+        "endsAt": "2031-01-01",
+        "months": null,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2031-01-01"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Enable hybrid ML-KEM (X25519MLKEM768), starting where TLS 1.3 already runs.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not available. Classical key exchange has no extended support.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Shorten the time data must stay confidential, or end TLS at an edge that supports hybrid key exchange.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Retire endpoints nobody uses.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:SQL Server 2014",
+        "category": "platform",
+        "label": "SQL Server 2014",
+        "systems": 2,
+        "environment": "Clinical systems",
+        "status": "extended",
+        "detail": "Extended updates until July 12, 2027",
+        "endsAt": "2027-07-12",
+        "months": 7.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2024-07-09"
+          },
+          {
+            "kind": "extended",
+            "from": "2024-07-09",
+            "to": "2027-07-12",
+            "enrolled": true
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 3 to 6 months for 2 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Enrolled until July 12, 2027.",
+            "available": true
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Clinical systems so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": "platform:Windows Server 2022",
+        "category": "platform",
+        "label": "Windows Server 2022",
+        "systems": 24,
+        "environment": "Corporate network",
+        "status": "safe",
+        "detail": "Supported until October 14, 2031",
+        "endsAt": "2031-10-14",
+        "months": 58.3,
+        "bars": [
+          {
+            "kind": "supported",
+            "from": null,
+            "to": "2031-10-14"
+          }
+        ],
+        "options": [
+          {
+            "kind": "migrate",
+            "text": "Retire the problem. Plan 6 to 9 months for 24 systems.",
+            "available": true
+          },
+          {
+            "kind": "extend",
+            "text": "Not offered by the vendor.",
+            "available": false
+          },
+          {
+            "kind": "contain",
+            "text": "Isolate or segment Corporate network so its exposure stops mattering. Weeks, not months.",
+            "available": true
+          },
+          {
+            "kind": "retire",
+            "text": "Switch it off if no owner claims it.",
+            "available": true
+          }
+        ]
+      }
+    ],
+    "services": {
+      "list": [],
+      "unmapped": [
+        "Windows Server 2012 R2",
+        "VMware vSphere 7.0",
+        "Windows Server 2016",
+        "SQL Server 2014",
+        "Windows Server 2022",
+        "Medical records release",
+        "Billing and claims",
+        "Staff intranet",
+        "EHR integration gateway",
+        "Patient portal",
+        "Partner claims API",
+        "Telehealth visits"
+      ],
+      "suggested": [
+        {
+          "name": "Medical records release",
+          "hosts": [
+            "records.acme-health.example"
+          ]
+        },
+        {
+          "name": "Billing and claims",
+          "hosts": [
+            "billing.acme-health.example"
+          ]
+        },
+        {
+          "name": "Staff intranet",
+          "hosts": [
+            "internal.acme-health.example"
+          ]
+        },
+        {
+          "name": "EHR integration gateway",
+          "hosts": [
+            "ehr-gateway.acme-health.example"
+          ]
+        },
+        {
+          "name": "Patient portal",
+          "hosts": [
+            "portal.acme-health.example"
+          ]
+        },
+        {
+          "name": "Partner claims API",
+          "hosts": [
+            "api.acme-health.example"
+          ]
+        },
+        {
+          "name": "Telehealth visits",
+          "hosts": [
+            "telehealth.acme-health.example"
+          ]
+        }
+      ]
+    },
+    "drill": {
+      "assumed": true,
+      "connections": [
+        {
+          "from": "Corporate network",
+          "to": "Clinical systems",
+          "state": "open"
+        },
+        {
+          "from": "Corporate network",
+          "to": "Backup vault",
+          "state": "open"
+        }
+      ],
+      "entries": [
+        {
+          "id": "198.51.100.40:3389",
+          "host": "198.51.100.40",
+          "port": 3389,
+          "service": "RDP",
+          "product": "Clinic admin server",
+          "severity": "critical",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 300,
+              "reachable": 300,
+              "status": "reached",
+              "flat": true,
+              "isolation": "connected",
+              "coveragePct": 0
+            },
+            {
+              "env": "Clinical systems",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 120,
+              "reachable": 80,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 33
+            },
+            {
+              "env": "Backup vault",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 6,
+              "reachable": 0,
+              "status": "held",
+              "flat": false,
+              "isolation": "logically-isolated",
+              "coveragePct": 100
+            }
+          ],
+          "crownReached": 80,
+          "crownTotal": 126,
+          "crownPct": 63,
+          "cut": {
+            "from": "Corporate network",
+            "to": "Clinical systems",
+            "reduction": 80
+          },
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [
+            "Backup vault"
+          ],
+          "untested": true,
+          "order": 0
+        },
+        {
+          "id": "api.acme-health.example:443",
+          "host": "api.acme-health.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "severity": "medium",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 300,
+              "reachable": 300,
+              "status": "reached",
+              "flat": true,
+              "isolation": "connected",
+              "coveragePct": 0
+            },
+            {
+              "env": "Clinical systems",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 120,
+              "reachable": 80,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 33
+            },
+            {
+              "env": "Backup vault",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 6,
+              "reachable": 0,
+              "status": "held",
+              "flat": false,
+              "isolation": "logically-isolated",
+              "coveragePct": 100
+            }
+          ],
+          "crownReached": 80,
+          "crownTotal": 126,
+          "crownPct": 63,
+          "cut": {
+            "from": "Corporate network",
+            "to": "Clinical systems",
+            "reduction": 80
+          },
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [
+            "Backup vault"
+          ],
+          "untested": true,
+          "order": 1
+        },
+        {
+          "id": "portal.acme-health.example:443",
+          "host": "portal.acme-health.example",
+          "port": 443,
+          "service": "HTTPS",
+          "product": null,
+          "severity": "low",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 300,
+              "reachable": 300,
+              "status": "reached",
+              "flat": true,
+              "isolation": "connected",
+              "coveragePct": 0
+            },
+            {
+              "env": "Clinical systems",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 120,
+              "reachable": 80,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 33
+            },
+            {
+              "env": "Backup vault",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 6,
+              "reachable": 0,
+              "status": "held",
+              "flat": false,
+              "isolation": "logically-isolated",
+              "coveragePct": 100
+            }
+          ],
+          "crownReached": 80,
+          "crownTotal": 126,
+          "crownPct": 63,
+          "cut": {
+            "from": "Corporate network",
+            "to": "Clinical systems",
+            "reduction": 80
+          },
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [
+            "Backup vault"
+          ],
+          "untested": true,
+          "order": 2
+        },
+        {
+          "id": "vpn.acme-health.example:443",
+          "host": "vpn.acme-health.example",
+          "port": 443,
+          "service": "SSL VPN",
+          "product": "Remote clinician access",
+          "severity": "low",
+          "environment": "Corporate network",
+          "hops": [
+            {
+              "env": "Corporate network",
+              "via": "internet",
+              "criticality": "medium",
+              "workloads": 300,
+              "reachable": 300,
+              "status": "reached",
+              "flat": true,
+              "isolation": "connected",
+              "coveragePct": 0
+            },
+            {
+              "env": "Clinical systems",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 120,
+              "reachable": 80,
+              "status": "partial",
+              "flat": false,
+              "isolation": "connected",
+              "coveragePct": 33
+            },
+            {
+              "env": "Backup vault",
+              "via": "Corporate network",
+              "criticality": "high",
+              "workloads": 6,
+              "reachable": 0,
+              "status": "held",
+              "flat": false,
+              "isolation": "logically-isolated",
+              "coveragePct": 100
+            }
+          ],
+          "crownReached": 80,
+          "crownTotal": 126,
+          "crownPct": 63,
+          "cut": {
+            "from": "Corporate network",
+            "to": "Clinical systems",
+            "reduction": 80
+          },
+          "affected": [],
+          "recoveryHit": [],
+          "recoveryHeld": [
+            "Backup vault"
+          ],
+          "untested": true,
+          "order": 3
+        }
+      ],
+      "defaultId": "198.51.100.40:3389",
+      "crownTotal": 126
+    },
+    "assumptions": [
+      "Reachability between environments is assumed from segmentation until a segmentation connector supplies flows.",
+      "Velocity is estimated from dependency age until scanner dates arrive.",
+      "Recovery times are assumed: no restore test is on record."
+    ],
+    "formula": "Resilience = 100 × Π (pillar ÷ 100)^weight, equal weights over the measured pillars."
   }
 }

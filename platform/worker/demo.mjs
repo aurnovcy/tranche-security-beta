@@ -14,7 +14,7 @@ export const CONTOSO_DEMO_PASSWORD = "demo2026"; // the Contoso company demo
 // passwords, so the Worker accepts a cookie signed with it only for the read-only demo roles.
 export const DEMO_ONLY_SESSION_SECRET = "demo-only-session-key-not-a-secret-0123456789";
 
-export const DEMO_AS_OF = "2026-11-29T00:00:00Z"; // fixed so certificate and support dates in the demo do not drift
+export const DEMO_AS_OF = "2026-12-03T00:00:00Z"; // fixed so certificate and support dates in the demo do not drift
 const NOTE = "Every company, supplier, host, and vulnerability ID is invented. Scores are as of November 29, 2026. This account is read-only.";
 
 export const DEMO_ACCOUNTS = {

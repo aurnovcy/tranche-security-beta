@@ -95,7 +95,7 @@ function classifyService(s) {
 }
 
 function perimeter(input) {
-  const services = (input?.services ?? []).map((s) => ({ host: s.host, port: s.port, service: s.service, product: s.product ?? null, mfa: s.mfa === true, behindWaf: s.behindWaf === true, ...classifyService(s) }));
+  const services = (input?.services ?? []).map((s) => ({ host: s.host, port: s.port, service: s.service, product: s.product ?? null, mfa: s.mfa === true, behindWaf: s.behindWaf === true, environment: s.environment ?? null, ...classifyService(s) }));
   const waf = input?.wafCoverage;
   let raw = services.reduce((t, s) => t + s.points, 0);
   const wafPct = waf && waf.total ? Math.round((100 * waf.covered) / waf.total) : null;

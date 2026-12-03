@@ -6,44 +6,51 @@
         "port": 443,
         "service": "SSL VPN",
         "product": "Staff remote access",
-        "mfa": true
+        "mfa": true,
+        "environment": "Corporate IT and end-user devices"
       },
       {
         "host": "203.0.113.18",
         "port": 1433,
         "service": "SQL Server",
-        "product": "Reporting vendor access"
+        "product": "Reporting vendor access",
+        "environment": "Client data and portfolio accounting"
       },
       {
         "host": "sftp.contoso.example",
         "port": 22,
         "service": "SSH",
-        "product": "Custodian file drop"
+        "product": "Custodian file drop",
+        "environment": "Client data and portfolio accounting"
       },
       {
         "host": "reports-legacy.contoso.example",
         "port": 443,
         "service": "HTTPS",
-        "behindWaf": false
+        "behindWaf": false,
+        "environment": "Legacy reporting"
       },
       {
         "host": "clients.contoso.example",
         "port": 443,
         "service": "HTTPS",
-        "behindWaf": true
+        "behindWaf": true,
+        "environment": "Client data and portfolio accounting"
       },
       {
         "host": "advisors.contoso.example",
         "port": 443,
         "service": "HTTPS",
-        "behindWaf": true
+        "behindWaf": true,
+        "environment": "Client data and portfolio accounting"
       },
       {
         "host": "rdgw.contoso.example",
         "port": 443,
         "service": "RD Gateway",
         "product": "Administrator access",
-        "mfa": true
+        "mfa": true,
+        "environment": "Corporate IT and end-user devices"
       }
     ],
     "wafCoverage": {
@@ -153,6 +160,151 @@
       "version": "2022",
       "count": 46,
       "environment": "Trading and order management"
+    }
+  ],
+  "connections": [
+    {
+      "from": "Corporate IT and end-user devices",
+      "to": "Client data and portfolio accounting",
+      "state": "filtered"
+    },
+    {
+      "from": "Corporate IT and end-user devices",
+      "to": "Trading and order management",
+      "state": "filtered"
+    },
+    {
+      "from": "Corporate IT and end-user devices",
+      "to": "Disaster recovery site",
+      "state": "open"
+    },
+    {
+      "from": "Corporate IT and end-user devices",
+      "to": "Backup vault",
+      "state": "filtered"
+    },
+    {
+      "from": "Legacy reporting",
+      "to": "Client data and portfolio accounting",
+      "state": "open"
+    },
+    {
+      "from": "Legacy reporting",
+      "to": "Corporate IT and end-user devices",
+      "state": "open"
+    },
+    {
+      "from": "Client data and portfolio accounting",
+      "to": "Trading and order management",
+      "state": "filtered"
+    },
+    {
+      "from": "Client data and portfolio accounting",
+      "to": "Disaster recovery site",
+      "state": "open"
+    },
+    {
+      "from": "Client data and portfolio accounting",
+      "to": "Backup vault",
+      "state": "filtered"
+    },
+    {
+      "from": "Disaster recovery site",
+      "to": "Backup vault",
+      "state": "filtered"
+    }
+  ],
+  "services": [
+    {
+      "name": "Client portal and advisor access",
+      "toleranceHours": 4,
+      "environments": [
+        "Client data and portfolio accounting"
+      ],
+      "hosts": [
+        "clients.contoso.example",
+        "advisors.contoso.example",
+        "onboarding.contoso.example",
+        "docs.contoso.example",
+        "app-api.contoso.example"
+      ],
+      "platforms": [
+        "Windows Server 2016"
+      ]
+    },
+    {
+      "name": "Trading and order routing",
+      "toleranceHours": 2,
+      "environments": [
+        "Trading and order management"
+      ],
+      "hosts": [
+        "trade.contoso.example",
+        "fix.contoso.example"
+      ],
+      "platforms": []
+    },
+    {
+      "name": "Money movement and custody feed",
+      "toleranceHours": 8,
+      "environments": [
+        "Client data and portfolio accounting"
+      ],
+      "hosts": [
+        "pay.contoso.example",
+        "custody-feed.contoso.example"
+      ],
+      "platforms": []
+    },
+    {
+      "name": "Portfolio accounting and reporting",
+      "toleranceHours": 24,
+      "environments": [
+        "Client data and portfolio accounting",
+        "Legacy reporting"
+      ],
+      "hosts": [
+        "pms.corp.contoso.example",
+        "warehouse.corp.contoso.example",
+        "sql-reports.corp.contoso.example",
+        "reports-legacy.contoso.example"
+      ],
+      "platforms": [
+        "Windows Server 2012 R2",
+        "SQL Server 2014",
+        "SQL Server 2016"
+      ]
+    },
+    {
+      "name": "Staff access and email",
+      "toleranceHours": 24,
+      "environments": [
+        "Corporate IT and end-user devices"
+      ],
+      "hosts": [
+        "vpn.contoso.example",
+        "sso.contoso.example",
+        "mail.contoso.example",
+        "hr.corp.contoso.example"
+      ],
+      "platforms": [
+        "Windows 10"
+      ]
+    },
+    {
+      "name": "Virtual infrastructure",
+      "toleranceHours": 12,
+      "environments": [
+        "Disaster recovery site"
+      ],
+      "hosts": [
+        "vcenter.corp.contoso.example",
+        "backup.corp.contoso.example"
+      ],
+      "platforms": [
+        "VMware vSphere 7.0",
+        "VMware vSphere 8.0"
+      ]
     }
   ]
 }

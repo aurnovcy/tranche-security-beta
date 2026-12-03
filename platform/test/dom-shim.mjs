@@ -58,6 +58,7 @@ export function installDom(rootId = "app") {
   globalThis.document = {
     body: new Element("body"),
     createElement: (t) => new Element(t),
+    createElementNS: (_ns, t) => new Element(t),
     createTextNode: (t) => new Text(t),
     getElementById: (id) => (id === rootId ? root : null),
   };

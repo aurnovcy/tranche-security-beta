@@ -311,7 +311,12 @@ function pillarForService(st, svc, base) {
   const d = durabilityOf(mine);
   out.durability = d === null ? null : round(d);
   const dated = mine.filter((i) => Number.isFinite(i.months)).sort((a, b) => a.months - b.months || b.systems - a.systems)[0];
-  out.shortestRunway = dated ? { label: dated.label, status: dated.status, text: dated.status === "unsafe-now" ? `${dated.label}: ${dated.category === "platform" ? "no security updates" : dated.category === "certificate" ? "expired" : "unsafe now"}` : `${dated.label}: ${dated.category === "certificate" ? `${Math.round(dated.months * MONTH_DAYS)} days` : dated.category === "crypto" ? "data outlives the planning year" : `${Math.round(dated.months * MONTH_DAYS)} days`}` } : null;
+  const runwayText = (i) => {
+    if (i.category === "crypto") return i.status === "unsafe-now" ? `${i.label}: recorded traffic exposed to future decryption` : `${i.label}: classical key exchange`;
+    if (i.status === "unsafe-now") return `${i.label}: ${i.category === "platform" ? "no security updates" : i.category === "certificate" ? "expired" : "end-of-life"}`;
+    return `${i.label}: ${Math.round(i.months * MONTH_DAYS)} days`;
+  };
+  out.shortestRunway = dated ? { label: dated.label, status: dated.status, text: runwayText(dated) } : null;
   return out;
 }
 

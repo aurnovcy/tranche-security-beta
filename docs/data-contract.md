@@ -193,3 +193,25 @@ Proposed in this pull request. Existing fields do not change. Everything below i
 
 ### Demo accounts
 The company demo (`info@contoso.com`) holds one company, `co-contoso`, and no portfolio. The PE demo holds `pc-001` to `pc-004`. Neither account can open the other's companies.
+
+
+## Proposal v0.4 addendum: resilience
+Proposed in this pull request. Existing fields do not change. The PE dashboard does not read these fields yet. A portfolio rollup is future work.
+
+### `CompanyAssessment.resilience` (new)
+`asOf`, `score` (0 to 100, higher is better, or null when no pillar has data), `target` (default 70), `band` (`meets`, `near`, `below`, `not-measured`), `gap`, `confidence` (`high`, `medium`, `low`) with `confidenceReasons[]`, `weakest`, `verdict` and `outlook` (sentences generated from the numbers), `formula`, `assumptions[]`, plus:
+- `pillars` keyed `velocity`, `exposure`, `recoverability`, `durability`. Each has `score` (null when not measured), `measured` (false when estimated), `basis`, `headline`, `detail`, `weakest`.
+- `plan` with `moves[]` (`id`, `pillar`, `text`, `short`, `buys`, `effort`, `owner`, `gain`, `priority`) and `projected` (score with the top three applied). `gain` is the exact change in `score` when that move alone is completed.
+- `targets[]` (`id`, `label`, `status` of `met`, `not-met`, `not-measured`, `detail`).
+- `runway[]` (`category`, `label`, `systems`, `status` of `unsafe-now`, `ending`, `extended`, `safe`, `detail`, `endsAt`, `bars[]`, `options[]` for migrate, extend, contain, retire).
+- `services` (`list[]` with `tolerance`, per-pillar scores, `shortestRunway`; `unmapped[]`; `suggested[]`).
+- `drill` (`assumed`, `connections[]`, `entries[]` with `hops[]`, `crownReached`, `crownTotal`, `cut`, `affected[]`, `recoveryHit[]`), or null without perimeter services and environments.
+
+The score is a weighted geometric mean, `100 × Π (pillar ÷ 100)^weight`, equal weights over the measured pillars. A pillar with no data is left out and lowers `confidence`. It is never defaulted.
+
+### New optional inputs
+- `controls.json`: `services[]` (`name`, `toleranceHours`, `environments[]`, `hosts[]`, `platforms[]`), `connections[]` (`from`, `to`, `state` of `open` or `filtered`), `recoveryTests[]` (`environment` or `service`, `testedAt`, `restoreHours`, `toleranceHours`), `targets.score`, and `environment` on each `perimeter.services[]` entry.
+- `vulns.json` entries may carry `detectedAt` and `resolvedAt` per vulnerability. With them Velocity is measured in days to fix. Without them it is estimated from dependency age.
+
+### Demo date
+The demo as-of date moves to December 3, 2026.

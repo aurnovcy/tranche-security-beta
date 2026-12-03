@@ -4167,7 +4167,7 @@ window.TRANCHE_DATA = {
                 "shortestRunway": {
                   "label": "Mobile app API",
                   "status": "unsafe-now",
-                  "text": "Mobile app API: unsafe now"
+                  "text": "Mobile app API: recorded traffic exposed to future decryption"
                 }
               },
               {
@@ -4190,7 +4190,7 @@ window.TRANCHE_DATA = {
                 "shortestRunway": {
                   "label": "FIX sessions with executing brokers",
                   "status": "unsafe-now",
-                  "text": "FIX sessions with executing brokers: unsafe now"
+                  "text": "FIX sessions with executing brokers: recorded traffic exposed to future decryption"
                 }
               },
               {
@@ -4213,7 +4213,7 @@ window.TRANCHE_DATA = {
                 "shortestRunway": {
                   "label": "Client money movement",
                   "status": "unsafe-now",
-                  "text": "Client money movement: unsafe now"
+                  "text": "Client money movement: recorded traffic exposed to future decryption"
                 }
               },
               {
@@ -4270,7 +4270,7 @@ window.TRANCHE_DATA = {
                 "shortestRunway": {
                   "label": "HR and payroll",
                   "status": "unsafe-now",
-                  "text": "HR and payroll: unsafe now"
+                  "text": "HR and payroll: recorded traffic exposed to future decryption"
                 }
               },
               {

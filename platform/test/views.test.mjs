@@ -43,7 +43,7 @@ async function boot(env, cookie) {
     return worker.fetch(new Request(ORIGIN + path, { method: init.method ?? "GET", headers, body: init.body }), env);
   };
   const base = join(ROOT, "platform", "public");
-  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
+  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
   for (const f of files) await import(`${f}?run=${++counter}`);
   return { root, redirects };
 }
@@ -90,7 +90,7 @@ test("demo PE: guidance on sign-in, then the portfolio view, then a dossier", as
 
   // Open Acme's dossier from the ledger.
   await byText(rows[0], "button", "Acme Health").fire("click");
-  await until(() => textOf(root).includes("Acme Health: 56 of 100, high risk"));
+  await until(() => textOf(root).includes("Acme Health: resilience 41 of 100, below the target of 70"));
   assert.match(textOf(root), /Back to portfolio/);
   assert.match(textOf(root), /Upgrade axios to 0\.21\.4/);
   assertClean(root, "PE dossier");
@@ -98,16 +98,20 @@ test("demo PE: guidance on sign-in, then the portfolio view, then a dossier", as
   await until(() => textOf(root).includes("Portfolio ledger"));
 });
 
-test("demo company: Contoso on its own, with all five tabs and no portco picker", async () => {
+test("demo company: Contoso on its own, with the resilience tabs and the evidence tabs and no portco picker", async () => {
   const env = makeEnv();
   const { root } = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
-  await until(() => textOf(root).includes("Contoso: 67 of 100, high risk"));
+  await until(() => textOf(root).includes("Contoso: resilience 49 of 100, below the target of 70"));
   assert.match(textOf(root), /Demo · Company view/);
   assert.match(textOf(root), /Company dossier/);
-  assert.ok(!findAll(root, (n) => n.tag === "select").length, "a single company has no picker");
+  assert.ok(!findAll(root, (n) => n.tag === "select" && n.attrs["aria-label"] === "Choose a portco").length, "a single company has no picker");
   assert.ok(!textOf(root).includes("Acme Health"), "the fund's companies are not in the company demo");
 
   const tabs = [
+    ["Services", "Services and what each can tolerate"],
+    ["Runway", "when each thing stops being safe to run"],
+    ["Breach drill", "Walk an entry point through the network"],
+    ["Plan and targets", "Moves ranked by gain per unit of effort"],
     ["Third Party Risk", "Supplier resilience"],
     ["Quantum Safe", "Post-quantum readiness"],
     ["Compensating Controls", "Network exposure"],
@@ -155,7 +159,7 @@ test("a new company is guided through onboarding and lands on a scored dossier",
   fileInputs[2].files = [jsonFile(fixture("acme-health", "vulns.json"))];
   await form.fire("submit");
 
-  await until(() => /NewCo Health: \d+ of 100/.test(textOf(root)));
+  await until(() => /NewCo Health: resilience/.test(textOf(root)));
   assert.match(textOf(root), /Upgrade axios/);
   assert.ok(!textOf(root).includes("No software bill of materials yet"));
   assertClean(root, "scored new company");
@@ -232,11 +236,11 @@ test("the standalone local dashboard still renders from data.js", async () => {
   new Function("window", readFileSync(join(ROOT, "company-dashboard", "data.js"), "utf8"))(globalThis);
   assert.deepEqual(globalThis.TRANCHE_DATA.companies.map((c) => c.assessment.name), ["Contoso"]);
   assert.equal(globalThis.TRANCHE_DATA.connectors.length, 41);
-  for (const f of [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "dossier.js"), join(ROOT, "company-dashboard", "local.js")]) {
+  for (const f of [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "dossier.js"), join(ROOT, "company-dashboard", "local.js")]) {
     await import(`${f}?local=${++counter}`);
   }
-  assert.match(textOf(root), /Contoso: 67 of 100, high risk/);
-  assert.ok(!findAll(root, (n) => n.tag === "select").length, "the local dashboard shows one company");
+  assert.match(textOf(root), /Contoso: resilience 49 of 100, below the target of 70/);
+  assert.ok(!findAll(root, (n) => n.tag === "select" && n.attrs["aria-label"] === "Choose a portco").length, "the local dashboard shows one company");
   assert.match(textOf(root), /Export board packet/);
   assertClean(root, "local dashboard");
   delete globalThis.TRANCHE_DATA;

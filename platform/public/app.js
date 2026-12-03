@@ -200,13 +200,13 @@
     return h("section", { className: "section" },
       h("p", { className: "kicker", text: "Get started" }),
       h("h1", { text: `Set up ${co.assessment.name}` }),
-      h("p", { className: "standfirst", text: "Four steps give you a scored dossier, and a fifth adds compensating controls. Your data stays in your workspace and is shown only to your signed-in users." }),
+      h("p", { className: "standfirst", text: "Four steps give you a resilience score, and a fifth adds the network and recovery detail that sharpens it. Your data stays in your workspace and is shown only to your signed-in users." }),
       stepList([
         { title: "Describe the company", text: "Name and sector were saved when you created the workspace. You can change them below.", done: true },
         { title: "Produce your software inputs", text: "Use your npm package-lock.json (npm 7 or later) or an SBOM with a components list. Optionally add a vulnerability file keyed by package URL.", done: cov.sbom },
         { title: "Produce your crypto inputs", text: "Run the scan helper on a machine that can reach your hosts. It records the TLS version, key, cipher, and certificate expiry each host presents.", command: SCAN_CMD, done: cov.cbom },
-        { title: "Describe your network (optional)", text: "Upload a controls.json listing internet-facing services, environments with their segmentation, and platforms with versions. Connectors such as Palo Alto Networks and VMware vCenter can supply it.", done: cov.controls },
-        { title: "Review the dossier", text: "Open the Dossier tab for ranked fixes, third-party risk, Quantum Safe, and compensating controls.", done: cov.sbom && cov.cbom },
+        { title: "Describe your network (optional)", text: "Upload a controls.json listing internet-facing services, environments with their segmentation and isolation, platforms with versions, and the services you must keep running with an outage tolerance for each. Connectors such as Palo Alto Networks and VMware vCenter can supply it.", done: cov.controls },
+        { title: "Review the dossier", text: "Open the Dossier tab for your resilience score against its target, the runway calendar, a breach drill on a network map, and the moves that lift the score.", done: cov.sbom && cov.cbom },
       ]),
       h("h2", { className: "mt-24", text: "Add or update data" }),
       uploader({ create: false, companyId: "main", current: { name: co.assessment.name, sector: co.assessment.sector }, onDone: () => go({ name: "dossier" }) }),
@@ -294,7 +294,7 @@
       embedded: true,
       audience: isPe ? "portco" : "company",
       sourceNote: state.me.demo
-        ? `${isPe ? "Fictional companies" : "A fictional company"}, suppliers, and hosts. Vulnerability IDs are placeholders, not CVEs. Scores are as of November 29, 2026.`
+        ? `${isPe ? "Fictional companies" : "A fictional company"}, suppliers, and hosts. Vulnerability IDs are placeholders, not CVEs. Scores are as of December 3, 2026.`
         : `Scores use the data you uploaded and today's date. Generated ${new Date(first.generatedAt).toLocaleDateString()}.`,
     });
     return h("div", null,

@@ -40,6 +40,7 @@ export function build() {
   const copies = [
     [join(ROOT, "design", "editorial.css"), "editorial.css"],
     [join(ROOT, "design", "ui.js"), "ui.js"],
+    [join(ROOT, "company-dashboard", "resilience.js"), "resilience.js"],
     [join(ROOT, "company-dashboard", "dossier.js"), "dossier.js"],
   ];
   for (const f of readdirSync(join(PLATFORM, "public"))) copies.push([join(PLATFORM, "public", f), f]);

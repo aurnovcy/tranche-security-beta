@@ -39,14 +39,14 @@ export function demoRecords(role) {
 export const GUIDANCE = {
   "demo-company": {
     kicker: "Demo · Company view",
-    headline: "Contoso scores 67, and 18 of its 24 endpoints carry client data that outlives classical encryption",
-    standfirst: "Contoso is a fictional wealth manager. This view covers one company only: its fixes, its suppliers, its post-quantum plan, and the controls that limit a breach.",
+    headline: "Contoso's resilience is 49 against a target of 70, and recovery is the weakest pillar",
+    standfirst: "Contoso is a fictional wealth manager. This view covers one company only: how fast it absorbs, contains, and recovers from a bad day, and the three moves that lift the score from 49 to 66.",
     steps: [
-      { title: "Read the Brief", text: "Upgrading node-forge lowers the score by 10.7 points, more than any other single fix, and it is rated low effort." },
-      { title: "Open Quantum Safe", text: "3 of 24 endpoints already use hybrid ML-KEM key exchange. 13 run TLS 1.2 or older and must upgrade before they can. The timeline places each one in a migration wave." },
-      { title: "Open Third Party Risk", text: "SheetJS and Community maintainers are marked action needed: xlsx has no published fix and node-uuid is end-of-life." },
-      { title: "Open Compensating Controls", text: "SQL Server faces the internet, the disaster recovery site is not isolated, and 31 Windows Server 2016 systems leave support on January 12, 2027." },
-      { title: "Open Connectors", text: "41 sources, grouped by what they feed. CrowdStrike, Palo Alto Networks, Illumio, and VMware vCenter supply the controls inventory." },
+      { title: "Read the Resilience brief", text: "Four pillars, each measured in time: Velocity 71, Exposure 47, Recoverability 41, Durability 42. The disaster recovery site sits on the production network, which caps the score." },
+      { title: "Open Runway", text: "15 systems already run without security updates, and 31 Windows Server 2016 systems lose them in 40 days, on January 12, 2027. Each row lists four ways to buy time." },
+      { title: "Run the Breach drill", text: "From the SQL Server open to the internet, an intruder reaches 74 of 260 crown-jewel workloads on the network map, including the disaster recovery site. Choose another entry point to compare." },
+      { title: "Check Services", text: "Each service has an outage tolerance. Trading tolerates 2 hours, but no restore test shows it could recover in that time." },
+      { title: "Open Plan and targets", text: "Every move shows the exact score gain, the effort, and an owner. Evidence tabs (Third Party Risk, Quantum Safe, Compensating Controls, and 41 Connectors) sit one level down." },
     ],
     note: NOTE,
   },

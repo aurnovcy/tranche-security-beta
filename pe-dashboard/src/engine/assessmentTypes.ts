@@ -79,6 +79,7 @@ export interface ControlsAssessment {
   segmentation: { score: number; coveragePct: number };
   isolation: { score: number };
   legacy: { score: number };
+  environments?: ControlsEnvironment[];
   findings: { area: string; severity: string; action: string }[];
 }
 
@@ -94,6 +95,59 @@ export interface ResiliencePillar {
   detail: string;
   label: string;
   weakest: boolean;
+  // Pillar-specific extras the breach view reads.
+  blastRadiusPct?: number | null; // exposure: share of crown-jewel workloads outside enforced segments
+  connected?: string[]; // recoverability: recovery environments on the production network
+  untested?: boolean; // recoverability: no restore test on record
+}
+
+export type Isolation = "air-gapped" | "logically-isolated" | "connected";
+
+export interface ControlsEnvironment {
+  name: string;
+  criticality: string;
+  workloads: number;
+  segmented: number;
+  flat: boolean;
+  isolation: Isolation;
+  isolationRequired: boolean; // true for recovery environments such as a backup vault
+}
+
+/** One environment an intruder passes through in the breach drill. */
+export interface DrillHop {
+  env: string;
+  via: string; // "internet" or the previous environment
+  criticality: string;
+  workloads: number;
+  reachable: number;
+  status: "reached" | "partial" | "held";
+}
+
+/** One internet-facing service used as the way in. */
+export interface DrillEntry {
+  id: string;
+  host: string;
+  port: number | null;
+  service: string; // "RDP", "SSH", "SSL VPN", "HTTPS", ...
+  product: string | null;
+  severity: Severity4;
+  environment: string;
+  hops: DrillHop[];
+  crownReached: number;
+  crownTotal: number;
+  crownPct: number;
+  cut: { from: string; to: string; reduction: number } | null; // the one connection whose removal helps most
+  recoveryHit: string[];
+  recoveryHeld: string[];
+  untested: boolean;
+}
+
+export type Severity4 = "critical" | "high" | "medium" | "low";
+
+export interface Drill {
+  assumed: boolean; // true when reachability is derived from segmentation, not from recorded flows
+  entries: DrillEntry[]; // worst first
+  crownTotal: number;
 }
 
 export interface ResilienceMove {
@@ -144,6 +198,7 @@ export interface Resilience {
   targets: ResilienceTarget[];
   runway: RunwayItem[];
   assumptions: string[];
+  drill?: Drill | null; // null without perimeter services and environments
 }
 
 export interface CompanyAssessment {

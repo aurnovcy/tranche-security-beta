@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import mock from "./data/mockPortfolio.json";
 import { engineAssessments } from "./data/engineAssessments";
 import type { Portfolio } from "./types";
@@ -15,6 +15,7 @@ import {
 } from "./lib/crossPortfolio";
 import { toPortfolio } from "./lib/fromAssessments";
 import { fleetReadiness, sharedComponents } from "./lib/engineView";
+import { PILLAR_LABEL, companyResilienceContext, fleetQuantum, fundPlaybooks, fundResilience, rankedMoves, runwayCalendar } from "./lib/resilienceView";
 import { KpiRow } from "./components/KpiRow";
 import { SectorFilter } from "./components/SectorFilter";
 import { VendorConcentrationPanel } from "./components/VendorConcentrationPanel";
@@ -24,6 +25,8 @@ import { FleetReadinessPanel } from "./components/FleetReadinessPanel";
 import { CompanyTable } from "./components/CompanyTable";
 import { CompanyDetail } from "./components/CompanyDetail";
 import { OnePager } from "./components/OnePager";
+import { DeadlinesView } from "./components/DeadlinesView";
+import { FundPlanView } from "./components/FundPlanView";
 import { icSummary } from "./lib/icSummary";
 
 // Two sources, one contract shape. The engine output is adapted in src/lib/fromAssessments.ts.
@@ -34,29 +37,57 @@ const SOURCES: Record<Source, { label: string; portfolio: Portfolio }> = {
 };
 const defaultSource: Source = engineAssessments.length ? "engine" : "mock";
 
+// The view lives in the URL hash, so the browser's back button works and a view can be shared as a link.
+type View = "overview" | "deadlines" | "plan" | "ic";
+const VIEW_LABEL: Record<View, string> = { overview: "Overview", deadlines: "Deadlines", plan: "Fund plan", ic: "IC one-pager" };
+const VIEW_TITLE: Record<View, string> = {
+  overview: "Portfolio cyber resilience",
+  deadlines: "Fund deadlines",
+  plan: "Fund resilience plan",
+  ic: "",
+};
+
+function readHash() {
+  return decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+}
+function useRoute(): [string, (route: string) => void] {
+  const [route, setRoute] = useState(readHash);
+  useEffect(() => {
+    const onChange = () => setRoute(readHash());
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  const go = (next: string) => {
+    window.location.hash = next ? `#/${next}` : "#/";
+    window.scrollTo(0, 0);
+  };
+  return [route, go];
+}
+
 export default function App() {
   const [source, setSource] = useState<Source>(defaultSource);
   const [sector, setSector] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null); // company dossier, null = portfolio view
-  const [onePager, setOnePager] = useState(false); // investment committee summary
+  const [route, go] = useRoute();
 
   const portfolio = SOURCES[source].portfolio;
-  if (onePager) {
-    const fleet = source === "engine" ? fleetReadiness(engineAssessments) : null;
-    return (
-      <main>
-        <OnePager summary={icSummary(portfolio, fleet)} portfolioSize={portfolio.companies.length} onBack={() => setOnePager(false)} />
-      </main>
-    );
-  }
+  const engineOn = source === "engine";
+  const assessments = engineOn ? engineAssessments : [];
+  const fundAll = fundResilience(assessments); // null with mock data or older engine output
+  const openId = route.startsWith("company/") ? route.slice("company/".length) : null;
+  const requested = (["deadlines", "plan", "ic"] as View[]).find((v) => v === route) ?? "overview";
+  // Deadlines and the fund plan need resilience data. Without it they fall back to the overview.
+  const view: View = !fundAll && (requested === "deadlines" || requested === "plan") ? "overview" : requested;
+  const openCompany = (id: string) => go(`company/${id}`);
+
   const openCtx = openId ? companyContext(portfolio, openId) : null;
   if (openCtx) {
     return (
       <main>
         <CompanyDetail
           ctx={openCtx}
-          assessment={source === "engine" ? engineAssessments.find((a) => a.companyId === openId) : undefined}
-          onBack={() => setOpenId(null)}
+          assessment={assessments.find((a) => a.companyId === openId)}
+          resCtx={companyResilienceContext(assessments, openId!)}
+          onBack={() => go("")}
         />
       </main>
     );
@@ -84,83 +115,153 @@ export default function App() {
   const top = vendors[0];
   const tooFewToRank = n < 3; // "2 of 2" is not a concentration signal
 
-  // v0.2-only panels: available when the risk engine's assessments are the source.
-  const engineOn = source === "engine";
+  // Engine-only signals for the companies in scope.
   const inScope = new Set(scoped.companies.map((c) => c.id));
-  const scopedAssessments = engineAssessments.filter((a) => inScope.has(a.companyId));
+  const scopedAssessments = assessments.filter((a) => inScope.has(a.companyId));
   const components = engineOn ? sharedComponents(engineAssessments).filter((r) => r.companies.some((name) => scoped.companies.some((c) => c.name === name))) : [];
   const fleet = engineOn ? fleetReadiness(scopedAssessments) : null;
+  const fund = fundResilience(scopedAssessments);
+  // Cliffs and programs are matched across the WHOLE fund, then kept when they touch the slice,
+  // so a sector filter never hides that a deadline is shared with a portco outside it.
+  const cliffs = runwayCalendar(assessments).filter((c) => c.companies.some((co) => inScope.has(co.id)));
+  const nextShared = cliffs.find((c) => c.shared && c.bucket !== "past" && c.days !== null && c.category !== "crypto");
+
+  const vendorKpi = {
+    label: "Top third-party concentration",
+    value: top ? (activeSector && tooFewToRank ? `${top.companies.length} of ${n}` : `${Math.round(top.share * 100)}%`) : "–",
+    note: top ? (activeSector ? `${top.vendor} · ${top.portfolioCount} of ${total} portfolio-wide` : `${top.vendor} · share of portcos`) : undefined,
+  };
+  const sharedKpi = {
+    label: "Shared vulnerabilities",
+    value: String(shared.length),
+    note: activeSector ? `touching ${activeSector} · ${sharedAll} portfolio-wide` : engineOn ? "Same vulnerable package at 2+ portcos" : "Same CVE at 2+ portcos",
+  };
+
+  let standfirst: string | null = null;
+  if (fund && fund.average !== null && view === "overview") {
+    const weak = fund.weakestPillar;
+    standfirst =
+      `${fund.meeting} of ${fund.scored} ${fund.scored === 1 ? "portco" : "portcos"} ${fund.meeting === 1 ? "meets" : "meet"} ${fund.target != null ? `the resilience target of ${fund.target}` : "target"}.` +
+      (weak ? ` ${PILLAR_LABEL[weak]} holds the ${activeSector ? "sector" : "fund"} back most, at an average of ${fund.pillarAverages[weak]}.` : "") +
+      (fund.projectedAverage !== null && fund.projectedAverage > fund.average ? ` Three moves at each portco would lift the average from ${fund.average} to ${fund.projectedAverage}.` : "");
+  } else if (view === "deadlines") {
+    standfirst = "Every platform, certificate, and package with a date on it, across the fund. Shared deadlines are where the owner can act once for several companies.";
+  } else if (view === "plan") {
+    standfirst = "Where the next unit of effort buys the most resilience, and which moves the fund should run once across several companies.";
+  }
+
+  const views: View[] = fundAll ? ["overview", "deadlines", "plan", "ic"] : ["overview", "ic"];
 
   return (
     <main>
-      <header className="masthead">
-        <p className="kicker">
-          <img className="logo-mark" src="/favicon.svg" alt="" />
-          Portfolio edition · {portfolio.fund}
-        </p>
-        <h1>Portfolio cyber risk</h1>
-        <p className="muted">
-          {total} portfolio companies · {engineOn ? `risk engine assessments, generated ${portfolio.generatedAt.slice(0, 10)}` : "mock data"}
-        </p>
-        <button type="button" className="chip onepager-btn" onClick={() => setOnePager(true)}>
-          IC one-pager
-        </button>
+      <header className={view === "ic" ? "topbar no-print" : "masthead"}>
+        {view !== "ic" && (
+          <>
+            <p className="kicker">
+              <img className="logo-mark" src="/favicon.svg" alt="" />
+              Portfolio edition · {portfolio.fund}
+            </p>
+            <h1>{fundAll ? VIEW_TITLE[view] : "Portfolio cyber risk"}</h1>
+            {standfirst && <p className="standfirst">{standfirst}</p>}
+            <p className="muted small">
+              {total} portfolio companies · {engineOn ? `risk engine assessments, generated ${portfolio.generatedAt.slice(0, 10)}` : "mock data, risk score only"}
+            </p>
+          </>
+        )}
+        <nav className="tabs" aria-label="Views">
+          {views.map((v) => (
+            <button key={v} type="button" className="tab" aria-current={view === v ? "page" : undefined} onClick={() => go(v === "overview" ? "" : v)}>
+              {VIEW_LABEL[v]}
+            </button>
+          ))}
+        </nav>
       </header>
 
-      <nav className="chips source-toggle" aria-label="Data source">
-        {(Object.keys(SOURCES) as Source[]).map((s) => (
-          <button key={s} className="chip" aria-pressed={source === s} onClick={() => { setSource(s); setOpenId(null); }}>
-            {SOURCES[s].label} ({SOURCES[s].portfolio.companies.length})
-          </button>
-        ))}
-      </nav>
-
-      <SectorFilter sectors={allSectors} counts={sectorCounts} total={total} active={activeSector} onChange={setSector} />
-
-      <KpiRow
-        items={[
-          {
-            label: "Average risk score",
-            value: String(avg),
-            note: activeSector ? `Portfolio ${avgAll} (${delta >= 0 ? "+" : ""}${delta}) · 0–100` : "0–100, higher is riskier",
-          },
-          {
-            label: "Critical findings",
-            value: String(critical),
-            note: activeSector ? `of ${criticalAll} across portfolio` : "Highest-severity findings",
-          },
-          {
-            label: "Top vendor concentration",
-            value: top ? (activeSector && tooFewToRank ? `${top.companies.length} of ${n}` : `${Math.round(top.share * 100)}%`) : "–",
-            note: top ? (activeSector ? `${top.vendor} · ${top.portfolioCount} of ${total} portfolio-wide` : `${top.vendor} · share of portcos`) : undefined,
-          },
-          {
-            label: "Shared vulnerabilities",
-            value: String(shared.length),
-            note: activeSector ? `touching ${activeSector} · ${sharedAll} portfolio-wide` : engineOn ? "Same vulnerable package at 2+ portcos" : "Same CVE at 2+ portcos",
-          },
-          ...(fleet
-            ? [
-                { label: "Endpoints ready", value: `${fleet.endpointsReadyPct}%`, note: `${fleet.ready} of ${fleet.endpoints} TLS endpoints` },
-                { label: "Dependencies clean", value: `${fleet.dependenciesReadyPct}%`, note: `${fleet.clean} of ${fleet.dependencies} packages` },
-              ]
-            : []),
-        ]}
-      />
-
-      <div className="grid">
-        <VendorConcentrationPanel rows={vendors} threshold={0.5} scope={scope} sliceSize={n} portfolioSize={total} filtered={activeSector !== null} />
-        <SharedVulnsPanel rows={shared} scope={scope} activeSector={activeSector} sectorOf={sectorOf} />
+      <div className="controls">
+        <nav className="chips source-toggle" aria-label="Data source">
+          {(Object.keys(SOURCES) as Source[]).map((s) => (
+            <button key={s} className="chip" aria-pressed={source === s} onClick={() => setSource(s)}>
+              {SOURCES[s].label} ({SOURCES[s].portfolio.companies.length})
+            </button>
+          ))}
+        </nav>
+        {view !== "ic" && <SectorFilter sectors={allSectors} counts={sectorCounts} total={total} active={activeSector} onChange={setSector} />}
       </div>
 
-      {engineOn && fleet && (
-        <div className="grid">
-          <SharedComponentsPanel rows={components} scope={scope} activeSector={activeSector} sectorOf={sectorOf} />
-          <FleetReadinessPanel fleet={fleet} scope={scope} />
-        </div>
+      {view === "ic" && (
+        <OnePager
+          summary={icSummary(portfolio, engineOn ? fleetReadiness(engineAssessments) : null, fundAll ? { fund: fundAll, cliffs: runwayCalendar(assessments), playbooks: fundPlaybooks(assessments) } : null)}
+          portfolioSize={total}
+        />
       )}
 
-      <CompanyTable companies={scoped.companies} scope={scope} onOpen={setOpenId} />
+      {view === "deadlines" && <DeadlinesView cliffs={cliffs} scope={scope} portfolioSize={total} inScope={inScope} filtered={activeSector !== null} onOpen={openCompany} />}
+
+      {view === "plan" && fund && <FundPlanView fund={fund} playbooks={fundPlaybooks(scopedAssessments)} moves={rankedMoves(scopedAssessments)} scope={scope} onOpen={openCompany} />}
+
+      {view === "overview" && (
+        <>
+          <KpiRow
+            items={
+              fund && fund.average !== null
+                ? [
+                    {
+                      label: "Resilience",
+                      value: String(fund.average),
+                      note: activeSector && fundAll ? `Fund ${fundAll.average} · target ${fund.target ?? "varies"}` : `Fund average · target ${fund.target ?? "varies"}, higher is better`,
+                    },
+                    { label: "At target", value: `${fund.meeting} of ${fund.scored}`, note: `${fund.meetingAfter} of ${fund.scored} after three moves each` },
+                    {
+                      label: "Weakest pillar",
+                      value: fund.weakestPillar ? PILLAR_LABEL[fund.weakestPillar] : "–",
+                      note: fund.weakestPillar ? `Average ${fund.pillarAverages[fund.weakestPillar]} · caps ${fund.weakestCounts[fund.weakestPillar]} of ${fund.scored} portcos` : undefined,
+                    },
+                    {
+                      label: "Next shared deadline",
+                      value: nextShared ? (nextShared.days! <= 120 ? `${nextShared.days} days` : `${Math.round(nextShared.days! / 30.44)} months`) : "–",
+                      note: nextShared ? `${nextShared.label} · ${nextShared.companies.length} portcos, ${nextShared.systems} systems` : "No deadline shared across portcos",
+                    },
+                    vendorKpi,
+                    sharedKpi,
+                  ]
+                : [
+                    {
+                      label: "Average risk score",
+                      value: String(avg),
+                      note: activeSector ? `Portfolio ${avgAll} (${delta >= 0 ? "+" : ""}${delta}) · 0–100` : "0–100, higher is riskier",
+                    },
+                    {
+                      label: "Critical findings",
+                      value: String(critical),
+                      note: activeSector ? `of ${criticalAll} across portfolio` : "Highest-severity findings",
+                    },
+                    vendorKpi,
+                    sharedKpi,
+                    ...(fleet
+                      ? [
+                          { label: "Endpoints ready", value: `${fleet.endpointsReadyPct}%`, note: `${fleet.ready} of ${fleet.endpoints} TLS endpoints` },
+                          { label: "Dependencies clean", value: `${fleet.dependenciesReadyPct}%`, note: `${fleet.clean} of ${fleet.dependencies} packages` },
+                        ]
+                      : []),
+                  ]
+            }
+          />
+
+          <CompanyTable companies={scoped.companies} scope={scope} onOpen={openCompany} fund={fund} />
+
+          <div className="grid">
+            <VendorConcentrationPanel rows={vendors} threshold={0.5} scope={scope} sliceSize={n} portfolioSize={total} filtered={activeSector !== null} />
+            <SharedVulnsPanel rows={shared} scope={scope} activeSector={activeSector} sectorOf={sectorOf} />
+          </div>
+
+          {engineOn && fleet && (
+            <div className="grid">
+              <SharedComponentsPanel rows={components} scope={scope} activeSector={activeSector} sectorOf={sectorOf} />
+              <FleetReadinessPanel fleet={fleet} quantum={fleetQuantum(scopedAssessments)} scope={scope} />
+            </div>
+          )}
+        </>
+      )}
     </main>
   );
 }

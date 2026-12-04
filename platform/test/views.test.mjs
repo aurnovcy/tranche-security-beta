@@ -43,7 +43,7 @@ async function boot(env, cookie) {
     return worker.fetch(new Request(ORIGIN + path, { method: init.method ?? "GET", headers, body: init.body }), env);
   };
   const base = join(ROOT, "platform", "public");
-  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "connectors.js"), join(ROOT, "company-dashboard", "quantum.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
+  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "connectors.js"), join(ROOT, "company-dashboard", "posture.js"), join(ROOT, "company-dashboard", "quantum.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
   for (const f of files) await import(`${f}?run=${++counter}`);
   return { root, redirects };
 }
@@ -342,4 +342,59 @@ test("connectors list deployed inventory with health steps, and the rest as depl
   assert.match(textOf(pe.root), /By connector/);
   assert.match(textOf(pe.root), /By company/);
   assertClean(pe.root, "connector fleet");
+});
+
+test("quantum posture tabs: stages, asset graph, root causes, verification, policy, and the fund view", async () => {
+  const env = makeEnv();
+  const co = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
+  await until(() => textOf(co.root).includes("Contoso: resilience 49 of 100"));
+  await byText(co.root, "button", "Quantum Readiness").fire("click");
+  await until(() => textOf(co.root).includes("quantum readiness 25 of 100"));
+  const panel = () => textOf(findAll(co.root, (n) => n.tag === "section" && n.attrs.role === "tabpanel" && !n.hidden)[0]);
+  const tab = async (label) => { await byText(co.root, "button", label).fire("click"); return panel(); };
+
+  let t = await tab("Asset discovery");
+  assert.match(t, /120 assets · 0 stale/);
+  for (const stage of ["Below hygiene", "Hygienic", "PQC-capable", "HNDL-protected", "PQC-complete"]) assert.match(t, new RegExp(stage));
+  assert.match(t, /Asset graph/);
+  assert.match(t, /Where TLS ends/);
+  const chip = byText(co.root, "button", "app-api");
+  await chip.fire("click");
+  assert.match(panel(), /app-api\.contoso\.example/);
+  assert.ok(findAll(co.root, (n) => n.tag === "svg" && /app-api\.contoso\.example: capable/.test(n.attrs["aria-label"] ?? "") || /app-api/.test(n.attrs["aria-label"] ?? "")).length >= 1, "the graph is labelled for the selected asset");
+
+  t = await tab("Root causes");
+  assert.match(t, /60 findings → 7 causes/);
+  assert.match(t, /60 open findings collapse into 7 root causes/);
+  assert.match(t, /closes 24 on its own/);
+  assert.match(t, /Ranked fixes/);
+  await byText(co.root, "button", "Certificates are issued with RSA and ECDSA").fire("click");
+  assert.match(panel(), /Certificate re-issuance/);
+  assert.match(panel(), /24 of 24|Verified24 of 24/);
+
+  t = await tab("Agent verification");
+  assert.match(t, /60 of 60 findings verified/);
+  assert.match(t, /0 of 4 recommendations approved/);
+  assert.match(t, /Nothing changes until a person approves it/);
+  await byText(co.root, "button", "Approve").fire("click");
+  assert.match(panel(), /1 of 4 recommendations approved/);
+  assert.match(panel(), /Approved · change drafted \(simulated\)/);
+
+  t = await tab("Policy");
+  assert.match(t, /8 of 9 rules broken/);
+  assert.match(t, /NIST SP 800-52r2/);
+  assert.match(t, /CNSA 2\.0/);
+  assert.match(t, /Framework coverage/);
+  assertClean(co.root, "quantum posture");
+
+  const pe = await boot(env, await login(env, "demo-pe@demo.tranche.example", "demo-pass-123"));
+  await until(() => textOf(pe.root).includes("Portfolio ledger"));
+  await byText(pe.root, "button", "Quantum Readiness").fire("click");
+  await until(() => textOf(pe.root).includes("quantum readiness 32 of 100"));
+  await byText(pe.root, "button", "Shared root causes").fire("click");
+  const p = textOf(pe.root);
+  assert.match(p, /49 findings · 7 shared causes/);
+  assert.match(p, /Root causes shared across companies/);
+  assert.match(p, /Load balancer-terminated endpoints/);
+  assertClean(pe.root, "fund posture");
 });

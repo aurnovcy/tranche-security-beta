@@ -13,6 +13,7 @@ export * from "./core.mjs";
 export * from "./quantum.mjs";
 export * from "./controls.mjs";
 export * from "./qbom.mjs";
+export * from "./posture.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..", "..");

@@ -75,6 +75,8 @@ export const QUANTUM_GUIDANCE = {
     standfirst: "This view is narrowed to quantum readiness for one fictional wealth manager: a score you can count, a Quantum CBOM generated from its SBOM, and the order to migrate in.",
     steps: [
       { title: "Read the index", text: "Six counted ratios make the 25. Key establishment is 13, harvest-now exposure 25, library readiness 0, authentication 0, crypto-agility 46, and inventory completeness 100." },
+      { title: "Open Asset discovery and Root causes", text: "Each endpoint sits on a path from hygienic TLS to a fully post-quantum chain: 3 below hygiene, 10 hygienic, 8 PQC-capable, 3 HNDL-protected, none complete. The 60 open findings collapse into 7 root causes, and one certificate profile closes 24 of them. Select a root cause to see the red paths to every asset it reaches." },
+      { title: "Review Agent verification", text: "All 60 findings are checked against the scan before they reach the queue, then 4 cross-asset patterns are raised for a person to approve, such as 3 certificates that expire within 45 days, the first in 12. The checks are rule-based and repeatable." },
       { title: "Open Quantum CBOM", text: "The QBOM has 74 components: 8 crypto libraries derived from the SBOM, 18 algorithms, 24 certificates, and 24 protocols. jsonwebtoken and node-forge are the quantum-vulnerable libraries. Download it as CycloneDX 1.6." },
       { title: "Open Migration guidance", text: "Wave 1 enables hybrid ML-KEM on 7 endpoints for +16. The index climbs 25, 41, 71, 75, 88, 100 as each step lands, and the top three moves reach 81." },
       { title: "Open Quantum connectors", text: "12 connectors were built for this view and 7 read or write the SBOM, so a new dependency reaches the QBOM without a manual upload." },
@@ -87,6 +89,7 @@ export const QUANTUM_GUIDANCE = {
     standfirst: "This view is narrowed to quantum readiness across the fund: an index weighted by endpoints, each company's Quantum CBOM, and the order to migrate in.",
     steps: [
       { title: "Read the ledger", text: "Harbor Financial Services is least ready at 24 and Lumen Retail most ready at 47. 17 of 22 endpoints carry data that outlives 2030 over classical key exchange." },
+      { title: "Open Shared root causes", text: "49 findings across the fund reduce to 7 root causes, and 5 of them appear in more than one company. Load balancer endpoints that lack hybrid ML-KEM are a configuration change in all 4 companies." },
       { title: "Open Quantum CBOMs", text: "jsonwebtoken is the quantum-vulnerable library, in Harbor Financial Services's SBOM. pg is shared by two portcos and follows the runtime, so one Node.js and OpenSSL decision covers both." },
       { title: "Open Migration guidance", text: "Following each company's guidance in order lifts the fund index from 32 to 100. Wave 1 alone reaches 55." },
       { title: "Open a company", text: "Select any company to see its Quantum CBOM, download it as CycloneDX 1.6, and read its migration plan." },

@@ -312,7 +312,7 @@
       : "Scores use the data you uploaded and today's date. The QBOM is generated from your SBOM and TLS scan each time you open this view.";
     if (isPe && !view.id) {
       if (!state.ws.portfolio) return h("section", { className: "section" }, h("p", { className: "standfirst", text: "No companies yet. Add the first one under Get started." }));
-      window.TrancheQuantum.mountFund(host, { generatedAt: state.ws.generatedAt, connectors: state.ws.connectors, portfolio: state.ws.portfolio, fleet: state.ws.connectorFleet, names: Object.fromEntries(state.ws.companies.map((c) => [c.id, c.assessment.name])) }, {
+      window.TrancheQuantum.mountFund(host, { generatedAt: state.ws.generatedAt, connectors: state.ws.connectors, portfolio: state.ws.portfolio, posture: state.ws.posture, fleet: state.ws.connectorFleet, names: Object.fromEntries(state.ws.companies.map((c) => [c.id, c.assessment.name])) }, {
         orgName: state.me.orgName, sourceNote: demoNote, onOpen: (id, tab) => go({ name: "quantum", id: id ?? undefined, tab }),
       });
       return host;
@@ -320,7 +320,7 @@
     const id = isPe ? view.id : state.ws.companies[0]?.id;
     if (!id) return h("section", { className: "section" }, h("p", { className: "standfirst", text: "Add a company's software and TLS inputs under Get started to see its quantum readiness." }));
     const d = await fetchCompany(id);
-    window.TrancheQuantum.mountCompany(host, { generatedAt: d.generatedAt, connectors: d.connectors, company: { assessment: d.assessment, qbom: d.qbom, connectorInventory: d.connectorInventory } }, {
+    window.TrancheQuantum.mountCompany(host, { generatedAt: d.generatedAt, connectors: d.connectors, company: { assessment: d.assessment, qbom: d.qbom, connectorInventory: d.connectorInventory, posture: d.posture } }, {
       sourceNote: demoNote, onBack: isPe ? () => go({ name: "quantum" }) : null,
     });
     if (view.tab) host.querySelector(`#qtab-${view.tab}`)?.click();

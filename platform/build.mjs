@@ -41,6 +41,7 @@ export function build() {
     [join(ROOT, "design", "editorial.css"), "editorial.css"],
     [join(ROOT, "design", "ui.js"), "ui.js"],
     [join(ROOT, "company-dashboard", "resilience.js"), "resilience.js"],
+    [join(ROOT, "company-dashboard", "posture.js"), "posture.js"],
     [join(ROOT, "company-dashboard", "quantum.js"), "quantum.js"],
     [join(ROOT, "company-dashboard", "connectors.js"), "connectors.js"],
     [join(ROOT, "company-dashboard", "dossier.js"), "dossier.js"],

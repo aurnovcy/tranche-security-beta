@@ -127,3 +127,8 @@ The school demo steps above already use Cloudflare's Git connection (Workers Bui
 - Full mode needs the Workers Paid plan (see "Before you start").
 - A push that fails the build leaves the previous version live.
 - Cloudflare reads `wrangler.toml` as the source of truth for bindings. Edit them in the file, not the dashboard, or the next deploy overwrites the dashboard change.
+
+
+## Status: storage bound
+
+The KV namespace `tranche-security-beta-DATA` exists in the Cloudflare account and `wrangler.toml` binds it as `DATA`, so the deployed Worker runs in full mode. Set `SESSION_SECRET` and `SIGNUP_CODE` as Worker secrets **before** the deploy that includes the binding. With KV bound and no `SESSION_SECRET`, sign-in is refused for every account, demos included. The demo accounts keep their fixed passwords unless you set `DEMO_PASSWORD`.

@@ -16,15 +16,13 @@ binding = "ASSETS"
 run_worker_first = true
 html_handling = "none"
 
-# DEMO-ONLY MODE (default, Free plan): no storage and no secrets. The two demo accounts sign in with the
-# fixed password documented in the README.
-#
-# FULL MODE (Paid plan): to allow real sign-ups, create a KV namespace with
-#   npx wrangler kv namespace create DATA
-# then uncomment this block with the id it prints, and set the secrets listed at the bottom of this file.
-# [[kv_namespaces]]
-# binding = "DATA"
-# id = "REPLACE_WITH_KV_NAMESPACE_ID"
+# STORAGE: the DATA binding turns on full mode (real sign-ups, onboarding, ingest). The namespace was created in the
+# Cloudflare account. Full mode also needs two secrets, set with `npx wrangler secret put <NAME>` or in the dashboard
+# under Workers > tranche-security-beta > Settings > Variables and Secrets: SESSION_SECRET and SIGNUP_CODE (see the bottom).
+# Without those secrets the Worker refuses to start sign-up rather than run unsafely. Remove this block to return to demo-only mode.
+[[kv_namespaces]]
+binding = "DATA"
+id = "47340c177cd84019abc60561f8652ede"
 
 # Once https://tranchesecurity.com works, set this to false so the app is only reachable on your domain.
 # workers_dev = false

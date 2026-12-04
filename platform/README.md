@@ -21,7 +21,7 @@ No install and no Cloudflare account. From the repo root, in PowerShell:
 ```powershell
 node platform\dev-server.mjs
 ```
-Open http://localhost:8787 and sign in with a demo account from the table above. This matches the deployed site: demo-only mode.
+Open http://localhost:8787 for the landing page, or http://localhost:8787/login to sign in with a demo account from the table above. This matches the deployed site: demo-only mode.
 
 To try workspace creation locally too, run full mode. It generates an invite code and prints it. Data lives in memory and is lost when you stop it.
 ```powershell

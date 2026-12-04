@@ -61,7 +61,7 @@ const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tl
 
 test("without a session, pages and private scripts redirect to the login page", async () => {
   const env = makeEnv();
-  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
     const r = await call(env, "GET", path);
     assert.equal(r.status, 303, path);
     assert.equal(r.res.headers.get("Location"), "/login", path);
@@ -479,7 +479,21 @@ test("the demo guidance matches what the engine computes", async () => {
   assert.match(g.steps[2].text, /74 of 260 crown-jewel workloads/);
   assert.equal(r.services.list.find((x) => x.name === "Trading and order routing").toleranceHours, 2);
   assert.match(g.steps[3].text, /Trading tolerates 2 hours/);
-  assert.match(g.steps[4].text, /41 Connectors/);
+  assert.match(g.steps[4].text, /53 Connectors/);
+  const qri = a.qri;
+  assert.equal(qri.score, 25);
+  assert.equal(qri.guidance.projectedTop3, 81);
+  assert.equal(qri.inventory.libraries, 8);
+  assert.equal(qri.inventory.algorithms, 18);
+  assert.equal(qri.endpoints.protected, 3);
+  assert.equal(qri.endpoints.harvestNowDecryptLater, 18);
+  assert.match(g.steps[5].text, /index of 25 against a target of 75/);
+  assert.match(g.steps[5].text, /3 of 24 endpoints on hybrid ML-KEM and 18 exposed/);
+  assert.match(g.steps[5].text, /8 crypto libraries and 18 algorithms/);
+  assert.match(g.steps[5].text, /Three moves reach 81/);
+  const detail = (await call(env, "GET", "/api/companies/co-contoso", { cookie: co })).data;
+  assert.equal(detail.qbom.bomFormat, "CycloneDX");
+  assert.equal(detail.qbom.specVersion, "1.6");
   const ws2016 = a.controls.legacy.assets.find((x) => x.label === "Windows Server 2016");
   assert.equal(ws2016.count, 31);
   assert.equal(ws2016.endOfSupport, "2027-01-12");
@@ -492,6 +506,11 @@ test("the demo guidance matches what the engine computes", async () => {
   assert.equal(Math.round(p.suppliers[0].share * 100), 75);
   assert.equal(p.averageOverall, 29);
   assert.deepEqual(p.ledger.map((l) => l.overall), [56, 26, 21, 12]);
+  assert.equal(p.quantumReadiness.score, 32);
+  assert.equal(p.quantumReadiness.belowTarget, 4);
+  assert.equal(p.quantumReadiness.ledger[0].name, "Harbor Financial Services");
+  assert.match(gp.steps[5].text, /index is 32 against a target of 75/);
+  assert.match(gp.steps[5].text, /Harbor Financial Services is least ready at 24/);
   const axios = p.sharedComponents.find((s) => s.component === "axios@0.21.1");
   assert.deepEqual(axios.companies, ["Acme Health", "Lumen Retail"]);
   assert.equal(axios.critical, true);
@@ -522,6 +541,7 @@ test("user-facing copy avoids the style guide's banned vocabulary", async () => 
   const demo = await import("../worker/demo.mjs");
   const files = ["login.html", "login.js", "app.js", "portfolio.js"].map((f) => readFileSync(join(ROOT, "platform", "public", f), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "resilience.js"), "utf8"));
+  files.push(readFileSync(join(ROOT, "company-dashboard", "quantum.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "dossier.js"), "utf8"));
   files.push(JSON.stringify(demo.GUIDANCE));
   for (const text of files) {

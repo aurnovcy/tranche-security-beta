@@ -12,6 +12,7 @@ import { assess, sbomFromPackageLock, cbomFromTlsScan } from "./core.mjs";
 export * from "./core.mjs";
 export * from "./quantum.mjs";
 export * from "./controls.mjs";
+export * from "./qbom.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..", "..");

@@ -421,3 +421,21 @@ p.small.muted { margin-bottom: 12px; }
   .tabs-group { padding-left: 0; border-left: 0; width: 100%; }
   .pillars { gap: 0; }
 }
+
+/* ---- Tranche Security: Quantum -------------------------------------------------------------------------- */
+.scope-line { margin: 4px 0 0; }
+.formula { margin-top: 6px; font-size: 12px; line-height: 17px; }
+.trajectory { margin: 20px 0 8px; padding: 0; }
+.tj-svg { display: block; width: 100%; min-width: 640px; height: auto; font-family: var(--font-sans); }
+.tj-grid { stroke: var(--color-hairline); stroke-width: 1; }
+.tj-axis { font-size: 11px; fill: var(--color-ink-muted); }
+.tj-target { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.tj-target-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--color-ink); }
+.tj-area { fill: var(--viz-teal); fill-opacity: 0.12; stroke: none; }
+.tj-line { fill: none; stroke: var(--viz-teal); stroke-width: 2.5; stroke-linejoin: round; }
+.tj-dot { fill: var(--color-canvas); stroke: var(--viz-crimson); stroke-width: 2.5; }
+.tj-dot.met { stroke: var(--viz-teal); fill: var(--viz-teal); }
+.tj-value { font-size: 13px; font-weight: 700; fill: var(--color-ink); font-variant-numeric: tabular-nums; }
+.tj-label { font-size: 12px; font-weight: 600; fill: var(--color-ink); }
+.tj-window { font-size: 11px; fill: var(--color-ink-muted); }
+.code-block { margin: 12px 0 0; padding: 16px 18px; background: var(--color-paper-cool); font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 18px; overflow-x: auto; white-space: pre; max-height: 360px; }

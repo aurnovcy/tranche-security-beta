@@ -31,10 +31,11 @@
 
   function navItems() {
     const { kind, demo } = state.me;
-    if (demo) return kind === "pe" ? [["portfolio", "Portfolio"]] : [["dossier", "Dossier"]];
+    const Q = ["quantum", "Tranche Security: Quantum"];
+    if (demo) return kind === "pe" ? [["portfolio", "Portfolio"], Q] : [["dossier", "Dossier"], Q];
     return kind === "pe"
-      ? [["start", "Get started"], ["portfolio", "Portfolio"], ["add", "Add a company"]]
-      : [["start", "Get started"], ["dossier", "Dossier"]];
+      ? [["start", "Get started"], ["portfolio", "Portfolio"], Q, ["add", "Add a company"]]
+      : [["start", "Get started"], ["dossier", "Dossier"], Q];
   }
 
   function defaultView() {
@@ -302,6 +303,30 @@
       host);
   }
 
+  async function viewQuantum(view) {
+    const isPe = state.me.kind === "pe";
+    const fetchCompany = (id) => state.details[id] ?? api("GET", `/api/companies/${id}`).then((d) => (state.details[id] = d));
+    const host = h("div");
+    const demoNote = state.me.demo
+      ? `${isPe ? "Fictional companies" : "A fictional company"}, suppliers, and hosts. Scores are as of December 3, 2026. Library and algorithm levels are indicative.`
+      : "Scores use the data you uploaded and today's date. The QBOM is generated from your SBOM and TLS scan each time you open this view.";
+    if (isPe && !view.id) {
+      if (!state.ws.portfolio) return h("section", { className: "section" }, h("p", { className: "standfirst", text: "No companies yet. Add the first one under Get started." }));
+      window.TrancheQuantum.mountFund(host, { generatedAt: state.ws.generatedAt, connectors: state.ws.connectors, portfolio: state.ws.portfolio }, {
+        orgName: state.me.orgName, sourceNote: demoNote, onOpen: (id, tab) => go({ name: "quantum", id: id ?? undefined, tab }),
+      });
+      return host;
+    }
+    const id = isPe ? view.id : state.ws.companies[0]?.id;
+    if (!id) return h("section", { className: "section" }, h("p", { className: "standfirst", text: "Add a company's software and TLS inputs under Get started to see its quantum readiness." }));
+    const d = await fetchCompany(id);
+    window.TrancheQuantum.mountCompany(host, { generatedAt: d.generatedAt, connectors: d.connectors, company: { assessment: d.assessment, qbom: d.qbom } }, {
+      sourceNote: demoNote, onBack: isPe ? () => go({ name: "quantum" }) : null,
+    });
+    if (view.tab) host.querySelector(`#qtab-${view.tab}`)?.click();
+    return host;
+  }
+
   // ---- Render ----------------------------------------------------------------
 
   async function render() {
@@ -313,6 +338,7 @@
       if (v.name === "start") content = state.me.kind === "pe" ? viewStartPe() : viewStartCompany();
       else if (v.name === "add") content = viewAdd();
       else if (v.name === "portfolio") content = viewPortfolio();
+      else if (v.name === "quantum") content = await viewQuantum(v);
       else content = await viewDossier(v);
       slot.replaceChildren(content);
     } catch (err) {

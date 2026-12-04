@@ -43,7 +43,7 @@ async function boot(env, cookie) {
     return worker.fetch(new Request(ORIGIN + path, { method: init.method ?? "GET", headers, body: init.body }), env);
   };
   const base = join(ROOT, "platform", "public");
-  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
+  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "quantum.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
   for (const f of files) await import(`${f}?run=${++counter}`);
   return { root, redirects };
 }
@@ -134,7 +134,7 @@ test("demo company: Contoso on its own, with the resilience tabs and the evidenc
   const controls = findAll(root, (n) => n.attrs?.id === "panel-controls")[0];
   for (const heading of ["Network perimeter", "Micro-segmentation by environment", "Isolation of recovery systems", "Legacy and end-of-support infrastructure"]) assert.match(textOf(controls), new RegExp(heading));
   const connectors = findAll(root, (n) => n.attrs?.id === "panel-connectors")[0];
-  assert.match(textOf(connectors), /41 connectors/);
+  assert.match(textOf(connectors), /53 connectors/);
   for (const name of ["GitHub", "ServiceNow", "CrowdStrike", "Palo Alto Networks", "Cloudflare", "VMware vCenter", "Illumio", "Snyk", "Okta"]) assert.match(textOf(connectors), new RegExp(name));
 });
 
@@ -235,7 +235,7 @@ test("the standalone local dashboard still renders from data.js", async () => {
   globalThis.window = globalThis;
   new Function("window", readFileSync(join(ROOT, "company-dashboard", "data.js"), "utf8"))(globalThis);
   assert.deepEqual(globalThis.TRANCHE_DATA.companies.map((c) => c.assessment.name), ["Contoso"]);
-  assert.equal(globalThis.TRANCHE_DATA.connectors.length, 41);
+  assert.equal(globalThis.TRANCHE_DATA.connectors.length, 53);
   for (const f of [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "dossier.js"), join(ROOT, "company-dashboard", "local.js")]) {
     await import(`${f}?local=${++counter}`);
   }
@@ -244,4 +244,42 @@ test("the standalone local dashboard still renders from data.js", async () => {
   assert.match(textOf(root), /Export board packet/);
   assertClean(root, "local dashboard");
   delete globalThis.TRANCHE_DATA;
+});
+
+test("Tranche Security: Quantum is a separate tab for the company demo and the PE demo", async () => {
+  const env = makeEnv();
+  const co = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
+  await until(() => textOf(co.root).includes("Contoso"));
+  const tab = byText(co.root, "button", "Tranche Security: Quantum");
+  assert.ok(tab, "the company view has the Quantum tab");
+  await tab.fire("click");
+  await until(() => textOf(co.root).includes("quantum readiness 25 of 100"));
+  const t = textOf(co.root);
+  assert.match(t, /Contoso: quantum readiness 25 of 100, exposed against a target of 75/);
+  assert.match(t, /Six components, each a counted ratio/);
+  assert.match(t, /Alignment with CISA's discovery and inventory strategy/);
+  assert.match(t, /Quantum Cryptographic Bill of Materials/);
+  assert.match(t, /Download QBOM \(CycloneDX 1\.6 JSON\)/);
+  assert.match(t, /jsonwebtoken/);
+  assert.match(t, /Readiness after each step/);
+  assert.match(t, /Moves ranked by gain per unit of effort/);
+  assert.match(t, /Quantum connectors/);
+  assert.match(t, /IBM Guardium Quantum Safe/);
+  assert.ok(!t.includes("Compensating Controls ·"), "the Quantum view is narrowed to quantum readiness");
+  assertClean(co.root, "company quantum");
+
+  const pe = await boot(env, await login(env, "demo-pe@demo.tranche.example", "demo-pass-123"));
+  await until(() => textOf(pe.root).includes("Portfolio ledger"));
+  await byText(pe.root, "button", "Tranche Security: Quantum").fire("click");
+  await until(() => textOf(pe.root).includes("quantum readiness 32 of 100"));
+  const p = textOf(pe.root);
+  assert.match(p, /Fund III \(demo\): quantum readiness 32 of 100, exposed against a target of 75/);
+  assert.match(p, /Companies, least ready first/);
+  assert.match(p, /Harbor Financial Services/);
+  assert.ok(!p.includes("Contoso"));
+  assertClean(pe.root, "fund quantum");
+  await byText(pe.root, "button", "Harbor Financial Services").fire("click");
+  await until(() => textOf(pe.root).includes("Harbor Financial Services: quantum readiness 24 of 100"));
+  assert.match(textOf(pe.root), /Back to fund quantum readiness/);
+  assertClean(pe.root, "portco quantum");
 });

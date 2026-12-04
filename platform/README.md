@@ -69,3 +69,5 @@ The fake DOM catches script errors, but it is not a browser. Open the app in a r
 - Writes must come from the same origin. Uploads are validated and size-limited (4 MB), and the browser code writes data with `textContent`, never as HTML.
 - The Content Security Policy allows only same-site scripts and styles.
 - One customer cannot read another's companies. This is tested.
+
+Both demo accounts also have a **Tranche Security: Quantum** tab. It is narrowed to quantum readiness: the index and its six components, the Quantum CBOM (downloadable as CycloneDX 1.6), migration guidance with the index after each step, and the quantum connectors.

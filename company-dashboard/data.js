@@ -1004,6 +1004,328 @@ window.TRANCHE_DATA = {
         "Run the connector once. Isolated and immutable copies set the isolation status of the backup vault."
       ],
       "notes": "Planned. The source for whether backups would survive ransomware."
+    },
+    {
+      "id": "cbomkit",
+      "name": "CBOMkit (PQCA)",
+      "category": "Cryptographic discovery and CBOM",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "SBOM",
+        "Source code"
+      ],
+      "provides": [
+        "A cryptography bill of materials from source repositories, listing the algorithms, key sizes, and libraries each project calls"
+      ],
+      "secrets": [
+        "GITHUB_TOKEN"
+      ],
+      "setup": [
+        "Run CBOMkit against each repository in scope, or use its hosted instance for public code.",
+        "Save the CycloneDX output as cbom-source.json next to the company's sbom.json.",
+        "Run the refresh job. Libraries in the SBOM are matched to the algorithms CBOMkit found in code."
+      ],
+      "notes": "Planned. Finds cryptography calls in your own code, which an SBOM alone cannot see."
+    },
+    {
+      "id": "ibm-guardium-qs",
+      "name": "IBM Guardium Quantum Safe",
+      "category": "Cryptographic discovery and CBOM",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "SBOM",
+        "CBOM",
+        "Endpoints"
+      ],
+      "provides": [
+        "Cryptographic asset inventory and CBOM export from code, binaries, and network traffic",
+        "Risk labels for quantum-vulnerable algorithms"
+      ],
+      "secrets": [
+        "GUARDIUM_QS_URL",
+        "GUARDIUM_QS_TOKEN"
+      ],
+      "setup": [
+        "Create an API token with read access to inventory and CBOM reports.",
+        "Store the URL and token under the names above.",
+        "Choose the applications and networks in scope.",
+        "Run the connector once. Its CBOM merges with the Tranche QBOM, and duplicates collapse on host and algorithm."
+      ],
+      "notes": "Planned. A commercial source for the same inventory the QBOM builds from the SBOM and the scan."
+    },
+    {
+      "id": "sandboxaq-aqtive",
+      "name": "SandboxAQ AQtive Guard",
+      "category": "Cryptographic discovery and CBOM",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "SBOM",
+        "CBOM",
+        "Endpoints"
+      ],
+      "provides": [
+        "Cryptographic discovery across code, network, and hosts, with a prioritized migration view",
+        "Cryptographic asset records with owners"
+      ],
+      "secrets": [
+        "AQTIVE_URL",
+        "AQTIVE_API_KEY"
+      ],
+      "setup": [
+        "Ask SandboxAQ for an API key with read access to the discovery inventory.",
+        "Store the URL and key under the names above.",
+        "Map each discovered asset to a company and a system.",
+        "Run the connector once and compare its counts with the QBOM inventory strip."
+      ],
+      "notes": "Planned. Use it where discovery must reach hosts and traffic that no scan helper can."
+    },
+    {
+      "id": "cyclonedx-cbom",
+      "name": "CycloneDX CBOM import",
+      "category": "Cryptographic discovery and CBOM",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "SBOM",
+        "CBOM"
+      ],
+      "provides": [
+        "Any CycloneDX 1.6 document with cryptographic assets, from any tool",
+        "Merges with the QBOM generated from your SBOM"
+      ],
+      "secrets": [
+        "None"
+      ],
+      "setup": [
+        "Export a CycloneDX 1.6 CBOM from your discovery tool as JSON.",
+        "Save it as cbom-import.json in the company folder.",
+        "Run the refresh job. Assets are matched on algorithm and location, and imported ones are marked as such."
+      ],
+      "notes": "Planned. The neutral path: any tool that writes CBOM can feed the score."
+    },
+    {
+      "id": "dependency-track",
+      "name": "OWASP Dependency-Track",
+      "category": "Cryptographic discovery and CBOM",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "SBOM"
+      ],
+      "provides": [
+        "The SBOM for each project, kept current by your build pipeline",
+        "Component versions and licenses"
+      ],
+      "secrets": [
+        "DTRACK_URL",
+        "DTRACK_API_KEY"
+      ],
+      "setup": [
+        "Create an API key with the permission to view portfolio and components.",
+        "Store the URL and key under the names above.",
+        "Map each Dependency-Track project to a company.",
+        "Run the connector once. It writes sbom.json, and the QBOM is regenerated from it."
+      ],
+      "notes": "Planned. Keeps the SBOM, and so the QBOM, current without manual uploads."
+    },
+    {
+      "id": "mend-sca",
+      "name": "Mend SCA",
+      "category": "Cryptographic discovery and CBOM",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "SBOM"
+      ],
+      "provides": [
+        "Library inventory per repository, including transitive dependencies",
+        "Library end-of-life status"
+      ],
+      "secrets": [
+        "MEND_USER_KEY",
+        "MEND_ORG_TOKEN"
+      ],
+      "setup": [
+        "Create a service user with read access to the organization.",
+        "Store the user key and org token under the names above.",
+        "Choose the projects in scope.",
+        "Run the connector once. Components flow into the SBOM, and crypto-bearing libraries into the QBOM."
+      ],
+      "notes": "Planned. Transitive dependencies are where crypto libraries usually hide."
+    },
+    {
+      "id": "sonatype-lifecycle",
+      "name": "Sonatype Lifecycle",
+      "category": "Cryptographic discovery and CBOM",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "SBOM"
+      ],
+      "provides": [
+        "Application composition reports with component versions",
+        "Policy violations for end-of-life components"
+      ],
+      "secrets": [
+        "SONATYPE_URL",
+        "SONATYPE_TOKEN"
+      ],
+      "setup": [
+        "Create a user token with read access to reports.",
+        "Store the URL and token under the names above.",
+        "Choose the applications in scope.",
+        "Run the connector once and compare its components with the SBOM."
+      ],
+      "notes": "Planned. A second SBOM source helps confirm that no crypto library is missing."
+    },
+    {
+      "id": "thales-luna",
+      "name": "Thales Luna HSM",
+      "category": "Post-quantum key management",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "Keys"
+      ],
+      "provides": [
+        "Key inventory with algorithm and size for each hardware-protected key",
+        "Which firmware supports post-quantum algorithms"
+      ],
+      "secrets": [
+        "LUNA_HOST",
+        "LUNA_CLIENT_CERT"
+      ],
+      "setup": [
+        "Create a read-only crypto officer role for the connector.",
+        "Store the host and client certificate reference under the names above.",
+        "Run the connector once. RSA and ECC keys appear in the QBOM with their owners."
+      ],
+      "notes": "Planned. HSM firmware often sets the earliest date for post-quantum signatures."
+    },
+    {
+      "id": "entrust-csp",
+      "name": "Entrust Cryptographic Security Platform",
+      "category": "Post-quantum key management",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "Keys",
+        "CBOM"
+      ],
+      "provides": [
+        "Discovery of keys and certificates with algorithm and expiry",
+        "Key and certificate lifecycle status"
+      ],
+      "secrets": [
+        "ENTRUST_URL",
+        "ENTRUST_CLIENT_ID",
+        "ENTRUST_CLIENT_SECRET"
+      ],
+      "setup": [
+        "Create an API client with read access to inventory.",
+        "Store the URL, client ID, and secret under the names above.",
+        "Run the connector once. Internal keys and certificates join the QBOM."
+      ],
+      "notes": "Planned. Covers keys that no TLS scan reaches."
+    },
+    {
+      "id": "aws-kms-certs",
+      "name": "AWS KMS and Certificate Manager",
+      "category": "Post-quantum key management",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "Keys",
+        "Endpoints"
+      ],
+      "provides": [
+        "KMS key inventory with key spec, so RSA and ECC keys are listed beside any post-quantum keys",
+        "Certificate Manager certificates with algorithm and expiry"
+      ],
+      "secrets": [
+        "AWS_ROLE_ARN"
+      ],
+      "setup": [
+        "Create a read-only role that can list KMS keys and certificates.",
+        "Store the role ARN under the name above.",
+        "Choose the accounts and regions in scope.",
+        "Run the connector once. Keys and certificates join the QBOM."
+      ],
+      "notes": "Planned. Cloud keys are often the largest uncounted group."
+    },
+    {
+      "id": "gcp-kms",
+      "name": "Google Cloud KMS",
+      "category": "Post-quantum key management",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "Keys"
+      ],
+      "provides": [
+        "Key inventory with algorithm for each cryptographic key",
+        "Key rotation periods"
+      ],
+      "secrets": [
+        "GCP_SERVICE_ACCOUNT"
+      ],
+      "setup": [
+        "Create a service account with the Cloud KMS viewer role.",
+        "Store the service account reference under the name above.",
+        "Choose the projects in scope.",
+        "Run the connector once. Keys join the QBOM with their algorithms."
+      ],
+      "notes": "Planned. Shows which keys still use RSA and elliptic curves."
+    },
+    {
+      "id": "oqs-provider",
+      "name": "Open Quantum Safe (oqs-provider)",
+      "category": "Quantum testing",
+      "status": "planned",
+      "feeds": [
+        "Tranche Security: Quantum"
+      ],
+      "tiedTo": [
+        "Endpoints"
+      ],
+      "provides": [
+        "A test client that checks whether each endpoint negotiates hybrid ML-KEM",
+        "Negotiated group per endpoint"
+      ],
+      "secrets": [
+        "None"
+      ],
+      "setup": [
+        "Build or install OpenSSL with the oqs-provider, or use OpenSSL 3.5 or later.",
+        "Run the scan helper with the post-quantum client against each host.",
+        "Save the result in tls-scan.json. The negotiated group is recorded, which raises inventory completeness."
+      ],
+      "notes": "Planned. The simplest way to confirm a Wave 1 change worked."
     }
   ],
   "companies": [
@@ -4839,6 +5161,940 @@ window.TRANCHE_DATA = {
             "Recovery times are assumed: no restore test is on record."
           ],
           "formula": "Resilience = 100 × Π (pillar ÷ 100)^weight, equal weights over the measured pillars."
+        },
+        "qri": {
+          "asOf": "2026-12-03T00:00:00.000Z",
+          "planningYear": 2030,
+          "target": 75,
+          "score": 25,
+          "band": "exposed",
+          "bandLabel": "Exposed",
+          "gap": 50,
+          "verdict": "Contoso is exposed for quantum: 25 of 100 against a target of 75. The weakest component is library readiness at 0. The best single move is to enable hybrid ML-KEM on 7 endpoints, worth +16.",
+          "measuredWeight": 100,
+          "confidence": "high",
+          "components": [
+            {
+              "id": "keyEstablishment",
+              "score": 13,
+              "measured": true,
+              "formula": "100 × endpoints on hybrid ML-KEM ÷ all endpoints",
+              "detail": "3 of 24 endpoints use hybrid ML-KEM.",
+              "numerator": 3,
+              "denominator": 24,
+              "weight": 30,
+              "label": "Key establishment",
+              "text": "Endpoints negotiating hybrid ML-KEM, out of all endpoints."
+            },
+            {
+              "id": "harvest",
+              "score": 25,
+              "measured": true,
+              "formula": "100 − 100 × endpoints exposed to harvest-now-decrypt-later ÷ all endpoints",
+              "detail": "18 of 24 endpoints carry data that outlives 2030 over classical key exchange.",
+              "numerator": 18,
+              "denominator": 24,
+              "weight": 25,
+              "label": "Harvest-now exposure",
+              "text": "Endpoints whose data outlives the planning year over classical key exchange, subtracted from all endpoints."
+            },
+            {
+              "id": "libraries",
+              "score": 0,
+              "measured": true,
+              "formula": "100 × implementing libraries with no quantum-vulnerable algorithm ÷ implementing libraries",
+              "detail": "0 of 2 libraries that implement cryptography are ready. 6 more follow the runtime and are not scored.",
+              "numerator": 0,
+              "denominator": 2,
+              "weight": 15,
+              "label": "Library readiness",
+              "text": "Libraries that implement public-key cryptography themselves, with none quantum-vulnerable."
+            },
+            {
+              "id": "authentication",
+              "score": 0,
+              "measured": true,
+              "formula": "100 × certificates on ML-DSA or SLH-DSA ÷ all certificates",
+              "detail": "0 of 24 certificates use a post-quantum signature. Public CAs are expected to start issuing them after 2027.",
+              "numerator": 0,
+              "denominator": 24,
+              "weight": 10,
+              "label": "Authentication",
+              "text": "Certificates and signatures already on ML-DSA or SLH-DSA."
+            },
+            {
+              "id": "agility",
+              "score": 46,
+              "measured": true,
+              "formula": "100 × endpoints on TLS 1.3 ÷ all endpoints",
+              "detail": "11 of 24 endpoints run TLS 1.3. 13 cannot negotiate hybrid key exchange until they upgrade.",
+              "numerator": 11,
+              "denominator": 24,
+              "weight": 10,
+              "label": "Crypto-agility",
+              "text": "Endpoints on TLS 1.3, which hybrid key exchange needs."
+            },
+            {
+              "id": "discovery",
+              "score": 100,
+              "measured": true,
+              "formula": "Mean of: endpoints with a recorded key exchange, with a stated data shelf life, with a named system, and an SBOM present",
+              "detail": "24 of 24 record the key exchange group, 24 state a data shelf life, 24 name their system. SBOM present.",
+              "recorded": 24,
+              "shelf": 24,
+              "named": 24,
+              "endpoints": 24,
+              "sbom": true,
+              "weight": 10,
+              "label": "Inventory completeness",
+              "text": "How much of the inventory is recorded rather than assumed."
+            }
+          ],
+          "weakest": "libraries",
+          "endpoints": {
+            "total": 24,
+            "protected": 3,
+            "exposed": 7,
+            "blocked": 13,
+            "classical": 1,
+            "harvestNowDecryptLater": 18,
+            "vulnerable": 24,
+            "assumedShelfLife": 0
+          },
+          "waves": [
+            {
+              "wave": 1,
+              "label": "Wave 1",
+              "window": "Now to end of 2027",
+              "count": 7
+            },
+            {
+              "wave": 2,
+              "label": "Wave 2",
+              "window": "2028",
+              "count": 11
+            },
+            {
+              "wave": 3,
+              "label": "Wave 3",
+              "window": "2029 to 2030",
+              "count": 3
+            }
+          ],
+          "libraries": {
+            "rows": [
+              {
+                "name": "jsonwebtoken",
+                "version": "8.5.1",
+                "purl": "pkg:npm/jsonwebtoken@8.5.1",
+                "supplier": "Auth0 maintainers",
+                "role": "implements",
+                "use": "JWT signing with HS256, RS256, and ES256",
+                "exposure": "internet",
+                "algorithms": [
+                  "HMAC-SHA-256",
+                  "RSA",
+                  "ECDSA"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "RSA",
+                  "ECDSA"
+                ],
+                "status": "vulnerable",
+                "guidance": "Keep HS256 for internal tokens. Plan ML-DSA token signing for RS256 and ES256 when your JOSE library ships it."
+              },
+              {
+                "name": "node-forge",
+                "version": "1.2.1",
+                "purl": "pkg:npm/node-forge@1.2.1",
+                "supplier": "Digital Bazaar",
+                "role": "implements",
+                "use": "X.509 certificates, RSA keys and signatures",
+                "exposure": "internet",
+                "algorithms": [
+                  "RSA",
+                  "Ed25519",
+                  "AES-256",
+                  "SHA-256"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "RSA",
+                  "Ed25519"
+                ],
+                "status": "vulnerable",
+                "guidance": "Move key generation and signing to the platform crypto module or a library with ML-DSA. Pin forge until then."
+              },
+              {
+                "name": "axios",
+                "version": "1.7.7",
+                "purl": "pkg:npm/axios@1.7.7",
+                "supplier": "Matt Zabriskie and contributors",
+                "role": "delegates",
+                "use": "HTTPS client",
+                "exposure": "internal",
+                "algorithms": [
+                  "ECDH"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "ECDH"
+                ],
+                "status": "runtime",
+                "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later."
+              },
+              {
+                "name": "mssql",
+                "version": "10.0.4",
+                "purl": "pkg:npm/mssql@10.0.4",
+                "supplier": "tediousjs maintainers",
+                "role": "delegates",
+                "use": "TLS to SQL Server",
+                "exposure": "internal",
+                "algorithms": [
+                  "ECDH"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "ECDH"
+                ],
+                "status": "runtime",
+                "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later."
+              },
+              {
+                "name": "nodemailer",
+                "version": "6.9.16",
+                "purl": "pkg:npm/nodemailer@6.9.16",
+                "supplier": null,
+                "role": "delegates",
+                "use": "SMTP over TLS, DKIM signing with RSA keys",
+                "exposure": "internal",
+                "algorithms": [
+                  "ECDH"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "ECDH"
+                ],
+                "status": "runtime",
+                "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later. Plan DKIM keys on a post-quantum signature when mail receivers support it."
+              },
+              {
+                "name": "pg",
+                "version": "8.13.1",
+                "purl": "pkg:npm/pg@8.13.1",
+                "supplier": "node-postgres contributors",
+                "role": "delegates",
+                "use": "TLS to PostgreSQL",
+                "exposure": "internal",
+                "algorithms": [
+                  "ECDH"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "ECDH"
+                ],
+                "status": "runtime",
+                "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later."
+              },
+              {
+                "name": "tedious",
+                "version": "16.7.1",
+                "purl": "pkg:npm/tedious@16.7.1",
+                "supplier": "tediousjs maintainers",
+                "role": "delegates",
+                "use": "TLS to SQL Server",
+                "exposure": "internal",
+                "algorithms": [
+                  "ECDH"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "ECDH"
+                ],
+                "status": "runtime",
+                "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later."
+              },
+              {
+                "name": "ws",
+                "version": "8.18.0",
+                "purl": "pkg:npm/ws@8.18.0",
+                "supplier": "ws maintainers",
+                "role": "delegates",
+                "use": "Secure WebSocket",
+                "exposure": "internal",
+                "algorithms": [
+                  "ECDH"
+                ],
+                "quantumVulnerableAlgorithms": [
+                  "ECDH"
+                ],
+                "status": "runtime",
+                "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later."
+              }
+            ],
+            "implementing": 2,
+            "vulnerable": 2,
+            "runtime": 6,
+            "pqc": 0
+          },
+          "inventory": {
+            "components": 74,
+            "libraries": 8,
+            "algorithms": 18,
+            "certificates": 24,
+            "protocols": 24,
+            "quantumVulnerableAlgorithms": 11,
+            "derivedFromSbom": 15,
+            "observedByScan": 48,
+            "dependencies": 56
+          },
+          "cisa": [
+            {
+              "id": "automated",
+              "source": "CISA ACDI strategy",
+              "label": "Cryptographic characteristics collected by automated tools",
+              "status": "met",
+              "evidence": "48 assets observed by TLS scan and 8 libraries derived from the SBOM. Both feed one CycloneDX document."
+            },
+            {
+              "id": "inventory",
+              "source": "CISA ACDI strategy",
+              "label": "Inventory of systems and assets with quantum-vulnerable cryptography",
+              "status": "met",
+              "evidence": "24 endpoints inventoried, 24 with quantum-vulnerable key exchange or signatures. 11 quantum-vulnerable algorithms and 2 libraries that implement them."
+            },
+            {
+              "id": "export",
+              "source": "CISA ACDI strategy",
+              "label": "Inventory in a standard format, ready for annual reporting",
+              "status": "met",
+              "evidence": "The QBOM exports as CycloneDX 1.6 JSON. Re-export it each year, or each time the scan runs."
+            },
+            {
+              "id": "priority",
+              "source": "Tranche practice",
+              "label": "Migration ordered by how long each dataset must stay confidential",
+              "status": "met",
+              "evidence": "Every endpoint states its shelf life. Waves use Mosca's inequality against 2030."
+            }
+          ],
+          "guidance": {
+            "moves": [
+              {
+                "effort": "low",
+                "owner": "Platform engineering",
+                "id": "wave1:hybrid",
+                "step": "wave1",
+                "text": "Enable hybrid ML-KEM on 7 endpoints",
+                "buys": "Protects recorded traffic whose data outlives the planning year",
+                "endpoints": [
+                  "app-api.contoso.example",
+                  "crm.corp.contoso.example",
+                  "advisors.contoso.example",
+                  "onboarding.contoso.example",
+                  "pay.contoso.example",
+                  "hr.corp.contoso.example",
+                  "events.corp.contoso.example"
+                ],
+                "gain": 16,
+                "priority": 16
+              },
+              {
+                "effort": "high",
+                "owner": "Infrastructure owner",
+                "id": "wave2:hybrid",
+                "step": "wave2",
+                "text": "Upgrade 11 endpoints to TLS 1.3 where needed, then enable hybrid ML-KEM on 11 endpoints",
+                "buys": "Unblocks hybrid key exchange (11 need TLS 1.3 first)",
+                "endpoints": [
+                  "kms.corp.contoso.example",
+                  "docs.contoso.example",
+                  "pms.corp.contoso.example",
+                  "custody-feed.contoso.example",
+                  "mail.contoso.example",
+                  "reports-legacy.contoso.example",
+                  "sql-reports.corp.contoso.example",
+                  "warehouse.corp.contoso.example",
+                  "fix.contoso.example",
+                  "trade.contoso.example",
+                  "vpn.contoso.example"
+                ],
+                "gain": 29,
+                "priority": 9.7
+              },
+              {
+                "effort": "high",
+                "owner": "PKI owner",
+                "id": "signatures:mldsa",
+                "step": "signatures",
+                "text": "Move 24 certificates to ML-DSA signatures",
+                "buys": "Retires RSA and ECDSA signatures. Needs CA and client support, so most of this lands after 2027.",
+                "endpoints": [
+                  "www.contoso.example",
+                  "clients.contoso.example",
+                  "app-api.contoso.example",
+                  "advisors.contoso.example",
+                  "onboarding.contoso.example",
+                  "docs.contoso.example",
+                  "trade.contoso.example",
+                  "fix.contoso.example",
+                  "custody-feed.contoso.example",
+                  "sso.contoso.example",
+                  "vpn.contoso.example",
+                  "mail.contoso.example",
+                  "pay.contoso.example",
+                  "reports-legacy.contoso.example",
+                  "pms.corp.contoso.example",
+                  "crm.corp.contoso.example",
+                  "warehouse.corp.contoso.example",
+                  "sql-reports.corp.contoso.example",
+                  "events.corp.contoso.example",
+                  "ingress.corp.contoso.example",
+                  "hr.corp.contoso.example",
+                  "backup.corp.contoso.example",
+                  "vcenter.corp.contoso.example",
+                  "kms.corp.contoso.example"
+                ],
+                "gain": 10,
+                "priority": 3.3
+              },
+              {
+                "effort": "medium",
+                "owner": "Infrastructure owner",
+                "id": "wave3:hybrid",
+                "step": "wave3",
+                "text": "Upgrade 2 endpoints to TLS 1.3 where needed, then enable hybrid ML-KEM on 3 endpoints",
+                "buys": "Finishes the key exchange migration before the 2030 deprecation",
+                "endpoints": [
+                  "backup.corp.contoso.example",
+                  "vcenter.corp.contoso.example",
+                  "sso.contoso.example"
+                ],
+                "gain": 4,
+                "priority": 2
+              }
+            ],
+            "trajectory": [
+              {
+                "id": "now",
+                "label": "Today",
+                "score": 25,
+                "gain": 0,
+                "window": "Now"
+              },
+              {
+                "id": "wave1",
+                "label": "Wave 1 · Hybrid key exchange on exposed endpoints",
+                "window": "Now to end of 2027",
+                "score": 41,
+                "gain": 16,
+                "moves": 1
+              },
+              {
+                "id": "wave2",
+                "label": "Wave 2 · TLS 1.3, then hybrid key exchange",
+                "window": "2028",
+                "score": 71,
+                "gain": 30,
+                "moves": 1
+              },
+              {
+                "id": "wave3",
+                "label": "Wave 3 · Remaining classical key exchange",
+                "window": "2029 to 2030",
+                "score": 75,
+                "gain": 4,
+                "moves": 1
+              },
+              {
+                "id": "libraries",
+                "label": "Libraries · Public-key code moves to post-quantum",
+                "window": "2027 to 2029",
+                "score": 88,
+                "gain": 13,
+                "moves": 2
+              },
+              {
+                "id": "signatures",
+                "label": "Certificates · ML-DSA signatures",
+                "window": "2028 to 2030",
+                "score": 100,
+                "gain": 12,
+                "moves": 1
+              }
+            ],
+            "projectedTop3": 81,
+            "gapClosedByTop3": 100,
+            "steps": [
+              {
+                "id": "inventory",
+                "label": "Complete the inventory",
+                "window": "Now",
+                "text": "Record what the scan could not see, so the score stops resting on assumptions.",
+                "owner": "Security architecture",
+                "moves": 0
+              },
+              {
+                "id": "wave1",
+                "label": "Wave 1 · Hybrid key exchange on exposed endpoints",
+                "window": "Now to end of 2027",
+                "text": "Turn on X25519MLKEM768 where TLS 1.3 already runs and the data outlives the planning year.",
+                "owner": "Platform engineering",
+                "moves": 1
+              },
+              {
+                "id": "wave2",
+                "label": "Wave 2 · TLS 1.3, then hybrid key exchange",
+                "window": "2028",
+                "text": "Endpoints on TLS 1.2 or older cannot negotiate ML-KEM until the TLS stack is upgraded.",
+                "owner": "Infrastructure owner",
+                "moves": 1
+              },
+              {
+                "id": "wave3",
+                "label": "Wave 3 · Remaining classical key exchange",
+                "window": "2029 to 2030",
+                "text": "Internal and short-lived data. Finish before NIST deprecates classical key exchange after 2030.",
+                "owner": "Infrastructure owner",
+                "moves": 1
+              },
+              {
+                "id": "libraries",
+                "label": "Libraries · Public-key code moves to post-quantum",
+                "window": "2027 to 2029",
+                "text": "Replace or wrap each library that implements RSA, ECDSA, or Ed25519 itself.",
+                "owner": "Engineering lead",
+                "moves": 0
+              },
+              {
+                "id": "signatures",
+                "label": "Certificates · ML-DSA signatures",
+                "window": "2028 to 2030",
+                "text": "Move certificate signatures to ML-DSA (FIPS 204) as CAs and clients support it.",
+                "owner": "PKI owner",
+                "moves": 1
+              }
+            ]
+          },
+          "formula": "QRI = Σ (weight × component) ÷ Σ weight over the measured components. Weights: key establishment 30, harvest-now exposure 25, library readiness 15, authentication 10, crypto-agility 10, inventory completeness 10.",
+          "endpointRows": [
+            {
+              "location": "app-api.contoso.example",
+              "system": "Mobile app API",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 25,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "crm.corp.contoso.example",
+              "system": "Client relationship management",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "advisors.contoso.example",
+              "system": "Advisor workstation portal",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "onboarding.contoso.example",
+              "system": "Client onboarding and KYC",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "RSA 3072",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "pay.contoso.example",
+              "system": "Client money movement",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "hr.corp.contoso.example",
+              "system": "HR and payroll",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 7,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "events.corp.contoso.example",
+              "system": "Event streaming",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 2,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "exposed",
+              "wave": 1,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "kms.corp.contoso.example",
+              "system": "Key management and HSM",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-384",
+              "signature": "RSA 3072",
+              "shelfLifeYears": 30,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "docs.contoso.example",
+              "system": "Document vault: statements and tax forms",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 30,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "pms.corp.contoso.example",
+              "system": "Portfolio management system",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 30,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "custody-feed.contoso.example",
+              "system": "Custodian position feed",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 with the counterparty. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) with the counterparty, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "mail.contoso.example",
+              "system": "Email gateway",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "reports-legacy.contoso.example",
+              "system": "Legacy performance reports",
+              "exposure": "internet",
+              "tls": "1.1",
+              "keyExchange": "RSA key transport",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "sql-reports.corp.contoso.example",
+              "system": "SQL Server reporting",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "RSA key transport",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "warehouse.corp.contoso.example",
+              "system": "Data warehouse",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-384",
+              "signature": "RSA 4096",
+              "shelfLifeYears": 10,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "fix.contoso.example",
+              "system": "FIX sessions with executing brokers",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "RSA key transport",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 7,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Stop RSA key transport now: it has no forward secrecy, so recorded traffic falls to the server key alone",
+                "Upgrade to TLS 1.3 with the counterparty. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) with the counterparty, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "trade.contoso.example",
+              "system": "Order routing API",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-384",
+              "signature": "RSA 3072",
+              "shelfLifeYears": 7,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "vpn.contoso.example",
+              "system": "Remote access VPN",
+              "exposure": "internet",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 3,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": true,
+              "status": "blocked",
+              "wave": 2,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "backup.corp.contoso.example",
+              "system": "Backup console",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": false,
+              "status": "blocked",
+              "wave": 3,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "vcenter.corp.contoso.example",
+              "system": "Virtualization management",
+              "exposure": "internal",
+              "tls": "1.2",
+              "keyExchange": "ECDHE P-256",
+              "signature": "RSA 2048",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": false,
+              "status": "blocked",
+              "wave": 3,
+              "steps": [
+                "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+                "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+                "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+              ]
+            },
+            {
+              "location": "sso.contoso.example",
+              "system": "Single sign-on",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519",
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": false,
+              "status": "classical",
+              "wave": 3,
+              "steps": [
+                "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "clients.contoso.example",
+              "system": "Client portal",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519MLKEM768",
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 25,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": false,
+              "status": "protected",
+              "wave": 0,
+              "steps": [
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "ingress.corp.contoso.example",
+              "system": "Internal platform ingress",
+              "exposure": "internal",
+              "tls": "1.3",
+              "keyExchange": "X25519MLKEM768",
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 2,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": false,
+              "status": "protected",
+              "wave": 0,
+              "steps": [
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            },
+            {
+              "location": "www.contoso.example",
+              "system": "Public website",
+              "exposure": "internet",
+              "tls": "1.3",
+              "keyExchange": "X25519MLKEM768",
+              "signature": "ECDSA 256",
+              "shelfLifeYears": 1,
+              "shelfLifeAssumed": false,
+              "harvestNowDecryptLater": false,
+              "status": "protected",
+              "wave": 0,
+              "steps": [
+                "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+              ]
+            }
+          ]
         }
       },
       "sbom": {

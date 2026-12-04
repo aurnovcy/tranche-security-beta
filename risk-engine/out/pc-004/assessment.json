@@ -1146,5 +1146,429 @@
       "Recovery times are assumed: no restore test is on record."
     ],
     "formula": "Resilience = 100 × Π (pillar ÷ 100)^weight, equal weights over the measured pillars."
+  },
+  "qri": {
+    "asOf": "2026-12-03T00:00:00.000Z",
+    "planningYear": 2030,
+    "target": 75,
+    "score": 47,
+    "band": "exposed",
+    "bandLabel": "Exposed",
+    "gap": 28,
+    "verdict": "Lumen Retail is exposed for quantum: 47 of 100 against a target of 75. The weakest component is authentication at 0. The best single move is to enable hybrid ML-KEM on 2 endpoints, worth +26.",
+    "measuredWeight": 85,
+    "confidence": "medium",
+    "components": [
+      {
+        "id": "keyEstablishment",
+        "score": 40,
+        "measured": true,
+        "formula": "100 × endpoints on hybrid ML-KEM ÷ all endpoints",
+        "detail": "2 of 5 endpoints use hybrid ML-KEM.",
+        "numerator": 2,
+        "denominator": 5,
+        "weight": 30,
+        "label": "Key establishment",
+        "text": "Endpoints negotiating hybrid ML-KEM, out of all endpoints."
+      },
+      {
+        "id": "harvest",
+        "score": 40,
+        "measured": true,
+        "formula": "100 − 100 × endpoints exposed to harvest-now-decrypt-later ÷ all endpoints",
+        "detail": "3 of 5 endpoints carry data that outlives 2030 over classical key exchange.",
+        "numerator": 3,
+        "denominator": 5,
+        "weight": 25,
+        "label": "Harvest-now exposure",
+        "text": "Endpoints whose data outlives the planning year over classical key exchange, subtracted from all endpoints."
+      },
+      {
+        "id": "libraries",
+        "score": null,
+        "measured": false,
+        "formula": "100 × implementing libraries with no quantum-vulnerable algorithm ÷ implementing libraries",
+        "detail": "No library in the SBOM implements public-key cryptography, so this is not scored.",
+        "numerator": 0,
+        "denominator": 0,
+        "weight": 15,
+        "label": "Library readiness",
+        "text": "Libraries that implement public-key cryptography themselves, with none quantum-vulnerable."
+      },
+      {
+        "id": "authentication",
+        "score": 0,
+        "measured": true,
+        "formula": "100 × certificates on ML-DSA or SLH-DSA ÷ all certificates",
+        "detail": "0 of 5 certificates use a post-quantum signature. Public CAs are expected to start issuing them after 2027.",
+        "numerator": 0,
+        "denominator": 5,
+        "weight": 10,
+        "label": "Authentication",
+        "text": "Certificates and signatures already on ML-DSA or SLH-DSA."
+      },
+      {
+        "id": "agility",
+        "score": 80,
+        "measured": true,
+        "formula": "100 × endpoints on TLS 1.3 ÷ all endpoints",
+        "detail": "4 of 5 endpoints run TLS 1.3. 1 cannot negotiate hybrid key exchange until they upgrade.",
+        "numerator": 4,
+        "denominator": 5,
+        "weight": 10,
+        "label": "Crypto-agility",
+        "text": "Endpoints on TLS 1.3, which hybrid key exchange needs."
+      },
+      {
+        "id": "discovery",
+        "score": 100,
+        "measured": true,
+        "formula": "Mean of: endpoints with a recorded key exchange, with a stated data shelf life, with a named system, and an SBOM present",
+        "detail": "5 of 5 record the key exchange group, 5 state a data shelf life, 5 name their system. SBOM present.",
+        "recorded": 5,
+        "shelf": 5,
+        "named": 5,
+        "endpoints": 5,
+        "sbom": true,
+        "weight": 10,
+        "label": "Inventory completeness",
+        "text": "How much of the inventory is recorded rather than assumed."
+      }
+    ],
+    "weakest": "authentication",
+    "endpoints": {
+      "total": 5,
+      "protected": 2,
+      "exposed": 2,
+      "blocked": 1,
+      "classical": 0,
+      "harvestNowDecryptLater": 3,
+      "vulnerable": 5,
+      "assumedShelfLife": 0
+    },
+    "waves": [
+      {
+        "wave": 1,
+        "label": "Wave 1",
+        "window": "Now to end of 2027",
+        "count": 2
+      },
+      {
+        "wave": 2,
+        "label": "Wave 2",
+        "window": "2028",
+        "count": 1
+      },
+      {
+        "wave": 3,
+        "label": "Wave 3",
+        "window": "2029 to 2030",
+        "count": 0
+      }
+    ],
+    "libraries": {
+      "rows": [
+        {
+          "name": "axios",
+          "version": "0.21.1",
+          "purl": "pkg:npm/axios@0.21.1",
+          "supplier": "Matt Zabriskie and contributors",
+          "role": "delegates",
+          "use": "HTTPS client",
+          "exposure": "internet",
+          "algorithms": [
+            "ECDH"
+          ],
+          "quantumVulnerableAlgorithms": [
+            "ECDH"
+          ],
+          "status": "runtime",
+          "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later."
+        },
+        {
+          "name": "stripe",
+          "version": "12.0.0",
+          "purl": "pkg:npm/stripe@12.0.0",
+          "supplier": "Stripe, Inc.",
+          "role": "delegates",
+          "use": "HTTPS to the payments API, webhook HMAC",
+          "exposure": "internal",
+          "algorithms": [
+            "ECDH",
+            "HMAC-SHA-256"
+          ],
+          "quantumVulnerableAlgorithms": [
+            "ECDH"
+          ],
+          "status": "runtime",
+          "guidance": "Follows the runtime. Hybrid ML-KEM needs a runtime built on OpenSSL 3.5 or later."
+        }
+      ],
+      "implementing": 0,
+      "vulnerable": 0,
+      "runtime": 2,
+      "pqc": 0
+    },
+    "inventory": {
+      "components": 20,
+      "libraries": 2,
+      "algorithms": 8,
+      "certificates": 5,
+      "protocols": 5,
+      "quantumVulnerableAlgorithms": 5,
+      "derivedFromSbom": 4,
+      "observedByScan": 10,
+      "dependencies": 12
+    },
+    "cisa": [
+      {
+        "id": "automated",
+        "source": "CISA ACDI strategy",
+        "label": "Cryptographic characteristics collected by automated tools",
+        "status": "met",
+        "evidence": "10 assets observed by TLS scan and 2 libraries derived from the SBOM. Both feed one CycloneDX document."
+      },
+      {
+        "id": "inventory",
+        "source": "CISA ACDI strategy",
+        "label": "Inventory of systems and assets with quantum-vulnerable cryptography",
+        "status": "met",
+        "evidence": "5 endpoints inventoried, 5 with quantum-vulnerable key exchange or signatures. 5 quantum-vulnerable algorithms and 0 libraries that implement them."
+      },
+      {
+        "id": "export",
+        "source": "CISA ACDI strategy",
+        "label": "Inventory in a standard format, ready for annual reporting",
+        "status": "met",
+        "evidence": "The QBOM exports as CycloneDX 1.6 JSON. Re-export it each year, or each time the scan runs."
+      },
+      {
+        "id": "priority",
+        "source": "Tranche practice",
+        "label": "Migration ordered by how long each dataset must stay confidential",
+        "status": "met",
+        "evidence": "Every endpoint states its shelf life. Waves use Mosca's inequality against 2030."
+      }
+    ],
+    "guidance": {
+      "moves": [
+        {
+          "effort": "low",
+          "owner": "Platform engineering",
+          "id": "wave1:hybrid",
+          "step": "wave1",
+          "text": "Enable hybrid ML-KEM on 2 endpoints",
+          "buys": "Protects recorded traffic whose data outlives the planning year",
+          "endpoints": [
+            "loyalty.lumen-retail.example",
+            "checkout.lumen-retail.example"
+          ],
+          "gain": 26,
+          "priority": 26
+        },
+        {
+          "effort": "high",
+          "owner": "Infrastructure owner",
+          "id": "wave2:hybrid",
+          "step": "wave2",
+          "text": "Upgrade 1 endpoint to TLS 1.3 where needed, then enable hybrid ML-KEM on 1 endpoint",
+          "buys": "Unblocks hybrid key exchange (1 need TLS 1.3 first)",
+          "endpoints": [
+            "pos-gateway.lumen-retail.example"
+          ],
+          "gain": 15,
+          "priority": 5
+        },
+        {
+          "effort": "high",
+          "owner": "PKI owner",
+          "id": "signatures:mldsa",
+          "step": "signatures",
+          "text": "Move 5 certificates to ML-DSA signatures",
+          "buys": "Retires RSA and ECDSA signatures. Needs CA and client support, so most of this lands after 2027.",
+          "endpoints": [
+            "shop.lumen-retail.example",
+            "checkout.lumen-retail.example",
+            "api.lumen-retail.example",
+            "loyalty.lumen-retail.example",
+            "pos-gateway.lumen-retail.example"
+          ],
+          "gain": 12,
+          "priority": 4
+        }
+      ],
+      "trajectory": [
+        {
+          "id": "now",
+          "label": "Today",
+          "score": 47,
+          "gain": 0,
+          "window": "Now"
+        },
+        {
+          "id": "wave1",
+          "label": "Wave 1 · Hybrid key exchange on exposed endpoints",
+          "window": "Now to end of 2027",
+          "score": 73,
+          "gain": 26,
+          "moves": 1
+        },
+        {
+          "id": "wave2",
+          "label": "Wave 2 · TLS 1.3, then hybrid key exchange",
+          "window": "2028",
+          "score": 88,
+          "gain": 15,
+          "moves": 1
+        },
+        {
+          "id": "signatures",
+          "label": "Certificates · ML-DSA signatures",
+          "window": "2028 to 2030",
+          "score": 100,
+          "gain": 12,
+          "moves": 1
+        }
+      ],
+      "projectedTop3": 100,
+      "gapClosedByTop3": 100,
+      "steps": [
+        {
+          "id": "inventory",
+          "label": "Complete the inventory",
+          "window": "Now",
+          "text": "Record what the scan could not see, so the score stops resting on assumptions.",
+          "owner": "Security architecture",
+          "moves": 0
+        },
+        {
+          "id": "wave1",
+          "label": "Wave 1 · Hybrid key exchange on exposed endpoints",
+          "window": "Now to end of 2027",
+          "text": "Turn on X25519MLKEM768 where TLS 1.3 already runs and the data outlives the planning year.",
+          "owner": "Platform engineering",
+          "moves": 1
+        },
+        {
+          "id": "wave2",
+          "label": "Wave 2 · TLS 1.3, then hybrid key exchange",
+          "window": "2028",
+          "text": "Endpoints on TLS 1.2 or older cannot negotiate ML-KEM until the TLS stack is upgraded.",
+          "owner": "Infrastructure owner",
+          "moves": 1
+        },
+        {
+          "id": "wave3",
+          "label": "Wave 3 · Remaining classical key exchange",
+          "window": "2029 to 2030",
+          "text": "Internal and short-lived data. Finish before NIST deprecates classical key exchange after 2030.",
+          "owner": "Infrastructure owner",
+          "moves": 0
+        },
+        {
+          "id": "libraries",
+          "label": "Libraries · Public-key code moves to post-quantum",
+          "window": "2027 to 2029",
+          "text": "Replace or wrap each library that implements RSA, ECDSA, or Ed25519 itself.",
+          "owner": "Engineering lead",
+          "moves": 0
+        },
+        {
+          "id": "signatures",
+          "label": "Certificates · ML-DSA signatures",
+          "window": "2028 to 2030",
+          "text": "Move certificate signatures to ML-DSA (FIPS 204) as CAs and clients support it.",
+          "owner": "PKI owner",
+          "moves": 1
+        }
+      ]
+    },
+    "formula": "QRI = Σ (weight × component) ÷ Σ weight over the measured components. Weights: key establishment 30, harvest-now exposure 25, library readiness 15, authentication 10, crypto-agility 10, inventory completeness 10.",
+    "endpointRows": [
+      {
+        "location": "loyalty.lumen-retail.example",
+        "system": "Loyalty program",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519",
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 5,
+        "shelfLifeAssumed": false,
+        "harvestNowDecryptLater": true,
+        "status": "exposed",
+        "wave": 1,
+        "steps": [
+          "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      },
+      {
+        "location": "checkout.lumen-retail.example",
+        "system": "Checkout",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519",
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 3,
+        "shelfLifeAssumed": false,
+        "harvestNowDecryptLater": true,
+        "status": "exposed",
+        "wave": 1,
+        "steps": [
+          "Enable hybrid key exchange (X25519MLKEM768) on the load balancer, keeping X25519 as the fallback",
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      },
+      {
+        "location": "pos-gateway.lumen-retail.example",
+        "system": "Store point-of-sale gateway",
+        "exposure": "internal",
+        "tls": "1.2",
+        "keyExchange": "ECDHE P-256",
+        "signature": "RSA 2048",
+        "shelfLifeYears": 3,
+        "shelfLifeAssumed": false,
+        "harvestNowDecryptLater": true,
+        "status": "blocked",
+        "wave": 2,
+        "steps": [
+          "Upgrade to TLS 1.3 on the server. Hybrid ML-KEM key exchange needs it",
+          "Enable hybrid key exchange (X25519MLKEM768) on the server, keeping X25519 as the fallback",
+          "Plan the move from RSA certificates to ML-DSA (FIPS 204). NIST deprecates RSA after 2030"
+        ]
+      },
+      {
+        "location": "api.lumen-retail.example",
+        "system": "Mobile app API",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519MLKEM768",
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 2,
+        "shelfLifeAssumed": false,
+        "harvestNowDecryptLater": false,
+        "status": "protected",
+        "wave": 0,
+        "steps": [
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      },
+      {
+        "location": "shop.lumen-retail.example",
+        "system": "Online store",
+        "exposure": "internet",
+        "tls": "1.3",
+        "keyExchange": "X25519MLKEM768",
+        "signature": "ECDSA 256",
+        "shelfLifeYears": 2,
+        "shelfLifeAssumed": false,
+        "harvestNowDecryptLater": false,
+        "status": "protected",
+        "wave": 0,
+        "steps": [
+          "Plan the move from ECDSA certificates to ML-DSA (FIPS 204). NIST deprecates ECDSA after 2030"
+        ]
+      }
+    ]
   }
 }

@@ -2,6 +2,7 @@
 // Pure function over CompanyAssessment objects, so it runs in Node, a browser, or a Worker.
 
 import { purlFor } from "./core.mjs";
+import { portfolioQuantum } from "./qbom.mjs";
 
 const UNKNOWN = "Unknown supplier";
 const MATERIAL = new Set(["high", "critical"]);
@@ -126,6 +127,7 @@ export function portfolioView(assessments) {
     crypto: { ...fleet, readyPct: fleet.endpoints ? Math.round((100 * fleet.ready) / fleet.endpoints) : 0 },
     dependencies: { ...deps, readyPct: deps.total ? Math.round((100 * deps.clean) / deps.total) : 0 },
     quantum: { ...quantum, safePct: quantum.endpoints ? Math.round((100 * quantum.protected) / quantum.endpoints) : 0 },
+    quantumReadiness: portfolioQuantum(assessments),
     controls: controlsLedger,
     sharedLegacy,
     ledger,

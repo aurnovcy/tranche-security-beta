@@ -34,3 +34,6 @@ Both are planning views. They do not change the overall risk score.
 
 ## Resilience
 `src/resilience.mjs` scores how fast a company absorbs, contains, and recovers: Velocity, Exposure, Recoverability, and Durability, combined by a weighted geometric mean against a target (default 70). A pillar with no data is reported as not measured and lowers confidence. Every move in the plan carries the exact score gain, found by applying it to a copy of the inputs and recomputing. The existing risk score stays as evidence. See `docs/data-contract.md`, v0.4 addendum.
+
+## Quantum readiness
+`src/qbom.mjs` builds the Quantum CBOM, a CycloneDX 1.6 document generated from the SBOM (libraries and the algorithms they implement) and the TLS scan (protocols and certificates), and measures a Quantum Readiness Index: six counted ratios combined by a weighted mean, with a target of 75. Each migration move carries its exact index gain. Fund rollup: `portfolioQuantum`.

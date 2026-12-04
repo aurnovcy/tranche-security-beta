@@ -154,6 +154,7 @@
       h("p", { className: "small" }, statusTag),
       h("p", { className: "small muted", style: "margin-top: 8px" }, "Provides: ", k.provides.join("; ")),
       k.feeds && k.feeds.length ? h("p", { className: "small muted", style: "margin-top: 4px" }, "Feeds: ", k.feeds.join(", ")) : null,
+      k.tiedTo && k.tiedTo.length ? h("p", { className: "small muted", style: "margin-top: 4px" }, "Tied to: ", k.tiedTo.join(", ")) : null,
       h("details", null, h("summary", { text: "Setup steps" }), h("ol", null, k.setup.map((s) => h("li", { text: s })))),
       h("p", { className: "small", style: "margin-top: 10px" }, "Secrets: ", k.secrets.flatMap((s, i) => (i ? [" ", h("span", { className: "secret", text: s })] : [h("span", { className: "secret", text: s })]))),
       h("p", { className: "small muted", text: k.notes }));

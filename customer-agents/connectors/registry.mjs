@@ -4,7 +4,8 @@
 // status:
 //   "code-ready"  adapter written and unit-tested with a stubbed API response; not yet run against a live account
 //   "planned"     setup guide only; adapter not written yet
-// feeds: the dossier sections the connector's data fills (Third Party Risk, Quantum Safe, Compensating Controls).
+// feeds: the dossier sections the connector's data fills (Third Party Risk, Quantum Safe, Compensating Controls, Tranche Security: Quantum).
+// tiedTo (optional): which inputs the connector reads or writes: SBOM, CBOM, Endpoints, Keys, Source code.
 
 export const CONNECTORS = [
   {
@@ -663,5 +664,327 @@ export const CONNECTORS = [
       "Run the connector once. Isolated and immutable copies set the isolation status of the backup vault.",
     ],
     notes: "Planned. The source for whether backups would survive ransomware.",
+  },
+  {
+    "id": "cbomkit",
+    "name": "CBOMkit (PQCA)",
+    "category": "Cryptographic discovery and CBOM",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "SBOM",
+      "Source code"
+    ],
+    "provides": [
+      "A cryptography bill of materials from source repositories, listing the algorithms, key sizes, and libraries each project calls"
+    ],
+    "secrets": [
+      "GITHUB_TOKEN"
+    ],
+    "setup": [
+      "Run CBOMkit against each repository in scope, or use its hosted instance for public code.",
+      "Save the CycloneDX output as cbom-source.json next to the company's sbom.json.",
+      "Run the refresh job. Libraries in the SBOM are matched to the algorithms CBOMkit found in code."
+    ],
+    "notes": "Planned. Finds cryptography calls in your own code, which an SBOM alone cannot see."
+  },
+  {
+    "id": "ibm-guardium-qs",
+    "name": "IBM Guardium Quantum Safe",
+    "category": "Cryptographic discovery and CBOM",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "SBOM",
+      "CBOM",
+      "Endpoints"
+    ],
+    "provides": [
+      "Cryptographic asset inventory and CBOM export from code, binaries, and network traffic",
+      "Risk labels for quantum-vulnerable algorithms"
+    ],
+    "secrets": [
+      "GUARDIUM_QS_URL",
+      "GUARDIUM_QS_TOKEN"
+    ],
+    "setup": [
+      "Create an API token with read access to inventory and CBOM reports.",
+      "Store the URL and token under the names above.",
+      "Choose the applications and networks in scope.",
+      "Run the connector once. Its CBOM merges with the Tranche QBOM, and duplicates collapse on host and algorithm."
+    ],
+    "notes": "Planned. A commercial source for the same inventory the QBOM builds from the SBOM and the scan."
+  },
+  {
+    "id": "sandboxaq-aqtive",
+    "name": "SandboxAQ AQtive Guard",
+    "category": "Cryptographic discovery and CBOM",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "SBOM",
+      "CBOM",
+      "Endpoints"
+    ],
+    "provides": [
+      "Cryptographic discovery across code, network, and hosts, with a prioritized migration view",
+      "Cryptographic asset records with owners"
+    ],
+    "secrets": [
+      "AQTIVE_URL",
+      "AQTIVE_API_KEY"
+    ],
+    "setup": [
+      "Ask SandboxAQ for an API key with read access to the discovery inventory.",
+      "Store the URL and key under the names above.",
+      "Map each discovered asset to a company and a system.",
+      "Run the connector once and compare its counts with the QBOM inventory strip."
+    ],
+    "notes": "Planned. Use it where discovery must reach hosts and traffic that no scan helper can."
+  },
+  {
+    "id": "cyclonedx-cbom",
+    "name": "CycloneDX CBOM import",
+    "category": "Cryptographic discovery and CBOM",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "SBOM",
+      "CBOM"
+    ],
+    "provides": [
+      "Any CycloneDX 1.6 document with cryptographic assets, from any tool",
+      "Merges with the QBOM generated from your SBOM"
+    ],
+    "secrets": [
+      "None"
+    ],
+    "setup": [
+      "Export a CycloneDX 1.6 CBOM from your discovery tool as JSON.",
+      "Save it as cbom-import.json in the company folder.",
+      "Run the refresh job. Assets are matched on algorithm and location, and imported ones are marked as such."
+    ],
+    "notes": "Planned. The neutral path: any tool that writes CBOM can feed the score."
+  },
+  {
+    "id": "dependency-track",
+    "name": "OWASP Dependency-Track",
+    "category": "Cryptographic discovery and CBOM",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "SBOM"
+    ],
+    "provides": [
+      "The SBOM for each project, kept current by your build pipeline",
+      "Component versions and licenses"
+    ],
+    "secrets": [
+      "DTRACK_URL",
+      "DTRACK_API_KEY"
+    ],
+    "setup": [
+      "Create an API key with the permission to view portfolio and components.",
+      "Store the URL and key under the names above.",
+      "Map each Dependency-Track project to a company.",
+      "Run the connector once. It writes sbom.json, and the QBOM is regenerated from it."
+    ],
+    "notes": "Planned. Keeps the SBOM, and so the QBOM, current without manual uploads."
+  },
+  {
+    "id": "mend-sca",
+    "name": "Mend SCA",
+    "category": "Cryptographic discovery and CBOM",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "SBOM"
+    ],
+    "provides": [
+      "Library inventory per repository, including transitive dependencies",
+      "Library end-of-life status"
+    ],
+    "secrets": [
+      "MEND_USER_KEY",
+      "MEND_ORG_TOKEN"
+    ],
+    "setup": [
+      "Create a service user with read access to the organization.",
+      "Store the user key and org token under the names above.",
+      "Choose the projects in scope.",
+      "Run the connector once. Components flow into the SBOM, and crypto-bearing libraries into the QBOM."
+    ],
+    "notes": "Planned. Transitive dependencies are where crypto libraries usually hide."
+  },
+  {
+    "id": "sonatype-lifecycle",
+    "name": "Sonatype Lifecycle",
+    "category": "Cryptographic discovery and CBOM",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "SBOM"
+    ],
+    "provides": [
+      "Application composition reports with component versions",
+      "Policy violations for end-of-life components"
+    ],
+    "secrets": [
+      "SONATYPE_URL",
+      "SONATYPE_TOKEN"
+    ],
+    "setup": [
+      "Create a user token with read access to reports.",
+      "Store the URL and token under the names above.",
+      "Choose the applications in scope.",
+      "Run the connector once and compare its components with the SBOM."
+    ],
+    "notes": "Planned. A second SBOM source helps confirm that no crypto library is missing."
+  },
+  {
+    "id": "thales-luna",
+    "name": "Thales Luna HSM",
+    "category": "Post-quantum key management",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "Keys"
+    ],
+    "provides": [
+      "Key inventory with algorithm and size for each hardware-protected key",
+      "Which firmware supports post-quantum algorithms"
+    ],
+    "secrets": [
+      "LUNA_HOST",
+      "LUNA_CLIENT_CERT"
+    ],
+    "setup": [
+      "Create a read-only crypto officer role for the connector.",
+      "Store the host and client certificate reference under the names above.",
+      "Run the connector once. RSA and ECC keys appear in the QBOM with their owners."
+    ],
+    "notes": "Planned. HSM firmware often sets the earliest date for post-quantum signatures."
+  },
+  {
+    "id": "entrust-csp",
+    "name": "Entrust Cryptographic Security Platform",
+    "category": "Post-quantum key management",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "Keys",
+      "CBOM"
+    ],
+    "provides": [
+      "Discovery of keys and certificates with algorithm and expiry",
+      "Key and certificate lifecycle status"
+    ],
+    "secrets": [
+      "ENTRUST_URL",
+      "ENTRUST_CLIENT_ID",
+      "ENTRUST_CLIENT_SECRET"
+    ],
+    "setup": [
+      "Create an API client with read access to inventory.",
+      "Store the URL, client ID, and secret under the names above.",
+      "Run the connector once. Internal keys and certificates join the QBOM."
+    ],
+    "notes": "Planned. Covers keys that no TLS scan reaches."
+  },
+  {
+    "id": "aws-kms-certs",
+    "name": "AWS KMS and Certificate Manager",
+    "category": "Post-quantum key management",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "Keys",
+      "Endpoints"
+    ],
+    "provides": [
+      "KMS key inventory with key spec, so RSA and ECC keys are listed beside any post-quantum keys",
+      "Certificate Manager certificates with algorithm and expiry"
+    ],
+    "secrets": [
+      "AWS_ROLE_ARN"
+    ],
+    "setup": [
+      "Create a read-only role that can list KMS keys and certificates.",
+      "Store the role ARN under the name above.",
+      "Choose the accounts and regions in scope.",
+      "Run the connector once. Keys and certificates join the QBOM."
+    ],
+    "notes": "Planned. Cloud keys are often the largest uncounted group."
+  },
+  {
+    "id": "gcp-kms",
+    "name": "Google Cloud KMS",
+    "category": "Post-quantum key management",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "Keys"
+    ],
+    "provides": [
+      "Key inventory with algorithm for each cryptographic key",
+      "Key rotation periods"
+    ],
+    "secrets": [
+      "GCP_SERVICE_ACCOUNT"
+    ],
+    "setup": [
+      "Create a service account with the Cloud KMS viewer role.",
+      "Store the service account reference under the name above.",
+      "Choose the projects in scope.",
+      "Run the connector once. Keys join the QBOM with their algorithms."
+    ],
+    "notes": "Planned. Shows which keys still use RSA and elliptic curves."
+  },
+  {
+    "id": "oqs-provider",
+    "name": "Open Quantum Safe (oqs-provider)",
+    "category": "Quantum testing",
+    "status": "planned",
+    "feeds": [
+      "Tranche Security: Quantum"
+    ],
+    "tiedTo": [
+      "Endpoints"
+    ],
+    "provides": [
+      "A test client that checks whether each endpoint negotiates hybrid ML-KEM",
+      "Negotiated group per endpoint"
+    ],
+    "secrets": [
+      "None"
+    ],
+    "setup": [
+      "Build or install OpenSSL with the oqs-provider, or use OpenSSL 3.5 or later.",
+      "Run the scan helper with the post-quantum client against each host.",
+      "Save the result in tls-scan.json. The negotiated group is recorded, which raises inventory completeness."
+    ],
+    "notes": "Planned. The simplest way to confirm a Wave 1 change worked."
   },
 ];

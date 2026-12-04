@@ -4,6 +4,7 @@
 import { quantumReadiness } from "./quantum.mjs";
 import { controlsAssessment } from "./controls.mjs";
 import { resilienceAssessment } from "./resilience.mjs";
+import { qbomAssessment } from "./qbom.mjs";
 
 // ---- Tunable scoring constants. Proposal v0.2 in docs/data-contract.md lists them as open questions.
 export const WEIGHTS = { software: 0.55, crypto: 0.45 };
@@ -268,6 +269,7 @@ export function assess({ meta, sbom, cbom, vulns, controls = null, now = new Dat
     quantum: quantumReadiness(cbom, now),
     controls: controlsAssessment(controls, now),
     resilience: resilienceAssessment({ meta, sbom, cbom, vulns, controls, now, dependencySummary }),
+    qri: qbomAssessment({ meta, sbom, cbom, now }),
   };
 }
 

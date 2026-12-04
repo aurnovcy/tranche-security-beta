@@ -15,6 +15,7 @@
 
 import { assess } from "../../risk-engine/src/core.mjs";
 import { portfolioView } from "../../risk-engine/src/portfolio.mjs";
+import { qbomFromSbom } from "../../risk-engine/src/qbom.mjs";
 import { CONNECTORS } from "../../customer-agents/connectors/registry.mjs";
 import {
   SESSION_SECONDS, SESSION_COOKIE, clearCookie, hashPassword, readCookie, safeEqualStrings,
@@ -30,7 +31,7 @@ const LIMIT_PER_IP = 30;
 const MIN_PASSWORD = 12;
 
 const PUBLIC_ASSETS = new Set(["/login.html", "/login.js", "/editorial.css", "/platform.css", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"]);
-const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/resilience.js", "/dossier.js", "/portfolio.js"]);
+const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/resilience.js", "/quantum.js", "/dossier.js", "/portfolio.js"]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
@@ -139,7 +140,9 @@ function companyView(id, rec, now) {
     vulns: Object.keys(rec.vulns ?? {}).length > 0,
     controls: Boolean(assessment.controls),
   };
-  return { id, assessment, sbom: rec.sbom, cbom: rec.cbom, coverage };
+  // The Quantum CBOM is generated from the SBOM and the scan on request, so it is never stored.
+  const qbom = qbomFromSbom(rec.sbom, rec.cbom, { name: rec.meta.name, now });
+  return { id, assessment, sbom: rec.sbom, cbom: rec.cbom, qbom, coverage };
 }
 
 /** Records and the clock for the signed-in account. Demo accounts use fixed data and a fixed date. */

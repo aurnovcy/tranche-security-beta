@@ -256,3 +256,22 @@ Proposed in this pull request. No engine field changes. This records the extra v
 
 ### Open question for the engine
 - At Harbor Financial Services the drill holds the intruder in the corporate network (0% of crown-jewel workloads reached) although Core banking is flat and the backup vault is on the production network. Assumed connections run only outward from flat environments. Should a flat crown-jewel environment also be reachable from the corporate network when no flows are recorded?
+
+
+## Proposal v0.5 addendum: Tranche Security: Quantum
+Proposed in this change. Existing fields do not change. The PE dashboard in `pe-dashboard/` does not read these fields.
+
+### `CompanyAssessment.qri` (new)
+The Quantum Readiness Index. `score` (0 to 100, higher is better, null when nothing is inventoried), `target` (75), `band` (`ready`, `progressing`, `exposed`, `not-measured`), `gap`, `confidence`, `verdict`, `formula`, and:
+- `components[]`: `id`, `label`, `weight`, `score` (null when not measured), `measured`, `formula`, `detail`. The six are key establishment (30), harvest-now exposure (25), library readiness (15), authentication (10), crypto-agility (10), inventory completeness (10). The index is the weighted mean over the measured components.
+- `endpoints` (totals by status), `waves[]`, `endpointRows[]`, `libraries` (`rows[]` with `role` of `implements` or `delegates` and `status` of `vulnerable`, `runtime`, `unaffected`, `pqc`), `inventory` (QBOM counts), `cisa[]` (checks with `status` and `evidence`).
+- `guidance`: `moves[]` (`id`, `step`, `text`, `buys`, `effort`, `owner`, `gain`, `priority`), `trajectory[]` (index after each step), `projectedTop3`, `gapClosedByTop3`, `steps[]`. `gain` is the exact change in `score` when that move alone is completed.
+
+### Quantum CBOM (new, generated, not stored)
+`GET /api/companies/:id` returns `qbom`: a CycloneDX 1.6 document. Libraries come from the SBOM and carry `tranche:provenance = derived-from-sbom`. Algorithms, protocols, and certificates are `cryptographic-asset` components with `cryptoProperties` (`algorithmProperties` with `primitive`, `parameterSetIdentifier`, `cryptoFunctions`, `classicalSecurityLevel`, `nistQuantumSecurityLevel`). Scan-sourced assets carry `observed-by-scan`. A library depends on the algorithms it implements, and each algorithm lists where it was seen under `evidence.occurrences`.
+
+### Portfolio view (new field)
+`quantumReadiness`: `score` (weighted by endpoints), `band`, `belowTarget`, `ledger[]`, `components[]`, `vulnerableLibraries[]`, `sharedLibraries[]`, `trajectory[]`, `moves[]`.
+
+### Connector catalog
+12 new entries in three categories (Cryptographic discovery and CBOM, Post-quantum key management, Quantum testing). They feed `Tranche Security: Quantum`, and an optional `tiedTo` field says which inputs they read or write (`SBOM`, `CBOM`, `Endpoints`, `Keys`, `Source code`). The catalog has 53 entries.

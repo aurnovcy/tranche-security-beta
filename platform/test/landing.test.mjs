@@ -60,6 +60,13 @@ test("renamed, removed and new tabs follow the product, and a new tab asks for i
   assert.match(warnings[0], /Tabletop exercise/);
 });
 
+test("the setup sources follow the product's onboarding list", () => {
+  const src = sources();
+  assert.match(text(page(src).html), /Read-only access to AWS, Microsoft Azure or Google Cloud, with ServiceNow for business context/);
+  src.onboarding = [...src.onboarding, { id: "oci", name: "Oracle Cloud", kind: "cloud" }];
+  assert.match(text(page(src).html), /Google Cloud or Oracle Cloud, with ServiceNow/);
+});
+
 test("when the product stops providing a fact, the page is not regenerated", () => {
   const src = sources();
   src.loginHtml = src.loginHtml.replace(/<h1>[^<]*<\/h1>/, "");

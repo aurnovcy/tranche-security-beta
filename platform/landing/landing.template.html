@@ -122,9 +122,9 @@
       <div class="callout">
         <p class="headline">What Tranche needs, and what it does not</p>
         <ul>
-          <li>A lockfile or SBOM, not your source code.</li>
-          <li>TLS scan output from a helper you run on your own machine.</li>
-          <li>Optionally, a vulnerability file. Without it the dossier says so.</li>
+          <li>Read-only access to {{setup.cloud}}, with {{setup.context}} for business context.</li>
+          <li>An agent that runs on your own machine, so cloud credentials never leave it. The workspace receives only certificate and TLS facts, over a sync token you can revoke.</li>
+          <li>Or a lockfile or SBOM and a TLS scan, uploaded by hand. Never your source code.</li>
         </ul>
       </div>
       <p class="small muted">Passwords are hashed, sessions are signed and expire after eight hours, and one customer can never read another's companies.</p>

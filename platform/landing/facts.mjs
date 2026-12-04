@@ -12,6 +12,7 @@
 //   Company figures  the engine run on the Contoso demo (risk-engine/demo-company/contoso)
 //   Fund figures     the engine run on the Fund III demo (risk-engine/fixtures)
 //   Connectors       customer-agents/connectors/registry.mjs
+//   Self-serve setup customer-agents/connectors/onboarding.mjs (the sources a new company connects)
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -19,6 +20,7 @@ import { ROOT, loadCompany, assess, FUND_DIR, DEMO_COMPANY_DIR } from "../../ris
 import { portfolioView } from "../../risk-engine/src/portfolio.mjs";
 import { PILLARS, PILLAR_LABEL } from "../../risk-engine/src/resilience.mjs";
 import { CONNECTORS } from "../../customer-agents/connectors/registry.mjs";
+import { ONBOARDING } from "../../customer-agents/connectors/onboarding.mjs";
 import { DEMO_AS_OF, DEMO_ACCOUNTS } from "../worker/demo.mjs";
 
 const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
@@ -33,6 +35,7 @@ export function sources() {
     fund: readdirSync(FUND_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))
       .map((d) => loadCompany(join(FUND_DIR, d.name))),
     connectors: CONNECTORS,
+    onboarding: ONBOARDING,
   };
 }
 
@@ -60,6 +63,8 @@ function blurbs(resilienceJs) {
   const body = resilienceJs.slice(at, resilienceJs.indexOf("};", at));
   return Object.fromEntries([...body.matchAll(/(\w+):\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
 }
+
+const listing = (xs) => (xs.length < 2 ? xs.join("") : xs.length === 2 ? xs.join(" or ") : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`);
 
 const longDate = (iso) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -143,5 +148,9 @@ export function landingFacts(src = sources(), now = new Date(DEMO_AS_OF)) {
       quantum: { score: need(fq.score, "the fund quantum index"), below: fq.ledger.filter((x) => x.score < fq.target).length },
     },
     connectors: { total: src.connectors.length },
+    setup: {
+      cloud: need(listing(src.onboarding.filter((x) => x.kind === "cloud").map((x) => x.name)), "the cloud sources a company connects"),
+      context: listing(src.onboarding.filter((x) => x.kind !== "cloud").map((x) => x.name)) || "a service catalog",
+    },
   };
 }

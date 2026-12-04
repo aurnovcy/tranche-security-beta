@@ -101,11 +101,12 @@ function parseSbom(sbom, meta) {
   return { components };
 }
 
-function parseTlsScan(scan) {
-  if (!isObj(scan) || !Array.isArray(scan.endpoints)) throw new ValidationError("A TLS scan needs an endpoints list.");
-  if (scan.endpoints.length > LIMITS.endpoints) throw new ValidationError(`That TLS scan has more than ${LIMITS.endpoints} endpoints.`);
+/** Cleans a list of TLS scan endpoints. Shared by the manual upload and by connector syncs. */
+export function normalizeEndpoints(list, label = "A TLS scan") {
+  if (!Array.isArray(list)) throw new ValidationError(`${label} needs an endpoints list.`);
+  if (list.length > LIMITS.endpoints) throw new ValidationError(`${label} has more than ${LIMITS.endpoints} endpoints.`);
   const endpoints = [];
-  for (const e of scan.endpoints) {
+  for (const e of list) {
     if (!isObj(e) || typeof e.host !== "string" || !e.host.trim()) continue;
     const notAfter = typeof e.notAfter === "string" && !Number.isNaN(Date.parse(e.notAfter)) ? new Date(e.notAfter).toISOString() : undefined;
     const bits = Number.isFinite(e.keyBits) && e.keyBits > 0 && e.keyBits <= 16384 ? Math.floor(e.keyBits) : undefined;
@@ -117,14 +118,46 @@ function parseTlsScan(scan) {
       keyBits: bits,
       notAfter,
       cipherAlgorithms: strList(e.cipherAlgorithms, "cipherAlgorithms").map((c) => c.slice(0, 40)),
-      // Optional Quantum Safe context. The scan helper records keyExchange; the rest is added by hand.
+      // Optional Quantum Safe context. The scan helper records keyExchange; the rest is added by hand or by a connector.
       keyExchange: typeof e.keyExchange === "string" && e.keyExchange.trim() ? e.keyExchange.trim().slice(0, 40) : undefined,
       system: typeof e.system === "string" && e.system.trim() ? e.system.trim().slice(0, 80) : undefined,
       dataShelfLifeYears: Number.isFinite(e.dataShelfLifeYears) && e.dataShelfLifeYears >= 0 && e.dataShelfLifeYears <= 100 ? e.dataShelfLifeYears : undefined,
       terminator: TERMINATORS.has(e.terminator) ? e.terminator : undefined,
+      owner: typeof e.owner === "string" && e.owner.trim() ? e.owner.trim().slice(0, 80) : undefined,
     });
   }
-  return cbomFromTlsScan({ endpoints });
+  return endpoints;
+}
+
+function parseTlsScan(scan) {
+  if (!isObj(scan)) throw new ValidationError("A TLS scan needs an endpoints list.");
+  return cbomFromTlsScan({ endpoints: normalizeEndpoints(scan.endpoints) });
+}
+
+/**
+ * A sync from an onboarding connector. Cloud sources send endpoints; ServiceNow sends service records.
+ * Returns only cleaned fields. Nothing else in the body is kept.
+ */
+export function parseIngest(id, body) {
+  if (!isObj(body)) throw new ValidationError("Send a JSON object.");
+  const agent = isObj(body.agent) ? { version: txt(body.agent.version, 20) ?? undefined, scope: body.agent.scope === "read-only" ? "read-only" : "unknown" } : { scope: "unknown" };
+  if (id === "servicenow") {
+    if (!Array.isArray(body.services)) throw new ValidationError("A ServiceNow sync needs a services list.");
+    if (body.services.length > LIMITS.services) throw new ValidationError(`A sync has more than ${LIMITS.services} services.`);
+    const services = body.services.filter(isObj).map((x) => ({
+      name: txt(x.name, 80),
+      hosts: (Array.isArray(x.hosts) ? x.hosts : []).filter((h) => typeof h === "string").slice(0, 20).map((h) => h.trim().toLowerCase().slice(0, 253)).filter(Boolean),
+      criticality: CRITICALITY.has(x.criticality) ? x.criticality : undefined,
+      owner: txt(x.owner, 80) ?? undefined,
+      dataClass: txt(x.dataClass, 40) ?? undefined,
+      shelfLifeYears: Number.isFinite(x.shelfLifeYears) && x.shelfLifeYears >= 0 && x.shelfLifeYears <= 100 ? x.shelfLifeYears : undefined,
+    })).filter((x) => x.name);
+    if (!services.length) throw new ValidationError("That sync has no services with a name.");
+    return { kind: "itsm", services, agent, count: services.length };
+  }
+  const endpoints = normalizeEndpoints(body.endpoints, "A sync");
+  if (!endpoints.length) throw new ValidationError("That sync has no endpoints with a host name.");
+  return { kind: "cloud", endpoints, agent, count: endpoints.length, notes: isObj(body.notes) ? { certificates: count(body.notes.certificates, 100_000), unattached: count(body.notes.unattached, 100_000), observed: count(body.notes.observed, 100_000) } : undefined };
 }
 
 function parseVulns(vulns) {

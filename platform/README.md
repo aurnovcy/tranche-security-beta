@@ -47,6 +47,10 @@ In demo-only mode only the first two rows exist. In full mode, a `DEMO_PASSWORD`
   It records the protocol, key, certificate expiry, and cipher each host chose with your machine. It cannot list every protocol a host would accept.
 - **Vulnerabilities (optional):** a JSON file keyed by package URL, in the format used by `risk-engine/fixtures/*/vulns.json`. Without it the dashboard says so, and the software score understates risk.
 
+## Guided onboarding (full mode)
+
+A new company workspace opens a three-step wizard: choose sources (AWS, Azure, Google Cloud, ServiceNow), connect each with a read-only agent and a one-time sync token, then review the CBOM and quantum readiness plan. "Use sample data" loads a clearly marked fictional sample. Needs Workers KV bound as `DATA`, plus `SESSION_SECRET` and `SIGNUP_CODE`. The live demo-only site cannot create workspaces. Run it locally with `$env:FULL_MODE = "1"; node platform\dev-server.mjs`. Manual file upload remains under "Advanced".
+
 ## Layout
 - `worker/`: the Cloudflare Worker. `index.mjs` routes and handles the API, `auth.mjs` has password hashing and sessions, `validate.mjs` checks uploads, `demo.mjs` defines the demo accounts and guidance.
 - `public/`: the pages and scripts. `build.mjs` copies them, with the shared design files, into `dist/`.

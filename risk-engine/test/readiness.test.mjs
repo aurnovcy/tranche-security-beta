@@ -117,10 +117,10 @@ test("fetchSbom sends the token and surfaces API errors clearly", async () => {
   await assert.rejects(fetchSbom({ owner: "o", repo: "r", token: "x", fetchImpl: denied }), /404/);
 });
 
-test("connector catalog: GitHub is code-ready, cloud and ITSM are planned, and no secret values appear", () => {
+test("connector catalog: GitHub is code-ready, the four self-serve sources are code-ready, and no secret values appear", () => {
   const byId = Object.fromEntries(CONNECTORS.map((c) => [c.id, c]));
   assert.equal(byId.github.status, "code-ready");
-  for (const id of ["servicenow", "aws", "azure", "gcp"]) assert.equal(byId[id].status, "planned");
+  for (const id of ["servicenow", "aws", "azure", "gcp"]) assert.equal(byId[id].status, "code-ready");
   assert.ok(CONNECTORS.length >= 53, "the catalog covers code, ITSM, cloud, scanners, identity, certificates, and the security and infrastructure stack");
   for (const id of ["crowdstrike", "palo-alto-panos", "cortex-xpanse", "cloudflare-zero-trust", "zscaler", "illumio", "vmware-vcenter", "vmware-nsx", "azure-arc", "keyfactor"]) {
     assert.ok(byId[id], `${id} is in the catalog`);

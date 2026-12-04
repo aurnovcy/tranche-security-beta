@@ -17,6 +17,10 @@ GITHUB_TOKEN=<token> node customer-agents/connectors/github.mjs <owner>/<repo> r
 ```
 On Windows PowerShell, set the token first with `$env:GITHUB_TOKEN = "<token>"`. The command writes `sbom.json` into the company folder. The risk engine then uses that file instead of a lockfile.
 
+## Self-serve agent
+
+`node customer-agents/tranche-agent.mjs <aws|azure|gcp|servicenow> --url <workspace> [--dry-run]` reads your provider with its own CLI (aws, az, gcloud) or the ServiceNow table API using read-only calls, probes internet-facing hosts for the live TLS handshake, and posts the mapped inventory with `TRANCHE_TOKEN`. Create the token in the workspace's Get started page. The adapters are tested against stubbed responses, not live accounts.
+
 ## Files
 - `refresh.mjs`: rebuilds SBOMs, CBOMs, and scores from the inputs. Writes `changes.json`, `alerts.json`, and `resilience-plan.md`, and updates the company dashboard.
 - `tprm.mjs`: builds supplier alerts. Four kinds: a linked company rated high or critical, a critical vulnerability in a supplier's component, a supplier needing action (no fix path or end-of-life), and an open vendor incident.

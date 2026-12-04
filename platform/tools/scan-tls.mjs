@@ -44,6 +44,7 @@ export function scanHost(spec, { timeoutMs = 8000 } = {}) {
         const protocol = socket.getProtocol() ?? "";
         const cipher = socket.getCipher();
         const isEc = Boolean(cert.asn1Curve || cert.nistCurve);
+        const kx = socket.getEphemeralKeyInfo?.();
         const endpoint = {
           host,
           internetFacing: internet,
@@ -52,6 +53,8 @@ export function scanHost(spec, { timeoutMs = 8000 } = {}) {
           keyBits: cert.bits || undefined,
           notAfter: cert.valid_to ? new Date(cert.valid_to).toISOString() : undefined,
           cipherAlgorithms: cipher?.name ? [cipherLabel(cipher.name)] : [],
+          // The key exchange group this connection negotiated, where Node reports it.
+          keyExchange: kx?.name || undefined,
         };
         socket.end();
         resolveScan({ ok: true, endpoint });

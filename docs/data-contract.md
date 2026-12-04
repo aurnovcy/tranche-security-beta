@@ -315,3 +315,19 @@ posture: {
 ```
 
 Findings are ranked by severity x data criticality (shelf life) x exposure. Root causes group findings by the shared thing behind them: where TLS ends, the certificate issuance profile, a library, or a gap in the scan. The verification layer is deterministic and rule-based, and its recommendations start as `awaiting` human approval. Framework mappings are indicative, not an audit opinion.
+
+## v0.8 addendum: guided onboarding and ingest
+
+Company workspaces in full mode connect through four sources: `aws`, `azure`, `gcp` (cloud) and `servicenow` (ITSM). Credentials stay on the customer's agent machine. The workspace receives mapped inventory only.
+
+```
+GET  /api/onboarding            -> { selected[], connectors[{id,name,kind,summary,reads[],doesNotRead[],access[],agent,secrets,
+                                     selected,tokenIssuedAt,synced,lastSync,count,simulated,notes}],
+                                     compose:{endpoints,matched,unmatched,services}, ready }
+PUT  /api/onboarding            { selected: ["aws","servicenow"] }   at least one cloud source; deselecting revokes its token and drops its data
+POST /api/onboarding/:id/token  -> { token: "trn_<48 hex>" }         shown once; only a SHA-256 is stored; a new token revokes the old one
+POST /api/onboarding/:id/sample -> marks the source as simulated sample data
+POST /api/ingest/:id            Authorization: Bearer <token>        cloud: { endpoints[], notes?, agent? }  itsm: { services[], notes?, agent? }
+```
+
+Cloud endpoints use the TLS-scan endpoint shape (`host, internetFacing, version, keyAlgorithm, keyBits, notAfter, cipherAlgorithms, keyExchange`). ServiceNow services add `name, owner, hosts[], dataShelfLifeYears`. The workspace composes them into one TLS-scan document (first cloud source wins per host; ServiceNow supplies system, owner, and shelf life), then builds the CBOM, readiness index, and posture views as it does for an uploaded scan. The agent's `read-only` scope is self-declared.

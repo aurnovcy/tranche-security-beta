@@ -61,7 +61,7 @@ const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tl
 
 test("without a session, pages and private scripts redirect to the login page", async () => {
   const env = makeEnv();
-  for (const path of ["/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+  for (const path of ["/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js", "/ui.js", "/names.js", "/app.html", "/anything-else"]) {
     const r = await call(env, "GET", path);
     assert.equal(r.status, 303, path);
     assert.equal(r.res.headers.get("Location"), "/login", path);

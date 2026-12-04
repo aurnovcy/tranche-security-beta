@@ -36,7 +36,7 @@ const LIMIT_PER_IP = 30;
 const MIN_PASSWORD = 12;
 
 const PUBLIC_ASSETS = new Set(["/landing.html", "/landing.js", "/landing.css", "/login.html", "/login.js", "/editorial.css", "/platform.css", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"]);
-const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js"]);
+const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/names.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js"]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 

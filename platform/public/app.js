@@ -31,12 +31,12 @@
 
   function navItems() {
     const { kind, demo } = state.me;
-    const Q = ["quantum", "Quantum Readiness"];
+    // Labels live in design/names.js, which the landing page reads too.
     // "fund" opens Lewis's fund dashboard at /fund/ (rollup, Deadlines, Fund plan, IC one-pager). PE demo only.
-    if (demo) return kind === "pe" ? [["portfolio", "Portfolio"], ["fund", "Fund resilience"], Q] : [["dossier", "Cyber Resiliency"], Q];
-    return kind === "pe"
-      ? [["start", "Get started"], ["portfolio", "Portfolio"], Q, ["add", "Add a company"]]
-      : [["start", "Get started"], ["dossier", "Cyber Resiliency"], Q];
+    const ids = demo
+      ? (kind === "pe" ? ["portfolio", "fund", "quantum"] : ["dossier", "quantum"])
+      : (kind === "pe" ? ["start", "portfolio", "quantum", "add"] : ["start", "dossier", "quantum"]);
+    return ids.map((id) => [id, window.TrancheNames.views[id]]);
   }
 
   function defaultView() {

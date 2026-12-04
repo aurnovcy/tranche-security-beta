@@ -75,3 +75,12 @@ The fake DOM catches script errors, but it is not a browser. Open the app in a r
 - One customer cannot read another's companies. This is tested.
 
 Both demo accounts have a **Quantum Readiness** tab inside the signed-in app (the company tab is **Cyber Resiliency**). It is narrowed to quantum readiness: the index and its six components, the Quantum CBOM (downloadable as CycloneDX 1.6), migration guidance with the index after each step, and the quantum connectors. Four tabs are posture views adapted from cryptographic posture management: Asset discovery (stages and an asset graph), Root causes (fix once, close many, with red paths to affected assets), Agent verification (rule-based checks and recommendations a person approves), and Policy (rules mapped to NIST, CNSA 2.0, PCI DSS, and BSI). The PE view adds Shared root causes.
+
+## Landing page (self-updating)
+
+Signed-out visitors to `/` get the public landing page; signed-in users still get the app. The page is generated on every build by `platform/landing/render.mjs`, so it follows the product without hand edits:
+
+- **Facts come from the product** (`platform/landing/facts.mjs`): the positioning line from the sign-in page's headline, the pillar names and questions, the company tab names, the connector count, and every number in the figures, computed by the engine on the Contoso and Fund III demos.
+- **Prose lives in** `platform/landing/landing.template.html`, and the one-line description of each tab in `platform/landing/copy.mjs`. A new tab appears by name with a build warning until it gets a line; a removed tab drops off.
+- **If a fact can no longer be read**, the build fails and Cloudflare keeps the previous page live. `npm test` covers this in `test/landing.test.mjs`.
+- **Request access** writes to a separate KV namespace bound as `WAITLIST`, so the app stays in demo-only mode. Until it is bound, the form answers that requests are not open yet. To bind it: `npx wrangler kv namespace create WAITLIST`, then add a `[[kv_namespaces]]` block with `binding = "WAITLIST"` and that id to `wrangler.toml`.

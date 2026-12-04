@@ -1,6 +1,7 @@
 // Build step. Zero dependencies, Node 18+.
 //   1. Bundles the demo companies (from risk-engine/fixtures and risk-engine/demo-company) into worker/demo-data.generated.mjs
 //   2. Copies the web app files into dist/, which Cloudflare serves as static assets
+//   3. Regenerates the public landing page from the product (platform/landing), so it never drifts from the app
 //
 // Run:  node platform/build.mjs
 
@@ -8,6 +9,7 @@ import { mkdirSync, rmSync, copyFileSync, writeFileSync, readdirSync } from "nod
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, loadCompany } from "../risk-engine/src/assess.mjs";
+import { renderLanding } from "./landing/render.mjs";
 
 const PLATFORM = resolve(dirname(fileURLToPath(import.meta.url)));
 
@@ -48,10 +50,14 @@ export function build() {
   ];
   for (const f of readdirSync(join(PLATFORM, "public"))) copies.push([join(PLATFORM, "public", f), f]);
   for (const [from, name] of copies) copyFileSync(from, join(dist, name));
-  return { demoCompanies: companies.length, distFiles: copies.map(([, n]) => n) };
+  // Throws if the product no longer provides a fact the page uses, so the build fails and the last good page stays live.
+  const landing = renderLanding();
+  writeFileSync(join(dist, "landing.html"), landing.html);
+  return { demoCompanies: companies.length, distFiles: [...copies.map(([, n]) => n), "landing.html"], landingWarnings: landing.warnings };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const r = build();
   console.log(`Built ${r.demoCompanies} demo companies and ${r.distFiles.length} web files into platform/dist`);
+  for (const m of r.landingWarnings) console.warn(`Warning: ${m}`);
 }

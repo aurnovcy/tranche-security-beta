@@ -32,7 +32,8 @@
   function navItems() {
     const { kind, demo } = state.me;
     const Q = ["quantum", "Quantum Readiness"];
-    if (demo) return kind === "pe" ? [["portfolio", "Portfolio"], Q] : [["dossier", "Cyber Resiliency"], Q];
+    // "fund" opens Lewis's fund dashboard at /fund/ (rollup, Deadlines, Fund plan, IC one-pager). PE demo only.
+    if (demo) return kind === "pe" ? [["portfolio", "Portfolio"], ["fund", "Fund resilience"], Q] : [["dossier", "Cyber Resiliency"], Q];
     return kind === "pe"
       ? [["start", "Get started"], ["portfolio", "Portfolio"], Q, ["add", "Add a company"]]
       : [["start", "Get started"], ["dossier", "Cyber Resiliency"], Q];
@@ -80,7 +81,7 @@
       guidancePanel(),
       items.length > 1
         ? h("nav", { className: "tabs no-print", role: "tablist", "aria-label": "Sections" }, items.map(([name, label]) =>
-            h("button", { className: "tab", type: "button", role: "tab", "aria-selected": String(state.view.name === name || (name === "portfolio" && state.view.name === "dossier" && me.kind === "pe")), onclick: () => go({ name }), text: label })))
+            h("button", { className: "tab", type: "button", role: "tab", "aria-selected": String(state.view.name === name || (name === "portfolio" && state.view.name === "dossier" && me.kind === "pe")), onclick: () => (name === "fund" ? location.assign("/fund/") : go({ name })), text: label })))
         : null,
       content,
     ];

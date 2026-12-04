@@ -495,6 +495,14 @@ async function handleApi(request, env, url, session) {
   return fail(404, "Not found.");
 }
 
+// Lewis's fund dashboard (pe-dashboard/, built into dist/fund/). It shows the PE demo fund from risk-engine/out,
+// so only the PE demo account sees it; every other account goes back to its own app.
+function fundView(env, url, path, session) {
+  if (session.role !== "demo-pe") return redirect("/");
+  if (path === "/fund") return redirect("/fund/");
+  return asset(env, url, path === "/fund/" ? "/fund/index.html" : path, { isPublic: false });
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -509,6 +517,7 @@ async function route(request, env) {
   if (!session) return redirect("/login");
   if (path === "/" || path === "/app") return asset(env, url, "/app.html", { isPublic: false });
   if (PRIVATE_ASSETS.has(path)) return asset(env, url, path, { isPublic: false });
+  if (path === "/fund" || path.startsWith("/fund/")) return fundView(env, url, path, session);
   return withHeaders(new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain" } }));
 }
 

@@ -12,10 +12,11 @@ import { readFile } from "node:fs/promises";
 import { join, resolve, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
-import { build } from "./build.mjs";
+import { build, buildFundViews } from "./build.mjs";
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)));
 build();
+buildFundViews();
 const { default: worker } = await import("./worker/index.mjs");
 const { MemoryKV } = await import("./dev/memory-kv.mjs");
 const { DEMO_ACCOUNTS } = await import("./worker/demo.mjs");

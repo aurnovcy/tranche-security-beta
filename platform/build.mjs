@@ -1,12 +1,16 @@
 // Build step. Zero dependencies, Node 18+.
 //   1. Bundles the demo companies (from risk-engine/fixtures and risk-engine/demo-company) into worker/demo-data.generated.mjs
 //   2. Copies the web app files into dist/, which Cloudflare serves as static assets
+//   3. (Command line and dev server only) Builds Lewis's fund dashboard, pe-dashboard/, into dist/fund/. The Worker
+//      serves it at /fund/ to the PE demo account. It needs npm, so the tests skip it.
 //
 // Run:  node platform/build.mjs
 
 import { mkdirSync, rmSync, copyFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { ROOT, loadCompany } from "../risk-engine/src/assess.mjs";
 
 const PLATFORM = resolve(dirname(fileURLToPath(import.meta.url)));
@@ -51,7 +55,18 @@ export function build() {
   return { demoCompanies: companies.length, distFiles: copies.map(([, n]) => n) };
 }
 
+// Builds pe-dashboard (Vite + React) into dist/fund/ with /fund/ as its base path. Its data is the committed
+// risk-engine/out/, which is the PE demo fund. Run after build(), which empties dist/.
+export function buildFundViews() {
+  const app = join(ROOT, "pe-dashboard");
+  const run = (cmd, args) => execFileSync(cmd, args, { cwd: app, stdio: "inherit", shell: process.platform === "win32" });
+  if (!existsSync(join(app, "node_modules", "vite"))) run("npm", ["ci", "--no-audit", "--no-fund"]);
+  run(process.execPath, [join(app, "node_modules", "vite", "bin", "vite.js"), "build", "--base=/fund/", "--outDir", join(PLATFORM, "dist", "fund"), "--emptyOutDir"]);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const r = build();
   console.log(`Built ${r.demoCompanies} demo companies and ${r.distFiles.length} web files into platform/dist`);
+  buildFundViews();
+  console.log("Built the fund dashboard into platform/dist/fund");
 }

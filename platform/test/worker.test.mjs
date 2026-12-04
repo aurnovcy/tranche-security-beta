@@ -565,3 +565,44 @@ test("the login page prints the public demo passwords", () => {
   assert.match(html, /Password: <strong class="mono">demo2026<\/strong>/);
   assert.match(html, /Password: <strong class="mono">tranche-demo-2026<\/strong>/);
 });
+
+test("the quantum guide matches the engine, and the home page offers the quantum view", async () => {
+  const env = makeEnv();
+  const co = await signIn(env, DEMO_CO, "demo-pass-123");
+  const me = (await call(env, "GET", "/api/me", { cookie: co })).data;
+  const a = (await call(env, "GET", "/api/companies/co-contoso", { cookie: co })).data;
+  const q = a.assessment.qri;
+  const g = me.quantumGuidance;
+  assert.equal(g.steps.length, 4);
+  assert.match(g.headline, /quantum readiness is 25 against a target of 75, and 18 of 24 endpoints/);
+  assert.equal(q.score, 25);
+  assert.equal(q.endpoints.harvestNowDecryptLater, 18);
+  assert.match(g.steps[0].text, /Key establishment is 13, harvest-now exposure 25, library readiness 0, authentication 0, crypto-agility 46, and inventory completeness 100/);
+  assert.deepEqual(q.components.map((c) => c.score), [13, 25, 0, 0, 46, 100]);
+  const inv = q.inventory;
+  assert.equal(`${inv.components}|${inv.libraries}|${inv.algorithms}|${inv.certificates}|${inv.protocols}`, "74|8|18|24|24");
+  assert.match(g.steps[1].text, /74 components: 8 crypto libraries.*18 algorithms, 24 certificates, and 24 protocols/);
+  assert.match(g.steps[2].text, /25, 41, 71, 75, 88, 100/);
+  assert.deepEqual(q.guidance.trajectory.map((t) => t.score), [25, 41, 71, 75, 88, 100]);
+  assert.match(g.steps[2].text, /top three moves reach 81/);
+  const ws = (await call(env, "GET", "/api/workspace", { cookie: co })).data;
+  const mine = ws.connectors.filter((c) => c.feeds.includes("Tranche Security: Quantum"));
+  assert.match(g.steps[3].text, new RegExp(`${mine.length} connectors were built for this view and ${mine.filter((c) => c.tiedTo?.includes("SBOM")).length} read or write the SBOM`));
+
+  const pe = await signIn(env, DEMO_PE, "demo-pass-123");
+  const gp = (await call(env, "GET", "/api/me", { cookie: pe })).data.quantumGuidance;
+  const p = (await call(env, "GET", "/api/workspace", { cookie: pe })).data.portfolio.quantumReadiness;
+  assert.equal(p.score, 32);
+  assert.deepEqual([p.ledger[0].score, p.ledger.at(-1).score], [24, 47]);
+  assert.equal(p.hndl, 17);
+  assert.equal(p.endpoints, 22);
+  assert.equal(p.trajectory.find((t) => t.id === "wave1").score, 55);
+  assert.equal(p.trajectory.at(-1).score, 100);
+  assert.equal(p.sharedLibraries.find((x) => x.library === "pg").companies.length, 2);
+  assert.match(gp.steps[0].text, /Harbor Financial Services is least ready at 24 and Lumen Retail most ready at 47/);
+  assert.match(gp.steps[2].text, /from 32 to 100. Wave 1 alone reaches 55/);
+
+  const html = readFileSync(join(ROOT, "platform", "public", "login.html"), "utf8");
+  assert.match(html, /name="mode" value="quantum"/);
+  assert.match(html, /name="mode" value="resilience" checked/);
+});

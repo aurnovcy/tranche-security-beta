@@ -21,7 +21,7 @@ import {
   SESSION_SECONDS, SESSION_COOKIE, clearCookie, hashPassword, readCookie, safeEqualStrings,
   sessionCookie, signToken, verifyPassword, verifyToken,
 } from "./auth.mjs";
-import { DEMO_ACCOUNTS, DEMO_AS_OF, DEMO_ONLY_SESSION_SECRET, GUIDANCE, demoPassword, demoRecords } from "./demo.mjs";
+import { DEMO_ACCOUNTS, DEMO_AS_OF, DEMO_ONLY_SESSION_SECRET, GUIDANCE, QUANTUM_GUIDANCE, demoPassword, demoRecords } from "./demo.mjs";
 import { ValidationError, LIMITS, applyUpdate } from "./validate.mjs";
 
 const MAX_BODY = 4_000_000;
@@ -244,6 +244,7 @@ async function handleMe(env, session) {
     demo,
     orgName: demo ? DEMO_ACCOUNTS[session.sub]?.orgName ?? "Demo" : org?.name ?? "",
     guidance: demo ? GUIDANCE[session.role] : null,
+    quantumGuidance: demo ? QUANTUM_GUIDANCE[session.role] : null,
   });
 }
 

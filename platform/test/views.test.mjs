@@ -283,3 +283,31 @@ test("Tranche Security: Quantum is a separate tab for the company demo and the P
   assert.match(textOf(pe.root), /Back to fund quantum readiness/);
   assertClean(pe.root, "portco quantum");
 });
+
+test("choosing quantum on the home page opens the quantum-only experience", async () => {
+  const store = { "tranche-mode": "quantum" };
+  globalThis.sessionStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  try {
+    const env = makeEnv();
+    const co = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
+    await until(() => textOf(co.root).includes("quantum readiness 25 of 100"));
+    const t = textOf(co.root);
+    assert.match(t, /Demo · Quantum view/);
+    assert.match(t, /Contoso's quantum readiness is 25 against a target of 75/);
+    assert.ok(!t.includes("Resilience brief") && !t.includes("Dossier"), "the resilience views are not shown in quantum mode");
+    assert.ok(byText(co.root, "button", "Switch to cyber resilience view"));
+    assertClean(co.root, "quantum mode");
+    await byText(co.root, "button", "Switch to cyber resilience view").fire("click");
+    await until(() => textOf(co.root).includes("resilience 49 of 100"));
+    assert.equal(store["tranche-mode"], "resilience");
+    assert.ok(byText(co.root, "button", "Switch to quantum view"));
+
+    store["tranche-mode"] = "quantum";
+    const pe = await boot(env, await login(env, "demo-pe@demo.tranche.example", "demo-pass-123"));
+    await until(() => textOf(pe.root).includes("Fund III (demo): quantum readiness 32 of 100"));
+    assert.match(textOf(pe.root), /Fund III's quantum readiness is 32 against a target of 75/);
+    assert.ok(!textOf(pe.root).includes("Portfolio ledger"));
+  } finally {
+    delete globalThis.sessionStorage;
+  }
+});

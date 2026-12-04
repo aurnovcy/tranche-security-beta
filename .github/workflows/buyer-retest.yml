@@ -1,0 +1,30 @@
+# Re-runs the simulated-buyer checks after every merge to main, so a fix is proven on the
+# screens buyers use (or flagged) without anyone remembering to test it.
+# Deterministic: no model and no API key. Results land in the run's summary and as an artifact.
+name: Buyer re-test
+on:
+  push:
+    branches: [main]
+    paths: ["platform/**", "pe-dashboard/**", "risk-engine/**", "buyer-sims/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the app, the fund view and the text browser
+        run: bash buyer-sims/up.sh
+      - name: Replay the buyer checks
+        run: node buyer-sims/retest.mjs
+      - name: Keep the scorecard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buyer-scorecard
+          path: buyer-sims/out/scorecard.*

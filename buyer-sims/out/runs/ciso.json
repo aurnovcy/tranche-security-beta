@@ -1,0 +1,164 @@
+{
+  "persona": "ciso",
+  "jobs": [
+    {
+      "id": "ciso-1",
+      "outcome": "partial",
+      "answer": "The top-line formula is printed and I can reproduce 49, but only by breaking the app's own rule: the geometric mean of all four pillars (71, 47, 41, 42) gives 48.96, while 'equal weights over the measured pillars' (Exposure, Recoverability, Durability) gives 43.3. Below that I cannot reproduce anything: no screen shows how any pillar number is derived from its inputs, and the per-service pillar values on Services do not roll up to the company pillars. So I can check the arithmetic on top, but I could not rebuild the score from evidence, and I would not endorse it.",
+      "evidence": [
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Resilience brief",
+          "quote": "Resilience = 100 × Π (pillar ÷ 100)^weight, equal weights over the measured pillars."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Resilience brief",
+          "quote": "Velocity 71 Estimated ... Exposure 47 Measured ... Recoverability 41 Measured Weakest ... Durability 42 Measured"
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Resilience brief",
+          "quote": "Velocity is estimated from dependency age until scanner dates arrive. Recovery times are assumed: no restore test is on record."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Services",
+          "quote": "Trading and order routing | 2 hours | 96 | 41 (assumed) | 25"
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Services",
+          "quote": "Velocity is measured for the whole company (71). Scanners do not report per service yet."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Plan and targets",
+          "quote": "Gain is the exact change in the resilience score if that move alone is completed. A move that depends on a result, such as a restore test, assumes it passes."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Connectors",
+          "quote": "Keyfactor Command Failing ... Certificate data is 78 hours old and no longer matches the TLS scan."
+        }
+      ],
+      "steps": 5,
+      "stuck_at": "No screen shows the per-pillar calculation (what inputs produce Velocity 71, Exposure 47, Recoverability 41, Durability 42); I looked in Resilience brief, Plan and targets, Services, Connectors, and Export board packet (which showed nothing new on screen).",
+      "confusions": [
+        "Resilience brief: the formula says 'equal weights over the measured pillars', but 49 only comes out if the estimated Velocity pillar is included.",
+        "Velocity is labelled 'Estimated' on the Resilience brief but 'measured for the whole company (71)' on Services.",
+        "Recoverability is tagged 'Measured' on the brief, yet Services shows '41 (assumed)' for all six services and the brief's own Assumed box says recovery times are assumed.",
+        "Services: per-service Exposure runs 63 to 96, all above the company Exposure of 47, and per-service Durability runs 11 to 38, all below the company Durability of 42. I can't see how the services roll up.",
+        "Brief: 'The disaster recovery site ... caps the score' — no cap rule appears in the formula."
+      ],
+      "objections": [
+        "Plan and targets: the biggest move, +9 for a restore test, assumes the test passes. You're booking credit for a result nobody has produced yet.",
+        "Plan and targets: 'Enable hybrid ML-KEM' is scored as +4 on Durability, so the quantum work feeds into the resilience score even though the product says quantum is a separate tab.",
+        "Resilience brief: 'Confidence: Medium' over a number where one pillar is estimated and another assumed is generous. I'd call it low.",
+        "Connectors: the demo is 'Simulated demo state', and the certificate source is failing with 78-hour-old data, yet nothing on the brief flags which pillars that feeds."
+      ],
+      "would_stop_using_because": "The score's own formula text contradicts the number it produces, and the pillar inputs are not shown, so I can't defend it to an operating partner."
+    },
+    {
+      "id": "ciso-2",
+      "outcome": "done",
+      "answer": "The arithmetic is measured and checks out: key establishment 3/24 = 13, crypto-agility 11/24 = 46, and the weighted mean gives 24.75, which shows as 25. What is asserted, not measured, is every endpoint's data lifetime (typed into an inventory and then counted as '100' completeness), the library-to-algorithm mapping ('indicative'), the classical-bit levels, and the 'harvest-now exposed 18', which I can't get from the table: only 16 non-hybrid endpoints have a lifetime over four years, and 18 only works if 2- and 3-year data counts as 'outliving 2030'. The 'High' confidence and '60 of 60 findings verified' are self-graded: confidence is a count of evidence items, and one of those items is a general statement.",
+      "evidence": [
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Readiness",
+          "quote": "QRI = Σ (weight × component) ÷ Σ weight over the measured components. Weights: key establishment 30, harvest-now exposure 25, library readiness 15, authentication 10, crypto-agility 10, inventory completeness 10."
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Readiness",
+          "quote": "Harvest-now exposed 18 data outlives 2030"
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Readiness (endpoint table)",
+          "quote": "events.corp.contoso.example | Event streaming | 1.3 | X25519 | ECDSA 256 | 2 years | Exposed | Wave 1"
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Readiness",
+          "quote": "Confidence High. Every component is measured and no data lifetime is assumed."
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Migration guidance",
+          "quote": "Complete the inventory Now · Security architecture Record what the scan could not see, so the score stops resting on assumptions."
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Agent verification",
+          "quote": "Confidence counts the evidence behind a pattern: three or more items is high, two is medium."
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Agent verification (Evidence · 3 items)",
+          "quote": "Data that outlives 2030 is the data a harvest-now attack targets"
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Quantum CBOM",
+          "quote": "RSA-3072 | pke | 112 | 0 | Yes | 3 places ... RSA-4096 | pke | 112 | 0 | Yes | 1 place ... ECDHE-P384 | key-agree | 128"
+        },
+        {
+          "where": "http://localhost:8787/ · Quantum Readiness · Quantum CBOM",
+          "quote": "Library and algorithm levels are indicative."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Connectors",
+          "quote": "CBOMkit (PQCA) Deploying v0.9.0 No sync yet · next in 1 hour · assets pending"
+        }
+      ],
+      "steps": 5,
+      "stuck_at": null,
+      "confusions": [
+        "Readiness: 'Harvest-now exposed 18' doesn't match the endpoint table. 16 non-hybrid endpoints hold data for more than 4 years. Event streaming (2 years) and VPN (3 years) only count if some unstated migration time is added.",
+        "Readiness says the TLS scan observed '48 assets', Agent verification says 'Observe 45 assets', and the guide says '18 algorithms' while the alignment table says '11 quantum-vulnerable algorithms'. I can't tell what the denominators are.",
+        "Agent verification: the finding 'Hybrid ML-KEM protects 2 short-lived endpoints' ignores clients.contoso.example, which is hybrid with 25-year data per the endpoint table, and it 'Affects 4 endpoints' but its evidence lists only 3.",
+        "Migration guidance: the program's first step is to stop the score 'resting on assumptions', yet the Readiness tab says no data lifetime is assumed and gives inventory completeness 100."
+      ],
+      "objections": [
+        "Inventory completeness of 100 means someone typed a shelf life into every row. That's attestation, not measurement, and it carries a weight of 10 plus it drives the 25-weight harvest-now component.",
+        "The CBOM's classical security levels are wrong: RSA-3072 is 128-bit and RSA-4096 is higher, not 112, and P-384 is 192, not 128. If the bit table is wrong, I don't trust the rest of the CBOM.",
+        "'60 of 60 findings verified' and 'Missing evidence 0' are graded by the tool itself. 'High confidence' just means three items were attached, and one of them is a sentence of principle.",
+        "The CBOM is 'generated from the SBOM' by matching package names to what they 'implement', while the actual crypto-discovery connector (CBOMkit) has never synced. Library readiness 0 is a lookup, not an observation.",
+        "'Public CAs are expected to start issuing them after 2027' and 'before NIST deprecates classical key exchange after 2030' are forecasts presented in a scoring screen."
+      ],
+      "would_stop_using_because": "It calls the index 'High' confidence while its headline exposure count can't be rebuilt from its own endpoint table."
+    },
+    {
+      "id": "ciso-3",
+      "outcome": "partial",
+      "answer": "I picked Exposure 47. Its stated evidence, '47% of 646 workloads are segmented', does reproduce: 96+44+120+0+8+30+4 = 302 segmented out of 646 on Compensating Controls, which is 46.7%, and the '30% of crown-jewel workloads outside enforced segments' also checks out (78 of 260). But nothing shows that the Exposure pillar is just that percentage, and it ignores the internet-facing SQL Server the brief cites alongside it. The same tab scores 'Network exposure 60 of 100' on the opposite scale, and the segmentation source, Illumio, reports only 260 workloads, not 646.",
+      "evidence": [
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Resilience brief",
+          "quote": "Exposure 47 Measured How far an intruder can reach SQL Server faces the internet. 30% of crown-jewel workloads sit outside enforced segments. 47% of 646 workloads are segmented."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Compensating Controls",
+          "quote": "Client data and portfolio accounting 96 of 140 ... Trading and order management 44 of 48 ... Corporate IT and end-user devices 120 of 380 ... Legacy reporting Flat network ... Backup vault 8 of 8 ... Disaster recovery site 30 of 60 ... Key management 4 of 4"
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Compensating Controls",
+          "quote": "Network exposure 60 high Perimeter 77 Micro-segmentation 32 Isolation 43 End of support 83"
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Compensating Controls",
+          "quote": "They sit beside the risk score and do not change it."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Breach drill",
+          "quote": "From 203.0.113.18, an intruder reaches 74 of 260 crown-jewel workloads (28%)."
+        },
+        {
+          "where": "http://localhost:8787/ · Cyber Resiliency · Connectors",
+          "quote": "Illumio Healthy v1.0.4 Last sync 2 hours ago · next in 4 hours · 260 workloads"
+        }
+      ],
+      "steps": 4,
+      "stuck_at": "Couldn't find any screen that maps the segmentation counts, perimeter findings and breach-drill reach into the single Exposure pillar value of 47.",
+      "confusions": [
+        "Two different 'Exposure' numbers: the pillar is 47 where higher is better, and Compensating Controls shows 'Network exposure 60' where higher is worse. 100 − 60 = 40, not 47.",
+        "Network exposure 60 isn't the mean of its four sub-scores (77, 32, 43, 83 average 58.75), and no weighting is shown.",
+        "Illumio says it covers 260 workloads, yet segmentation is reported over 646. Where do the other 386 come from, and are they measured or listed?"
+      ],
+      "objections": [
+        "If Exposure equals the segmentation share, then taking the SQL Server off the internet shouldn't move it, yet Plan and targets gives that move +3. Either the pillar has hidden inputs or the gain is invented. Either way, I can't reproduce it.",
+        "Compensating controls are scored and then explicitly kept out of the risk score, while a separately labelled Exposure pillar feeds resilience. One network should have one exposure number with one method.",
+        "I need the raw inputs per number (which hosts, which policy, which sync) one click from the figure, the way SecurityScorecard at least lists the findings behind a factor."
+      ],
+      "would_stop_using_because": "Each number reproduces only at the level of its caption, not at the level of the score it feeds."
+    }
+  ],
+  "one_thing_to_fix": "Put a 'show the math' panel under every score and pillar: the exact formula, each input value with its source connector, last sync and whether it is measured, estimated or attested. Make the printed formula actually produce the printed number. Then I could sign off on it instead of rebuilding it in a spreadsheet."
+}

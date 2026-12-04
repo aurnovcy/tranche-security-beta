@@ -294,3 +294,24 @@ connectorInventory: {
 ```
 
 Any connector in the catalog that is not in `deployments` is "available". Demo accounts return simulated deployments (`customer-agents/connectors/inventory.mjs`); every other account returns an empty list until a refresh job writes real ones.
+
+## Proposal v0.7 addendum: quantum posture
+
+`/api/companies/:id` gains `posture`, and `/api/workspace` gains `posture` for PE accounts (the fund roll-up). Both come from `risk-engine/src/posture.mjs` and are computed from the assessment, CBOM, and SBOM, so nothing new is uploaded.
+
+```
+posture: {
+  asOf, inventory: { endpoints, certificates, components, assets, active, stale },
+  stages: [{ id: "below" | "hygienic" | "capable" | "protected" | "complete", label, count, assets[] }],
+  assets: [{ location, system, exposure, tls, keyExchange, family, signature, shelfLifeYears, terminator, hndl,
+             certExpires, daysToExpiry, stage, findings[], rootCauses[] }],
+  findings: [{ id, control, title, severity, severityLabel, criticality, exposureWeight, points, assets[], rootCause }],
+  rootCauses: [{ id, key, kind, label, title, cause, fix, owner, class, className, closes, findings[], assets[], components[],
+                 riskReduction, verified, unverified, confidence, rank }],
+  verification: { loop[5], verified, unverified, anomalies: [{ id, pattern, title, evidence[], business, technical,
+                  confidence, status, approval: "awaiting" }] },
+  policy: [{ topic, controls: [{ id, title, rules: [{ id, text, frameworks[], violations, assets[] }] }] }]
+}
+```
+
+Findings are ranked by severity x data criticality (shelf life) x exposure. Root causes group findings by the shared thing behind them: where TLS ends, the certificate issuance profile, a library, or a gap in the scan. The verification layer is deterministic and rule-based, and its recommendations start as `awaiting` human approval. Framework mappings are indicative, not an audit opinion.

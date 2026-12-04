@@ -1,5 +1,5 @@
 // Quantum Readiness. A view devoted to quantum readiness alone, for one company or for a whole fund.
-//   mountCompany(root, { generatedAt, connectors, company: { assessment, qbom } }, { sourceNote, onBack })
+//   mountCompany(root, { generatedAt, connectors, company: { assessment, qbom, posture } }, { sourceNote, onBack })
 //   mountFund(root, { generatedAt, connectors, portfolio }, { orgName, sourceNote, onOpen })
 // A classic script that adds window.TrancheQuantum. Requires design/ui.js. Uses DOM nodes and textContent only.
 (function () {
@@ -245,9 +245,17 @@
     if (!q) { root.append(h("p", { className: "muted pt-24", text: "This assessment was produced before quantum readiness scoring. Run the engine again to add it." })); return; }
     const title = q.score === null ? `${a.name}: quantum readiness not yet measured` : `${a.name}: quantum readiness ${q.score} of 100, ${q.bandLabel.toLowerCase()} against a target of ${q.target}`;
     masthead(root, `${SECTION} · ${a.sector || "Sector not set"}`, title, q.verdict, `${q.endpoints.total} endpoints · ${q.inventory.libraries} crypto libraries · ${q.inventory.components} QBOM components`);
-    const t = tabsFor(root, [["readiness", "Readiness"], ["cbom", "Quantum CBOM"], ["guidance", "Migration guidance"], ["connectors", "Quantum connectors"]]);
+    const P = window.TranchePosture;
+    const post = P && data.company.posture;
+    const t = tabsFor(root, [["readiness", "Readiness"], ...(post ? [["discovery", "Asset discovery"], ["causes", "Root causes"], ["verify", "Agent verification"], ["policy", "Policy"]] : []), ["cbom", "Quantum CBOM"], ["guidance", "Migration guidance"], ["connectors", "Quantum connectors"]]);
     root.append(...[opts.onBack ? h("button", { className: "linkbtn no-print", type: "button", onclick: opts.onBack }, "← Back to fund quantum readiness") : null, t.nav, ...Object.values(t.panels)].filter(Boolean));
     fill(t.panels.readiness, readinessPanel(a));
+    if (post) {
+      fill(t.panels.discovery, P.discoveryPanel(post));
+      fill(t.panels.causes, P.rootCausePanel(post));
+      fill(t.panels.verify, P.verificationPanel(post));
+      fill(t.panels.policy, P.policyPanel(post));
+    }
     fill(t.panels.cbom, cbomPanel(a, data.company.qbom, a.name));
     fill(t.panels.guidance, guidancePanel(a));
     fill(t.panels.connectors, connectorsPanel(data.connectors, data.company.connectorInventory));
@@ -317,9 +325,11 @@
     masthead(root, `${SECTION} · Portfolio`, title,
       `${p.belowTarget} of ${p.companyCount} companies are below the target. ${p.hndl} of ${p.endpoints} endpoints carry data that outlives 2030 over classical key exchange.`,
       `${p.companyCount} companies · ${p.endpoints} endpoints`);
-    const t = tabsFor(root, [["readiness", "Fund readiness"], ["cbom", "Quantum CBOMs"], ["guidance", "Migration guidance"], ["connectors", "Quantum connectors"]]);
+    const FP = window.TranchePosture && data.posture;
+    const t = tabsFor(root, [["readiness", "Fund readiness"], ...(FP ? [["posture", "Shared root causes"]] : []), ["cbom", "Quantum CBOMs"], ["guidance", "Migration guidance"], ["connectors", "Quantum connectors"]]);
     root.append(t.nav, ...Object.values(t.panels));
     fill(t.panels.readiness, fundReadinessPanel(p, open));
+    if (FP) fill(t.panels.posture, window.TranchePosture.fundPanel(data.posture, (id) => open(id, "causes")));
     fill(t.panels.cbom, fundCbomPanel(p, open));
     fill(t.panels.guidance, fundGuidancePanel(p, open));
     fill(t.panels.connectors, connectorsPanel(data.connectors, null, data.fleet, data.names));

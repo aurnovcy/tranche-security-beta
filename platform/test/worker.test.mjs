@@ -61,7 +61,7 @@ const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tl
 
 test("without a session, pages and private scripts redirect to the login page", async () => {
   const env = makeEnv();
-  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
     const r = await call(env, "GET", path);
     assert.equal(r.status, 303, path);
     assert.equal(r.res.headers.get("Location"), "/login", path);
@@ -543,6 +543,7 @@ test("user-facing copy avoids the style guide's banned vocabulary", async () => 
   files.push(readFileSync(join(ROOT, "company-dashboard", "resilience.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "quantum.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "connectors.js"), "utf8"));
+  files.push(readFileSync(join(ROOT, "company-dashboard", "posture.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "dossier.js"), "utf8"));
   files.push(JSON.stringify(demo.GUIDANCE));
   for (const text of files) {
@@ -574,7 +575,7 @@ test("the quantum guide matches the engine, and the home page has no view picker
   const a = (await call(env, "GET", "/api/companies/co-contoso", { cookie: co })).data;
   const q = a.assessment.qri;
   const g = me.quantumGuidance;
-  assert.equal(g.steps.length, 4);
+  assert.equal(g.steps.length, 6);
   assert.match(g.headline, /quantum readiness is 25 against a target of 75, and 18 of 24 endpoints/);
   assert.equal(q.score, 25);
   assert.equal(q.endpoints.harvestNowDecryptLater, 18);
@@ -582,13 +583,19 @@ test("the quantum guide matches the engine, and the home page has no view picker
   assert.deepEqual(q.components.map((c) => c.score), [13, 25, 0, 0, 46, 100]);
   const inv = q.inventory;
   assert.equal(`${inv.components}|${inv.libraries}|${inv.algorithms}|${inv.certificates}|${inv.protocols}`, "74|8|18|24|24");
-  assert.match(g.steps[1].text, /74 components: 8 crypto libraries.*18 algorithms, 24 certificates, and 24 protocols/);
-  assert.match(g.steps[2].text, /25, 41, 71, 75, 88, 100/);
+  assert.match(g.steps[1].text, /3 below hygiene, 10 hygienic, 8 PQC-capable, 3 HNDL-protected, none complete.*60 open findings collapse into 7 root causes.*closes 24/);
+  assert.deepEqual(a.posture.stages.map((x) => x.count), [3, 10, 8, 3, 0]);
+  assert.equal(a.posture.findings.length, 60);
+  assert.equal(a.posture.rootCauses.length, 7);
+  assert.match(g.steps[2].text, /All 60 findings.*4 cross-asset patterns.*first in 12/);
+  assert.equal(a.posture.verification.anomalies.length, 4);
+  assert.match(g.steps[3].text, /74 components: 8 crypto libraries.*18 algorithms, 24 certificates, and 24 protocols/);
+  assert.match(g.steps[4].text, /25, 41, 71, 75, 88, 100/);
   assert.deepEqual(q.guidance.trajectory.map((t) => t.score), [25, 41, 71, 75, 88, 100]);
-  assert.match(g.steps[2].text, /top three moves reach 81/);
+  assert.match(g.steps[4].text, /top three moves reach 81/);
   const ws = (await call(env, "GET", "/api/workspace", { cookie: co })).data;
   const mine = ws.connectors.filter((c) => c.feeds.includes("Quantum Readiness"));
-  assert.match(g.steps[3].text, new RegExp(`${mine.length} connectors were built for this view and ${mine.filter((c) => c.tiedTo?.includes("SBOM")).length} read or write the SBOM`));
+  assert.match(g.steps[5].text, new RegExp(`${mine.length} connectors were built for this view and ${mine.filter((c) => c.tiedTo?.includes("SBOM")).length} read or write the SBOM`));
 
   const pe = await signIn(env, DEMO_PE, "demo-pass-123");
   const gp = (await call(env, "GET", "/api/me", { cookie: pe })).data.quantumGuidance;
@@ -601,7 +608,7 @@ test("the quantum guide matches the engine, and the home page has no view picker
   assert.equal(p.trajectory.at(-1).score, 100);
   assert.equal(p.sharedLibraries.find((x) => x.library === "pg").companies.length, 2);
   assert.match(gp.steps[0].text, /Harbor Financial Services is least ready at 24 and Lumen Retail most ready at 47/);
-  assert.match(gp.steps[2].text, /from 32 to 100. Wave 1 alone reaches 55/);
+  assert.match(gp.steps[3].text, /from 32 to 100. Wave 1 alone reaches 55/);
 
   const html = readFileSync(join(ROOT, "platform", "public", "login.html"), "utf8");
   assert.doesNotMatch(html, /name="mode"|Choose a view/);

@@ -47,3 +47,24 @@ textarea { width: 100%; max-width: 460px; min-height: 70px; resize: vertical; }
 [hidden] { display: none !important; }
 .demo-fill { margin-top: 8px; }
 
+
+/* Guided onboarding */
+.ob-progress { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; margin: 20px 0 8px; }
+.ob-progress li { display: flex; align-items: center; gap: 8px; color: #6b6b6b; }
+.ob-progress li.current, .ob-progress li.done { color: #111; }
+.ob-progress .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 50%; font-size: 13px; }
+.ob-section { margin-top: 40px; padding-top: 8px; border-top: 1px solid #d9d9d9; }
+.ob-picks, .ob-cards { display: grid; gap: 12px; margin: 16px 0; }
+.ob-pick { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 12px; border: 1px solid #d9d9d9; cursor: pointer; }
+.ob-pick > span { display: grid; gap: 4px; }
+.ob-card { border: 1px solid #d9d9d9; padding: 16px; display: grid; gap: 14px; }
+.ob-step { display: grid; gap: 8px; justify-items: start; }
+.ob-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+.ob-token { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ob-token code { overflow-wrap: anywhere; }
+.ob-card .cmd { max-width: 100%; overflow-x: auto; white-space: pre; }
+@media (min-width: 900px) { .ob-picks { grid-template-columns: 1fr 1fr; } .ob-cards { grid-template-columns: 1fr 1fr; align-items: start; } }
+.ob-picks, .ob-cards { grid-template-columns: minmax(0, 1fr); }
+.ob-card, .ob-card > *, .ob-pick > span { min-width: 0; }
+.ob-card pre { overflow-x: auto; max-width: 100%; }
+@media (min-width: 900px) { .ob-picks, .ob-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

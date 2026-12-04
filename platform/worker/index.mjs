@@ -18,13 +18,16 @@ import { portfolioView } from "../../risk-engine/src/portfolio.mjs";
 import { qbomFromSbom } from "../../risk-engine/src/qbom.mjs";
 import { quantumPosture, portfolioPosture } from "../../risk-engine/src/posture.mjs";
 import { CONNECTORS } from "../../customer-agents/connectors/registry.mjs";
-import { buildInventory } from "../../customer-agents/connectors/inventory.mjs";
+import { buildInventory, inventoryFromSources } from "../../customer-agents/connectors/inventory.mjs";
+import { ONBOARDING, ONBOARDING_IDS, sampleFor } from "../../customer-agents/connectors/onboarding.mjs";
+import { composeEndpoints } from "../../customer-agents/connectors/cloud.mjs";
+import { cbomFromTlsScan } from "../../risk-engine/src/core.mjs";
 import {
   SESSION_SECONDS, SESSION_COOKIE, clearCookie, hashPassword, readCookie, safeEqualStrings,
   sessionCookie, signToken, verifyPassword, verifyToken,
 } from "./auth.mjs";
 import { DEMO_ACCOUNTS, DEMO_AS_OF, DEMO_ONLY_SESSION_SECRET, GUIDANCE, QUANTUM_GUIDANCE, demoPassword, demoRecords } from "./demo.mjs";
-import { ValidationError, LIMITS, applyUpdate } from "./validate.mjs";
+import { ValidationError, LIMITS, applyUpdate, parseIngest } from "./validate.mjs";
 
 const MAX_BODY = 4_000_000;
 const LOCK_SECONDS = 900;
@@ -33,7 +36,7 @@ const LIMIT_PER_IP = 30;
 const MIN_PASSWORD = 12;
 
 const PUBLIC_ASSETS = new Set(["/login.html", "/login.js", "/editorial.css", "/platform.css", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"]);
-const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/portfolio.js"]);
+const PRIVATE_ASSETS = new Set(["/app.html", "/app.js", "/ui.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js"]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
@@ -127,7 +130,7 @@ const putRecord = (env, org, id, rec) => env.DATA.put(`co:${org}:${id}`, JSON.st
 
 // ---- Views -------------------------------------------------------------------
 
-function companyView(id, rec, now) {
+function companyView(id, rec, now, real = false) {
   const assessment = assess({
     meta: { id, name: rec.meta.name, sector: rec.meta.sector ?? "" },
     sbom: rec.sbom,
@@ -144,7 +147,9 @@ function companyView(id, rec, now) {
   };
   // The Quantum CBOM is generated from the SBOM and the scan on request, so it is never stored.
   const qbom = qbomFromSbom(rec.sbom, rec.cbom, { name: rec.meta.name, now });
-  const connectorInventory = buildInventory(id, { sbom: rec.sbom.components.length, tls: rec.cbom.cryptoAssets.length }, now);
+  const connectorInventory = real
+    ? inventoryFromSources(rec.onboarding ?? {}, composeEndpoints(rec.onboarding?.sources), now)
+    : buildInventory(id, { sbom: rec.sbom.components.length, tls: rec.cbom.cryptoAssets.length }, now);
   const posture = quantumPosture({ assessment, cbom: rec.cbom, sbom: rec.sbom, now });
   return { id, assessment, sbom: rec.sbom, cbom: rec.cbom, qbom, coverage, connectorInventory, posture };
 }
@@ -252,13 +257,17 @@ async function handleMe(env, session) {
   });
 }
 
+/** Demo accounts see the whole catalog. A real workspace sees only the four sources self-serve onboarding offers. */
+const connectorsFor = (real) => (real ? CONNECTORS.filter((c) => ONBOARDING_IDS.includes(c.id)) : CONNECTORS);
+
 async function handleWorkspace(env, session) {
   const { now, records } = await loadRecords(env, session);
-  const views = records.map(([id, rec]) => companyView(id, rec, now));
+  const real = !session.role.startsWith("demo-");
+  const views = records.map(([id, rec]) => companyView(id, rec, now, real));
   const isPe = session.role.endsWith("pe");
   return json({
     generatedAt: now.toISOString(),
-    connectors: CONNECTORS,
+    connectors: connectorsFor(real),
     posture: isPe && views.length ? portfolioPosture(views.map((v) => ({ id: v.id, name: v.assessment.name, posture: v.posture }))) : null,
     connectorFleet: Object.fromEntries(views.map((v) => [v.id, v.connectorInventory])),
     companies: views.map((v) => ({ id: v.id, assessment: v.assessment, coverage: v.coverage })),
@@ -270,7 +279,8 @@ async function handleCompanyGet(env, session, id) {
   const { now, records } = await loadRecords(env, session);
   const found = records.find(([rid]) => rid === id);
   if (!found) return fail(404, "Company not found.");
-  return json({ generatedAt: now.toISOString(), connectors: CONNECTORS, ...companyView(id, found[1], now) });
+  const real = !session.role.startsWith("demo-");
+  return json({ generatedAt: now.toISOString(), connectors: connectorsFor(real), ...companyView(id, found[1], now, real) });
 }
 
 function requireWriter(session) {
@@ -296,6 +306,7 @@ async function handleCompanyWrite(request, env, session, id) {
     companyId = `c-${randomHex(4)}`;
   }
   const record = applyUpdate(body, existing);
+  if (existing?.onboarding) record.onboarding = existing.onboarding;
   await putRecord(env, org.id, companyId, record);
   if (!id) {
     org.companies.push(companyId);
@@ -313,6 +324,128 @@ async function handleCompanyDelete(env, session, id) {
   await putOrg(env, org);
   await env.DATA.delete(`co:${org.id}:${id}`);
   return json({ ok: true });
+}
+
+// ---- Guided onboarding -------------------------------------------------------
+// A company workspace picks sources, creates a revocable sync token for each, and runs the agent next to its own
+// credentials. The workspace stores only the mapped inventory the agent sends, never provider credentials.
+
+const sha256Hex = async (text) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const blankOnboarding = () => ({ selected: [], tokens: {}, sources: {} });
+
+async function onboardingContext(env, session) {
+  const denied = requireWriter(session);
+  if (denied) return { error: denied };
+  const org = await getOrg(env, session.org);
+  if (!org) return { error: fail(404, "Workspace not found.") };
+  if (org.kind !== "company") return { error: fail(403, "Guided connection is for company workspaces. A firm adds each portfolio company under Get started.") };
+  const record = await getRecord(env, org.id, "main");
+  if (!record) return { error: fail(404, "Company not found.") };
+  return { org, record, ob: record.onboarding ?? blankOnboarding() };
+}
+
+/** Re-merges every source's latest data into the company's CBOM. */
+function recompose(record) {
+  const merged = composeEndpoints(record.onboarding.sources);
+  record.cbom = cbomFromTlsScan({ endpoints: merged.endpoints });
+  record.updatedAt = new Date().toISOString();
+  return merged;
+}
+
+function onboardingView(ob) {
+  const merged = composeEndpoints(ob.sources);
+  const cloud = ONBOARDING.filter((c) => c.kind === "cloud");
+  const connectors = ONBOARDING.map((c) => {
+    const src = ob.sources[c.id];
+    return {
+      ...c, selected: ob.selected.includes(c.id), tokenIssuedAt: ob.tokens[c.id]?.createdAt ?? null,
+      synced: Boolean(src), lastSync: src?.receivedAt ?? null, count: src?.count ?? 0, simulated: Boolean(src?.simulated), notes: src?.notes ?? null,
+    };
+  });
+  return {
+    selected: ob.selected, connectors,
+    compose: { endpoints: merged.endpoints.length, matched: merged.matched, unmatched: merged.unmatched, services: merged.services },
+    ready: cloud.some((c) => ob.sources[c.id] && ob.selected.includes(c.id)),
+  };
+}
+
+async function handleOnboardingGet(env, session) {
+  const ctx = await onboardingContext(env, session);
+  if (ctx.error) return ctx.error;
+  return json(onboardingView(ctx.ob));
+}
+
+async function handleOnboardingSelect(request, env, session) {
+  const ctx = await onboardingContext(env, session);
+  if (ctx.error) return ctx.error;
+  const body = await readJson(request);
+  const wanted = Array.isArray(body.selected) ? [...new Set(body.selected.filter((x) => ONBOARDING_IDS.includes(x)))] : [];
+  if (!wanted.some((id) => ONBOARDING.find((c) => c.id === id)?.kind === "cloud")) {
+    return fail(400, "Choose at least one cloud source. ServiceNow adds business context, but only a cloud source produces a CBOM.");
+  }
+  const { ob, record } = ctx;
+  for (const id of ob.selected.filter((x) => !wanted.includes(x))) {
+    if (ob.tokens[id]?.hash) await env.DATA.delete(`tok:${ob.tokens[id].hash}`);
+    delete ob.tokens[id];
+    delete ob.sources[id];
+  }
+  ob.selected = ONBOARDING_IDS.filter((id) => wanted.includes(id));
+  record.onboarding = ob;
+  recompose(record);
+  await putRecord(env, ctx.org.id, "main", record);
+  return json(onboardingView(ob));
+}
+
+async function handleOnboardingToken(env, session, id) {
+  const ctx = await onboardingContext(env, session);
+  if (ctx.error) return ctx.error;
+  const { ob, record } = ctx;
+  if (!ob.selected.includes(id)) return fail(400, "Choose that source first.");
+  if (ob.tokens[id]?.hash) await env.DATA.delete(`tok:${ob.tokens[id].hash}`);
+  const token = `trn_${randomHex(24)}`;
+  const hash = await sha256Hex(token);
+  await env.DATA.put(`tok:${hash}`, JSON.stringify({ org: ctx.org.id, company: "main", connector: id }));
+  ob.tokens[id] = { createdAt: new Date().toISOString(), hash };
+  record.onboarding = ob;
+  await putRecord(env, ctx.org.id, "main", record);
+  // The token is shown once. Only its hash is stored.
+  return json({ token, view: onboardingView(ob) });
+}
+
+async function storeSync(env, org, record, id, parsed, { simulated }) {
+  const ob = record.onboarding ?? blankOnboarding();
+  ob.sources[id] = {
+    receivedAt: new Date().toISOString(), simulated, agent: parsed.agent, count: parsed.count, notes: parsed.notes ?? null,
+    ...(parsed.kind === "itsm" ? { services: parsed.services } : { endpoints: parsed.endpoints }),
+  };
+  record.onboarding = ob;
+  const merged = recompose(record);
+  await putRecord(env, org, "main", record);
+  return merged;
+}
+
+async function handleOnboardingSample(env, session, id) {
+  const ctx = await onboardingContext(env, session);
+  if (ctx.error) return ctx.error;
+  if (!ctx.ob.selected.includes(id)) return fail(400, "Choose that source first.");
+  const sample = sampleFor(id);
+  const parsed = parseIngest(id, { ...(id === "servicenow" ? { services: sample.services } : { endpoints: sample.endpoints, notes: sample.notes }), agent: { version: "sample", scope: "read-only" } });
+  await storeSync(env, ctx.org.id, ctx.record, id, parsed, { simulated: true });
+  return json(onboardingView(ctx.record.onboarding));
+}
+
+async function handleIngest(request, env, id) {
+  if (!env.DATA) return fail(404, "Not found.");
+  const auth = request.headers.get("Authorization") ?? "";
+  const token = /^Bearer (trn_[0-9a-f]{48})$/.exec(auth)?.[1];
+  if (!token) return fail(401, "Send the sync token as a Bearer token.");
+  const grant = await env.DATA.get(`tok:${await sha256Hex(token)}`, "json");
+  if (!grant || grant.connector !== id) return fail(401, "That sync token is not valid. Create a new one in your workspace.");
+  const record = await getRecord(env, grant.org, grant.company);
+  if (!record || !record.onboarding?.selected?.includes(id)) return fail(409, "That source is no longer selected in the workspace.");
+  const parsed = parseIngest(id, await readJson(request));
+  const merged = await storeSync(env, grant.org, record, id, parsed, { simulated: false });
+  return json({ ok: true, received: parsed.count, endpoints: merged.endpoints.length, matched: merged.matched });
 }
 
 // ---- Routing -----------------------------------------------------------------
@@ -333,6 +466,10 @@ async function handleApi(request, env, url, session) {
     return json({ ok: true, mode: demoOnly(env) ? "demo-only" : "full", demoPasswords });
   }
 
+  // Agents sync with a Bearer token, not a cookie, so the same-origin check does not apply to them.
+  const ingest = /^\/api\/ingest\/(aws|azure|gcp|servicenow)$/.exec(path);
+  if (ingest && method === "POST") return handleIngest(request, env, ingest[1]);
+
   if (method !== "GET" && method !== "HEAD" && !sameOrigin(request, url)) return fail(403, "Cross-site requests are not allowed.");
 
   if (path === "/api/login" && method === "POST") return handleLogin(request, env, url);
@@ -343,6 +480,10 @@ async function handleApi(request, env, url, session) {
 
   if (path === "/api/me" && method === "GET") return handleMe(env, session);
   if (path === "/api/workspace" && method === "GET") return handleWorkspace(env, session);
+  if (path === "/api/onboarding" && method === "GET") return handleOnboardingGet(env, session);
+  if (path === "/api/onboarding" && method === "PUT") return handleOnboardingSelect(request, env, session);
+  const ob = /^\/api\/onboarding\/(aws|azure|gcp|servicenow)\/(token|sample)$/.exec(path);
+  if (ob && method === "POST") return ob[2] === "token" ? handleOnboardingToken(env, session, ob[1]) : handleOnboardingSample(env, session, ob[1]);
   if (path === "/api/companies" && method === "POST") return handleCompanyWrite(request, env, session, null);
 
   const m = /^\/api\/companies\/([A-Za-z0-9_-]{1,40})$/.exec(path);

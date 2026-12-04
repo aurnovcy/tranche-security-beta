@@ -101,3 +101,51 @@ export function summarize(deployments, total = CONNECTORS.length) {
   const n = (s) => deployments.filter((d) => d.state === s).length;
   return { catalog: total, deployed: deployments.length, healthy: n("healthy"), degraded: n("degraded"), failing: n("failing"), deploying: n("deploying"), available: total - deployments.length };
 }
+
+// ---- Real accounts: deployments derived from what the onboarding sources have actually sent -------------------
+
+const UNITS = { aws: "endpoints", azure: "endpoints", gcp: "endpoints", servicenow: "services" };
+const step = (key, status, detail) => ({ key, label: STEP_LABELS.find(([k]) => k === key)[1], status, detail });
+
+/**
+ * One deployment per selected source. state: { selected: [ids], tokens: { id: { createdAt } }, sources: { id: {...} } },
+ * compose: the merge statistics from composeEndpoints, used for the ServiceNow match step.
+ */
+export function inventoryFromSources(state = {}, compose = null, asOf = new Date()) {
+  const now = new Date(asOf).getTime();
+  const deployments = (state.selected ?? []).map((id) => {
+    const k = CONNECTORS.find((c) => c.id === id);
+    if (!k) return null;
+    const src = state.sources?.[id];
+    const token = state.tokens?.[id];
+    const base = { connectorId: id, name: k.name, category: k.category, owner: "Your team", targetHours: 24, unit: UNITS[id] ?? "records", version: src?.agent?.version ?? "0.1" };
+    const tokenStep = token ? step("credentials", "ok", "A sync token is active. Provider credentials stay on the agent machine.") : step("credentials", "pending", "No sync token yet. Create one to connect an agent.");
+    if (!src) {
+      const waiting = "Waits for the agent's first sync.";
+      return { ...base, state: "deploying", scope: token ? "Waiting for the first sync" : "Not connected yet", lastSync: null, nextSync: null, records: 0,
+        steps: [tokenStep, step("permissions", "pending", waiting), step("reachable", "pending", waiting), step("freshness", "pending", waiting), step("match", "pending", waiting)] };
+    }
+    const records = src.count ?? 0;
+    const lastSync = src.receivedAt;
+    if (src.simulated) {
+      const n = "Sample data. Nothing was read from a real account.";
+      return { ...base, state: "deploying", scope: "Sample data (simulated)", lastSync, nextSync: null, records,
+        steps: [step("credentials", "pending", n), step("permissions", "pending", n), step("reachable", "pending", n), step("freshness", "ok", "Loaded just now."), step("match", "ok", `${records} ${UNITS[id]} loaded.`)] };
+    }
+    const age = (now - new Date(lastSync).getTime()) / HOUR;
+    const fresh = age <= 24 ? step("freshness", "ok", "Synced inside the 24-hour target.") : age <= 168 ? step("freshness", "warn", `Last sync was ${Math.round(age)} hours ago against a 24-hour target.`) : step("freshness", "fail", `No sync for ${Math.round(age / 24)} days. Check that the agent still runs.`);
+    const perms = src.agent?.scope === "read-only" ? step("permissions", "ok", "The agent reports a read-only scope.") : step("permissions", "warn", "The agent did not report a read-only scope. Confirm its access in your provider.");
+    let match;
+    if (id === "servicenow") {
+      const un = compose?.unmatched ?? 0;
+      match = un ? step("match", "warn", `${un} ${un === 1 ? "endpoint has" : "endpoints have"} no ServiceNow service, so ${un === 1 ? "its" : "their"} data shelf life is assumed.`) : step("match", "ok", `Every endpoint matched a service (${records} services).`);
+    } else {
+      const un = src.notes?.unattached ?? 0;
+      match = un ? step("match", "warn", `${un} ${un === 1 ? "certificate is" : "certificates are"} not attached to anything. They are listed in the provider but not scanned as endpoints.`) : step("match", "ok", `${records} endpoints, each with its certificate.`);
+    }
+    const steps = [tokenStep.status === "ok" ? tokenStep : step("credentials", "ok", "The sync was accepted."), perms, step("reachable", "ok", "The last sync was received."), fresh, match];
+    const bad = steps.some((s) => s.status === "fail") ? "failing" : steps.some((s) => s.status === "warn") ? "degraded" : "healthy";
+    return { ...base, state: bad, scope: id === "servicenow" ? "cmdb_ci_service, read-only" : "Read-only inventory", lastSync, nextSync: bad === "failing" ? null : new Date(new Date(lastSync).getTime() + 24 * HOUR).toISOString(), records, steps };
+  }).filter(Boolean);
+  return { asOf: new Date(now).toISOString(), deployments, summary: summarize(deployments, 4) };
+}

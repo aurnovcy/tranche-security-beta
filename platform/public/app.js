@@ -196,6 +196,29 @@
   const SCAN_CMD = "node platform/tools/scan-tls.mjs api.example.com portal.example.com > tls-scan.json";
 
   function viewStartCompany() {
+    if (!state.me.demo && window.TrancheOnboarding) return viewOnboarding();
+    return viewStartManual();
+  }
+
+  // Guided setup: choose sources, connect with a read-only agent, review. The manual upload stays under Advanced.
+  function viewOnboarding() {
+    const host = h("div");
+    const co = state.ws.companies[0];
+    window.TrancheOnboarding.mount(host, {
+      api,
+      orgName: co?.assessment.name ?? state.me.orgName,
+      summary: async () => {
+        const d = await api("GET", "/api/companies/main");
+        return { qri: d.assessment.qri, posture: d.posture };
+      },
+      openQuantum: async () => { await loadWorkspace(); go({ name: "quantum" }); },
+      openResilience: async () => { await loadWorkspace(); go({ name: "dossier" }); },
+    });
+    const advanced = h("details", { className: "ob-advanced mt-24" }, h("summary", { text: "Advanced: upload files instead" }), viewStartManual());
+    return h("section", { className: "section" }, host, advanced);
+  }
+
+  function viewStartManual() {
     const co = state.ws.companies[0];
     const cov = co.coverage;
     return h("section", { className: "section" },

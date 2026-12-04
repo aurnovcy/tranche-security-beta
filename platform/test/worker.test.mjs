@@ -61,7 +61,7 @@ const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tl
 
 test("without a session, pages and private scripts redirect to the login page", async () => {
   const env = makeEnv();
-  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/posture.js", "/dossier.js", "/onboarding.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
     const r = await call(env, "GET", path);
     assert.equal(r.status, 303, path);
     assert.equal(r.res.headers.get("Location"), "/login", path);
@@ -539,7 +539,7 @@ const BANNED = ["delve", "underscore", "tapestry", "landscape", "testament", "re
 
 test("user-facing copy avoids the style guide's banned vocabulary", async () => {
   const demo = await import("../worker/demo.mjs");
-  const files = ["login.html", "login.js", "app.js", "portfolio.js"].map((f) => readFileSync(join(ROOT, "platform", "public", f), "utf8"));
+  const files = ["login.html", "login.js", "app.js", "portfolio.js", "onboarding.js"].map((f) => readFileSync(join(ROOT, "platform", "public", f), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "resilience.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "quantum.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "connectors.js"), "utf8"));

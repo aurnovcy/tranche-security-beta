@@ -36,14 +36,14 @@ let counter = 0;
 async function boot(env, cookie) {
   const root = installDom("app");
   const redirects = [];
-  globalThis.location = { assign: (to) => redirects.push(to) };
+  globalThis.location = { assign: (to) => redirects.push(to), origin: ORIGIN };
   globalThis.fetch = async (path, init = {}) => {
     const headers = { ...(init.headers ?? {}), Cookie: cookie };
     if ((init.method ?? "GET") !== "GET") headers.Origin = ORIGIN;
     return worker.fetch(new Request(ORIGIN + path, { method: init.method ?? "GET", headers, body: init.body }), env);
   };
   const base = join(ROOT, "platform", "public");
-  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "connectors.js"), join(ROOT, "company-dashboard", "posture.js"), join(ROOT, "company-dashboard", "quantum.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
+  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "connectors.js"), join(ROOT, "company-dashboard", "posture.js"), join(ROOT, "company-dashboard", "quantum.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "onboarding.js"), join(base, "app.js")];
   for (const f of files) await import(`${f}?run=${++counter}`);
   return { root, redirects };
 }
@@ -397,4 +397,34 @@ test("quantum posture tabs: stages, asset graph, root causes, verification, poli
   assert.match(p, /Root causes shared across companies/);
   assert.match(p, /Load balancer-terminated endpoints/);
   assertClean(pe.root, "fund posture");
+});
+
+test("new company: guided onboarding from source choice to a quantum plan", async () => {
+  const env = makeEnv();
+  const { root } = await boot(env, await signup(env, "company", "ops@onboard.example", "Onboard Co"));
+  await until(() => textOf(root).includes("1. Choose what to connect"));
+  let text = textOf(root);
+  for (const name of ["AWS", "Azure", "Google Cloud", "ServiceNow"]) assert.ok(text.includes(name), name);
+  assert.match(text, /Advanced: upload files instead/);
+  assertClean(root, "onboarding start");
+
+  // ServiceNow alone is refused: a cloud source is needed for the CBOM.
+  const pick = (id) => findAll(root, (n) => n.tag === "input" && n.attrs?.id === `ob-pick-${id}`)[0];
+  pick("servicenow").checked = true; pick("servicenow").fire("change");
+  await byText(root, "button", "Continue").fire("click");
+  await until(() => textOf(root).includes("Choose at least one cloud source"));
+
+  pick("aws").checked = true; pick("aws").fire("change");
+  await byText(root, "button", "Continue").fire("click");
+  await until(() => textOf(root).includes("A. Give the agent read-only access") || textOf(root).includes("Create sync token"));
+  await byText(root, "button", "Create sync token").fire("click");
+  await until(() => findAll(root, (n) => n.tag === "code" && n.className === "secret").length === 1);
+  assert.match(textOf(findAll(root, (n) => n.tag === "code" && n.className === "secret")[0]), /^trn_[0-9a-f]{48}$/);
+
+  await byText(root, "button", "Use sample data").fire("click");
+  await until(() => textOf(root).includes("Open Quantum Readiness"));
+  text = textOf(root);
+  assert.match(text, /Sample data/);
+  assert.match(text, /Endpoints in the CBOM/);
+  assertClean(root, "onboarding results");
 });

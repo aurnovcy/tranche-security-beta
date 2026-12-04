@@ -66,3 +66,31 @@ export const GUIDANCE = {
     note: NOTE,
   },
 };
+
+/** The guide shown when a demo account opens the quantum-focused mode. Every number here is checked by a test. */
+export const QUANTUM_GUIDANCE = {
+  "demo-company": {
+    kicker: "Demo · Quantum view",
+    headline: "Contoso's quantum readiness is 25 against a target of 75, and 18 of 24 endpoints carry data that outlives 2030",
+    standfirst: "This view is narrowed to quantum readiness for one fictional wealth manager: a score you can count, a Quantum CBOM generated from its SBOM, and the order to migrate in.",
+    steps: [
+      { title: "Read the index", text: "Six counted ratios make the 25. Key establishment is 13, harvest-now exposure 25, library readiness 0, authentication 0, crypto-agility 46, and inventory completeness 100." },
+      { title: "Open Quantum CBOM", text: "The QBOM has 74 components: 8 crypto libraries derived from the SBOM, 18 algorithms, 24 certificates, and 24 protocols. jsonwebtoken and node-forge are the quantum-vulnerable libraries. Download it as CycloneDX 1.6." },
+      { title: "Open Migration guidance", text: "Wave 1 enables hybrid ML-KEM on 7 endpoints for +16. The index climbs 25, 41, 71, 75, 88, 100 as each step lands, and the top three moves reach 81." },
+      { title: "Open Quantum connectors", text: "12 connectors were built for this view and 7 read or write the SBOM, so a new dependency reaches the QBOM without a manual upload." },
+    ],
+    note: NOTE,
+  },
+  "demo-pe": {
+    kicker: "Demo · Quantum view",
+    headline: "Fund III's quantum readiness is 32 against a target of 75, and all 4 portcos are below it",
+    standfirst: "This view is narrowed to quantum readiness across the fund: an index weighted by endpoints, each company's Quantum CBOM, and the order to migrate in.",
+    steps: [
+      { title: "Read the ledger", text: "Harbor Financial Services is least ready at 24 and Lumen Retail most ready at 47. 17 of 22 endpoints carry data that outlives 2030 over classical key exchange." },
+      { title: "Open Quantum CBOMs", text: "jsonwebtoken is the quantum-vulnerable library, in Harbor Financial Services's SBOM. pg is shared by two portcos and follows the runtime, so one Node.js and OpenSSL decision covers both." },
+      { title: "Open Migration guidance", text: "Following each company's guidance in order lifts the fund index from 32 to 100. Wave 1 alone reaches 55." },
+      { title: "Open a company", text: "Select any company to see its Quantum CBOM, download it as CycloneDX 1.6, and read its migration plan." },
+    ],
+    note: NOTE,
+  },
+};

@@ -3,7 +3,16 @@
 (function () {
   const { h, plural, connectorCards } = window.TrancheUI;
   const root = document.getElementById("app");
-  const state = { me: null, ws: null, view: null, guideOpen: true, details: {} };
+  const MODES = ["resilience", "quantum"];
+  /** The view picked on the home page: "resilience" (the full product) or "quantum" (quantum readiness only). */
+  function readMode() {
+    try {
+      const q = new URLSearchParams(location.search).get("mode");
+      const v = MODES.includes(q) ? q : sessionStorage.getItem("tranche-mode");
+      return MODES.includes(v) ? v : "resilience";
+    } catch { return "resilience"; }
+  }
+  const state = { me: null, ws: null, view: null, guideOpen: true, details: {}, mode: readMode() };
 
   async function api(method, path, body) {
     const res = await fetch(path, {
@@ -32,6 +41,10 @@
   function navItems() {
     const { kind, demo } = state.me;
     const Q = ["quantum", "Tranche Security: Quantum"];
+    if (state.mode === "quantum") {
+      if (demo) return [Q];
+      return kind === "pe" ? [["start", "Get started"], Q, ["add", "Add a company"]] : [["start", "Get started"], Q];
+    }
     if (demo) return kind === "pe" ? [["portfolio", "Portfolio"], Q] : [["dossier", "Dossier"], Q];
     return kind === "pe"
       ? [["start", "Get started"], ["portfolio", "Portfolio"], Q, ["add", "Add a company"]]
@@ -41,6 +54,10 @@
   function defaultView() {
     const { kind, demo } = state.me;
     const companies = state.ws.companies;
+    if (state.mode === "quantum") {
+      if (demo) return { name: "quantum" };
+      return companies.length && (companies[0].coverage?.sbom || companies[0].coverage?.cbom) ? { name: "quantum" } : { name: "start" };
+    }
     if (demo) return kind === "pe" ? { name: "portfolio" } : { name: "dossier" };
     if (kind === "pe") return companies.length ? { name: "portfolio" } : { name: "start" };
     const cov = companies[0]?.coverage;
@@ -55,7 +72,7 @@
   // ---- Shell -----------------------------------------------------------------
 
   function guidancePanel() {
-    const g = state.me.guidance;
+    const g = state.mode === "quantum" ? state.me.quantumGuidance : state.me.guidance;
     if (!g || !state.guideOpen) return null;
     return h("section", { className: "callout guidance", "aria-label": "Demo guide" },
       h("p", { className: "kicker", text: g.kicker }),
@@ -75,6 +92,7 @@
         h("span", { className: "brand" }, h("img", { className: "logo-mark", src: "/favicon.svg", alt: "" }), h("span", { className: "wordmark", text: "Tranche Security" })),
         h("div", { className: "who" },
           h("span", { text: me.orgName }), roleTag, h("span", { text: me.email }),
+          h("button", { className: "linkbtn", type: "button", onclick: switchMode, text: state.mode === "quantum" ? "Switch to cyber resilience view" : "Switch to quantum view" }),
           me.guidance && !state.guideOpen ? h("button", { className: "linkbtn", type: "button", onclick: () => { state.guideOpen = true; render(); } }, "Demo guide") : null,
           h("button", { className: "linkbtn", type: "button", onclick: signOut }, "Sign out"))),
       guidancePanel(),
@@ -84,6 +102,14 @@
         : null,
       content,
     ];
+  }
+
+  function switchMode() {
+    state.mode = state.mode === "quantum" ? "resilience" : "quantum";
+    try { sessionStorage.setItem("tranche-mode", state.mode); } catch { /* the switch still applies to this page */ }
+    state.guideOpen = true;
+    state.view = defaultView();
+    render();
   }
 
   async function signOut() {

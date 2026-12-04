@@ -21,6 +21,17 @@
 
   <div class="auth-grid">
     <section class="auth-main" aria-labelledby="signin-title">
+      <fieldset class="mode-picker" aria-labelledby="mode-title">
+        <legend id="mode-title" class="kicker neutral">Choose a view</legend>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="resilience" checked>
+          <span><strong>Cyber resilience</strong><span class="small muted">The full product: a resilience score, runway, breach drill, and the evidence behind them.</span></span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="quantum">
+          <span><strong>Tranche Security: Quantum</strong><span class="small muted">Quantum readiness only: an index you can count, a Quantum CBOM generated from the SBOM, and the migration order.</span></span>
+        </label>
+      </fieldset>
       <nav class="tabs" role="tablist" aria-label="Account">
         <button class="tab" type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="form-signin">Sign in</button>
         <button class="tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="form-signup">Create a workspace</button>

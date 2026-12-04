@@ -125,7 +125,7 @@ test("connector catalog: GitHub is code-ready, cloud and ITSM are planned, and n
   for (const id of ["crowdstrike", "palo-alto-panos", "cortex-xpanse", "cloudflare-zero-trust", "zscaler", "illumio", "vmware-vcenter", "vmware-nsx", "azure-arc", "keyfactor"]) {
     assert.ok(byId[id], `${id} is in the catalog`);
   }
-  const SECTIONS = new Set(["Third Party Risk", "Quantum Safe", "Compensating Controls", "Tranche Security: Quantum"]);
+  const SECTIONS = new Set(["Third Party Risk", "Quantum Safe", "Compensating Controls", "Quantum Readiness"]);
   for (const c of CONNECTORS) assert.ok(c.feeds.length && c.feeds.every((f) => SECTIONS.has(f)), `${c.id} names the sections it feeds`);
   assert.equal(new Set(CONNECTORS.map((c) => c.id)).size, CONNECTORS.length, "connector ids are unique");
   for (const c of CONNECTORS) assert.ok(c.setup.length >= 3 && c.secrets.length >= 1 && c.provides.length >= 1, c.id);

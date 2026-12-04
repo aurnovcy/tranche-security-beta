@@ -379,8 +379,13 @@
       );
     }
 
-    function renderConnectors() {
+    function renderConnectors(c) {
       const list = data.connectors ?? [];
+      const T = window.TrancheConnectors;
+      if (T && c?.connectorInventory) {
+        fill(panels.connectors, T.inventoryPanel({ connectors: list, inventory: c.connectorInventory, title: "Connectors" }));
+        return;
+      }
       fill(panels.connectors, 
         h("div", { className: "section-head" }, h("h2", { text: "Connect data sources" }), h("span", { className: "scope", text: `${list.length} connectors` })),
         h("p", { className: "standfirst", text: "Each connector shows what it provides, which section it feeds, the access to set up, and where its status stands. Secret values are never stored in the repository: only their names appear here." }),
@@ -395,7 +400,7 @@
       renderThirdParty(c);
       renderQuantum(c);
       renderControls(c);
-      renderConnectors();
+      renderConnectors(c);
       showTab("brief");
     }
     render(Number(picker.value));

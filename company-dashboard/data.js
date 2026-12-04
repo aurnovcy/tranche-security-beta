@@ -1011,7 +1011,7 @@ window.TRANCHE_DATA = {
       "category": "Cryptographic discovery and CBOM",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "SBOM",
@@ -1036,7 +1036,7 @@ window.TRANCHE_DATA = {
       "category": "Cryptographic discovery and CBOM",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "SBOM",
@@ -1065,7 +1065,7 @@ window.TRANCHE_DATA = {
       "category": "Cryptographic discovery and CBOM",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "SBOM",
@@ -1094,7 +1094,7 @@ window.TRANCHE_DATA = {
       "category": "Cryptographic discovery and CBOM",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "SBOM",
@@ -1120,7 +1120,7 @@ window.TRANCHE_DATA = {
       "category": "Cryptographic discovery and CBOM",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "SBOM"
@@ -1147,7 +1147,7 @@ window.TRANCHE_DATA = {
       "category": "Cryptographic discovery and CBOM",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "SBOM"
@@ -1174,7 +1174,7 @@ window.TRANCHE_DATA = {
       "category": "Cryptographic discovery and CBOM",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "SBOM"
@@ -1201,7 +1201,7 @@ window.TRANCHE_DATA = {
       "category": "Post-quantum key management",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "Keys"
@@ -1227,7 +1227,7 @@ window.TRANCHE_DATA = {
       "category": "Post-quantum key management",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "Keys",
@@ -1255,7 +1255,7 @@ window.TRANCHE_DATA = {
       "category": "Post-quantum key management",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "Keys",
@@ -1282,7 +1282,7 @@ window.TRANCHE_DATA = {
       "category": "Post-quantum key management",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "Keys"
@@ -1308,7 +1308,7 @@ window.TRANCHE_DATA = {
       "category": "Quantum testing",
       "status": "planned",
       "feeds": [
-        "Tranche Security: Quantum"
+        "Quantum Readiness"
       ],
       "tiedTo": [
         "Endpoints"

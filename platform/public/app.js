@@ -3,16 +3,7 @@
 (function () {
   const { h, plural, connectorCards } = window.TrancheUI;
   const root = document.getElementById("app");
-  const MODES = ["resilience", "quantum"];
-  /** The view picked on the home page: "resilience" (the full product) or "quantum" (quantum readiness only). */
-  function readMode() {
-    try {
-      const q = new URLSearchParams(location.search).get("mode");
-      const v = MODES.includes(q) ? q : sessionStorage.getItem("tranche-mode");
-      return MODES.includes(v) ? v : "resilience";
-    } catch { return "resilience"; }
-  }
-  const state = { me: null, ws: null, view: null, guideOpen: true, details: {}, mode: readMode() };
+  const state = { me: null, ws: null, view: null, guideOpen: true, details: {} };
 
   async function api(method, path, body) {
     const res = await fetch(path, {
@@ -40,24 +31,16 @@
 
   function navItems() {
     const { kind, demo } = state.me;
-    const Q = ["quantum", "Tranche Security: Quantum"];
-    if (state.mode === "quantum") {
-      if (demo) return [Q];
-      return kind === "pe" ? [["start", "Get started"], Q, ["add", "Add a company"]] : [["start", "Get started"], Q];
-    }
-    if (demo) return kind === "pe" ? [["portfolio", "Portfolio"], Q] : [["dossier", "Dossier"], Q];
+    const Q = ["quantum", "Quantum Readiness"];
+    if (demo) return kind === "pe" ? [["portfolio", "Portfolio"], Q] : [["dossier", "Cyber Resiliency"], Q];
     return kind === "pe"
       ? [["start", "Get started"], ["portfolio", "Portfolio"], Q, ["add", "Add a company"]]
-      : [["start", "Get started"], ["dossier", "Dossier"], Q];
+      : [["start", "Get started"], ["dossier", "Cyber Resiliency"], Q];
   }
 
   function defaultView() {
     const { kind, demo } = state.me;
     const companies = state.ws.companies;
-    if (state.mode === "quantum") {
-      if (demo) return { name: "quantum" };
-      return companies.length && (companies[0].coverage?.sbom || companies[0].coverage?.cbom) ? { name: "quantum" } : { name: "start" };
-    }
     if (demo) return kind === "pe" ? { name: "portfolio" } : { name: "dossier" };
     if (kind === "pe") return companies.length ? { name: "portfolio" } : { name: "start" };
     const cov = companies[0]?.coverage;
@@ -72,7 +55,7 @@
   // ---- Shell -----------------------------------------------------------------
 
   function guidancePanel() {
-    const g = state.mode === "quantum" ? state.me.quantumGuidance : state.me.guidance;
+    const g = state.view?.name === "quantum" && state.me.quantumGuidance ? state.me.quantumGuidance : state.me.guidance;
     if (!g || !state.guideOpen) return null;
     return h("section", { className: "callout guidance", "aria-label": "Demo guide" },
       h("p", { className: "kicker", text: g.kicker }),
@@ -92,7 +75,6 @@
         h("span", { className: "brand" }, h("img", { className: "logo-mark", src: "/favicon.svg", alt: "" }), h("span", { className: "wordmark", text: "Tranche Security" })),
         h("div", { className: "who" },
           h("span", { text: me.orgName }), roleTag, h("span", { text: me.email }),
-          h("button", { className: "linkbtn", type: "button", onclick: switchMode, text: state.mode === "quantum" ? "Switch to cyber resilience view" : "Switch to quantum view" }),
           me.guidance && !state.guideOpen ? h("button", { className: "linkbtn", type: "button", onclick: () => { state.guideOpen = true; render(); } }, "Demo guide") : null,
           h("button", { className: "linkbtn", type: "button", onclick: signOut }, "Sign out"))),
       guidancePanel(),
@@ -102,14 +84,6 @@
         : null,
       content,
     ];
-  }
-
-  function switchMode() {
-    state.mode = state.mode === "quantum" ? "resilience" : "quantum";
-    try { sessionStorage.setItem("tranche-mode", state.mode); } catch { /* the switch still applies to this page */ }
-    state.guideOpen = true;
-    state.view = defaultView();
-    render();
   }
 
   async function signOut() {
@@ -233,7 +207,7 @@
         { title: "Produce your software inputs", text: "Use your npm package-lock.json (npm 7 or later) or an SBOM with a components list. Optionally add a vulnerability file keyed by package URL.", done: cov.sbom },
         { title: "Produce your crypto inputs", text: "Run the scan helper on a machine that can reach your hosts. It records the TLS version, key, cipher, and certificate expiry each host presents.", command: SCAN_CMD, done: cov.cbom },
         { title: "Describe your network (optional)", text: "Upload a controls.json listing internet-facing services, environments with their segmentation and isolation, platforms with versions, and the services you must keep running with an outage tolerance for each. Connectors such as Palo Alto Networks and VMware vCenter can supply it.", done: cov.controls },
-        { title: "Review the dossier", text: "Open the Dossier tab for your resilience score against its target, the runway calendar, a breach drill on a network map, and the moves that lift the score.", done: cov.sbom && cov.cbom },
+        { title: "Review the dossier", text: "Open the Cyber Resiliency tab for your resilience score against its target, the runway calendar, a breach drill on a network map, and the moves that lift the score.", done: cov.sbom && cov.cbom },
       ]),
       h("h2", { className: "mt-24", text: "Add or update data" }),
       uploader({ create: false, companyId: "main", current: { name: co.assessment.name, sector: co.assessment.sector }, onDone: () => go({ name: "dossier" }) }),
@@ -316,7 +290,7 @@
     window.TrancheDossier.mount(host, {
       generatedAt: first.generatedAt,
       connectors: first.connectors,
-      companies: details.map((d) => ({ assessment: d.assessment, sbom: d.sbom, cbom: d.cbom, coverage: d.coverage })),
+      companies: details.map((d) => ({ assessment: d.assessment, sbom: d.sbom, cbom: d.cbom, coverage: d.coverage, connectorInventory: d.connectorInventory })),
     }, {
       embedded: true,
       audience: isPe ? "portco" : "company",
@@ -338,7 +312,7 @@
       : "Scores use the data you uploaded and today's date. The QBOM is generated from your SBOM and TLS scan each time you open this view.";
     if (isPe && !view.id) {
       if (!state.ws.portfolio) return h("section", { className: "section" }, h("p", { className: "standfirst", text: "No companies yet. Add the first one under Get started." }));
-      window.TrancheQuantum.mountFund(host, { generatedAt: state.ws.generatedAt, connectors: state.ws.connectors, portfolio: state.ws.portfolio }, {
+      window.TrancheQuantum.mountFund(host, { generatedAt: state.ws.generatedAt, connectors: state.ws.connectors, portfolio: state.ws.portfolio, fleet: state.ws.connectorFleet, names: Object.fromEntries(state.ws.companies.map((c) => [c.id, c.assessment.name])) }, {
         orgName: state.me.orgName, sourceNote: demoNote, onOpen: (id, tab) => go({ name: "quantum", id: id ?? undefined, tab }),
       });
       return host;
@@ -346,7 +320,7 @@
     const id = isPe ? view.id : state.ws.companies[0]?.id;
     if (!id) return h("section", { className: "section" }, h("p", { className: "standfirst", text: "Add a company's software and TLS inputs under Get started to see its quantum readiness." }));
     const d = await fetchCompany(id);
-    window.TrancheQuantum.mountCompany(host, { generatedAt: d.generatedAt, connectors: d.connectors, company: { assessment: d.assessment, qbom: d.qbom } }, {
+    window.TrancheQuantum.mountCompany(host, { generatedAt: d.generatedAt, connectors: d.connectors, company: { assessment: d.assessment, qbom: d.qbom, connectorInventory: d.connectorInventory } }, {
       sourceNote: demoNote, onBack: isPe ? () => go({ name: "quantum" }) : null,
     });
     if (view.tab) host.querySelector(`#qtab-${view.tab}`)?.click();

@@ -1,18 +1,5 @@
 (function () {
   const $ = (sel) => document.querySelector(sel);
-  // The view chosen on this page. The app reads it from session storage, and ?mode=quantum also works.
-  const modeInputs = document.querySelectorAll("input[name=mode]");
-  function saveMode() {
-    const picked = [...modeInputs].find((i) => i.checked)?.value ?? "resilience";
-    try { sessionStorage.setItem("tranche-mode", picked); } catch { /* the default view still works */ }
-  }
-  try {
-    const wanted = new URLSearchParams(location.search).get("mode") || sessionStorage.getItem("tranche-mode");
-    for (const i of modeInputs) i.checked = i.value === wanted || (!wanted && i.value === "resilience");
-  } catch { /* keep the default */ }
-  for (const i of modeInputs) i.addEventListener("change", saveMode);
-  saveMode();
-
   const signin = $("#form-signin");
   const signup = $("#form-signup");
   const tabSignin = $("#tab-signin");
@@ -56,7 +43,6 @@
       errorEl.textContent = "";
       button.disabled = true;
       try {
-        saveMode();
         await post(path, toBody(form.elements));
         location.assign("/");
       } catch (err) {

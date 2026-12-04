@@ -1,4 +1,4 @@
-// Tranche Security: Quantum. A view devoted to quantum readiness alone, for one company or for a whole fund.
+// Quantum Readiness. A view devoted to quantum readiness alone, for one company or for a whole fund.
 //   mountCompany(root, { generatedAt, connectors, company: { assessment, qbom } }, { sourceNote, onBack })
 //   mountFund(root, { generatedAt, connectors, portfolio }, { orgName, sourceNote, onOpen })
 // A classic script that adds window.TrancheQuantum. Requires design/ui.js. Uses DOM nodes and textContent only.
@@ -15,7 +15,7 @@
     return node;
   }
 
-  const SECTION = "Tranche Security: Quantum";
+  const SECTION = "Quantum Readiness";
   const bandClass = (b) => (b === "ready" ? "tag-clear" : b === "progressing" ? "tag-monitored" : "tag-material");
   const bandTag = (id, label) => h("span", { className: `tag ${bandClass(id)}`, text: label });
   const scoreBand = (v, target) => (v === null ? "not-measured" : v >= target ? "meets" : v >= 50 ? "near" : "below");
@@ -104,12 +104,17 @@
     return [...mine, ...also];
   }
 
-  function connectorsPanel(connectors) {
+  function connectorsPanel(connectors, inventory, fleet, names) {
     const list = quantumConnectors(connectors);
     const tied = list.filter((c) => c.tiedTo?.includes("SBOM")).length;
+    const T = window.TrancheConnectors;
+    const ids = new Set(list.map((c) => c.id));
+    const intro = `${tied} of these read or write the SBOM, so a new dependency reaches the Quantum CBOM without a manual upload. The rest supply keys, certificates, and negotiated groups that no scan can see.`;
+    if (T && fleet) return T.fleetPanel({ connectors: list, fleet, names, title: "Quantum connectors" });
+    if (T && inventory) return T.inventoryPanel({ connectors: list, inventory, filter: (c) => ids.has(c.id), title: "Quantum connectors", intro });
     return [
       h("div", { className: "section-head" }, h("h2", { text: "Quantum connectors" }), h("span", { className: "scope", text: `${list.length} connectors` })),
-      h("p", { className: "standfirst", text: `${tied} of these read or write the SBOM, so a new dependency reaches the Quantum CBOM without a manual upload. The rest supply keys, certificates, and negotiated groups that no scan can see.` }),
+      h("p", { className: "standfirst", text: intro }),
       connectorCards(list),
     ];
   }
@@ -245,7 +250,7 @@
     fill(t.panels.readiness, readinessPanel(a));
     fill(t.panels.cbom, cbomPanel(a, data.company.qbom, a.name));
     fill(t.panels.guidance, guidancePanel(a));
-    fill(t.panels.connectors, connectorsPanel(data.connectors));
+    fill(t.panels.connectors, connectorsPanel(data.connectors, data.company.connectorInventory));
     root.append(h("p", { className: "source", text: opts.sourceNote ?? "" }));
     t.show("readiness");
   }
@@ -317,7 +322,7 @@
     fill(t.panels.readiness, fundReadinessPanel(p, open));
     fill(t.panels.cbom, fundCbomPanel(p, open));
     fill(t.panels.guidance, fundGuidancePanel(p, open));
-    fill(t.panels.connectors, connectorsPanel(data.connectors));
+    fill(t.panels.connectors, connectorsPanel(data.connectors, null, data.fleet, data.names));
     root.append(h("p", { className: "source", text: opts.sourceNote ?? "" }));
     t.show("readiness");
     return { show: t.show };

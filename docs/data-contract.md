@@ -258,7 +258,7 @@ Proposed in this pull request. No engine field changes. This records the extra v
 - At Harbor Financial Services the drill holds the intruder in the corporate network (0% of crown-jewel workloads reached) although Core banking is flat and the backup vault is on the production network. Assumed connections run only outward from flat environments. Should a flat crown-jewel environment also be reachable from the corporate network when no flows are recorded?
 
 
-## Proposal v0.5 addendum: Tranche Security: Quantum
+## Proposal v0.5 addendum: Quantum Readiness
 Proposed in this change. Existing fields do not change. The PE dashboard in `pe-dashboard/` does not read these fields.
 
 ### `CompanyAssessment.qri` (new)
@@ -274,4 +274,23 @@ The Quantum Readiness Index. `score` (0 to 100, higher is better, null when noth
 `quantumReadiness`: `score` (weighted by endpoints), `band`, `belowTarget`, `ledger[]`, `components[]`, `vulnerableLibraries[]`, `sharedLibraries[]`, `trajectory[]`, `moves[]`.
 
 ### Connector catalog
-12 new entries in three categories (Cryptographic discovery and CBOM, Post-quantum key management, Quantum testing). They feed `Tranche Security: Quantum`, and an optional `tiedTo` field says which inputs they read or write (`SBOM`, `CBOM`, `Endpoints`, `Keys`, `Source code`). The catalog has 53 entries.
+12 new entries in three categories (Cryptographic discovery and CBOM, Post-quantum key management, Quantum testing). They feed `Quantum Readiness`, and an optional `tiedTo` field says which inputs they read or write (`SBOM`, `CBOM`, `Endpoints`, `Keys`, `Source code`). The catalog has 53 entries.
+
+## Proposal v0.6 addendum: connector inventory
+
+`/api/companies/:id` gains `connectorInventory`, and `/api/workspace` gains `connectorFleet` (a map from company id to the same object).
+
+```
+connectorInventory: {
+  asOf: ISO time,
+  summary: { catalog, deployed, healthy, degraded, failing, deploying, available },
+  deployments: [{
+    connectorId, name, category, state: "healthy" | "degraded" | "failing" | "deploying",
+    version, scope, owner, lastSync: ISO | null, nextSync: ISO | null, targetHours,
+    records, unit,
+    steps: [{ key: "credentials" | "permissions" | "reachable" | "freshness" | "match", label, status: "ok" | "warn" | "fail" | "pending", detail }]
+  }]
+}
+```
+
+Any connector in the catalog that is not in `deployments` is "available". Demo accounts return simulated deployments (`customer-agents/connectors/inventory.mjs`); every other account returns an empty list until a refresh job writes real ones.

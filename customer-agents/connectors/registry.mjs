@@ -4,7 +4,7 @@
 // status:
 //   "code-ready"  adapter written and unit-tested with a stubbed API response; not yet run against a live account
 //   "planned"     setup guide only; adapter not written yet
-// feeds: the dossier sections the connector's data fills (Third Party Risk, Quantum Safe, Compensating Controls, Tranche Security: Quantum).
+// feeds: the dossier sections the connector's data fills (Third Party Risk, Quantum Safe, Compensating Controls, Quantum Readiness).
 // tiedTo (optional): which inputs the connector reads or writes: SBOM, CBOM, Endpoints, Keys, Source code.
 
 export const CONNECTORS = [
@@ -671,7 +671,7 @@ export const CONNECTORS = [
     "category": "Cryptographic discovery and CBOM",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "SBOM",
@@ -696,7 +696,7 @@ export const CONNECTORS = [
     "category": "Cryptographic discovery and CBOM",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "SBOM",
@@ -725,7 +725,7 @@ export const CONNECTORS = [
     "category": "Cryptographic discovery and CBOM",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "SBOM",
@@ -754,7 +754,7 @@ export const CONNECTORS = [
     "category": "Cryptographic discovery and CBOM",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "SBOM",
@@ -780,7 +780,7 @@ export const CONNECTORS = [
     "category": "Cryptographic discovery and CBOM",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "SBOM"
@@ -807,7 +807,7 @@ export const CONNECTORS = [
     "category": "Cryptographic discovery and CBOM",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "SBOM"
@@ -834,7 +834,7 @@ export const CONNECTORS = [
     "category": "Cryptographic discovery and CBOM",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "SBOM"
@@ -861,7 +861,7 @@ export const CONNECTORS = [
     "category": "Post-quantum key management",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "Keys"
@@ -887,7 +887,7 @@ export const CONNECTORS = [
     "category": "Post-quantum key management",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "Keys",
@@ -915,7 +915,7 @@ export const CONNECTORS = [
     "category": "Post-quantum key management",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "Keys",
@@ -942,7 +942,7 @@ export const CONNECTORS = [
     "category": "Post-quantum key management",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "Keys"
@@ -968,7 +968,7 @@ export const CONNECTORS = [
     "category": "Quantum testing",
     "status": "planned",
     "feeds": [
-      "Tranche Security: Quantum"
+      "Quantum Readiness"
     ],
     "tiedTo": [
       "Endpoints"

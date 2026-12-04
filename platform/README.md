@@ -70,4 +70,4 @@ The fake DOM catches script errors, but it is not a browser. Open the app in a r
 - The Content Security Policy allows only same-site scripts and styles.
 - One customer cannot read another's companies. This is tested.
 
-Both demo accounts also have a **Tranche Security: Quantum** tab. It is narrowed to quantum readiness: the index and its six components, the Quantum CBOM (downloadable as CycloneDX 1.6), migration guidance with the index after each step, and the quantum connectors.
+Both demo accounts have a **Quantum Readiness** tab inside the signed-in app (the company tab is **Cyber Resiliency**). It is narrowed to quantum readiness: the index and its six components, the Quantum CBOM (downloadable as CycloneDX 1.6), migration guidance with the index after each step, and the quantum connectors.

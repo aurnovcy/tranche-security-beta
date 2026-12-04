@@ -422,7 +422,7 @@ p.small.muted { margin-bottom: 12px; }
   .pillars { gap: 0; }
 }
 
-/* ---- Tranche Security: Quantum -------------------------------------------------------------------------- */
+/* ---- Quantum Readiness -------------------------------------------------------------------------- */
 .scope-line { margin: 4px 0 0; }
 .formula { margin-top: 6px; font-size: 12px; line-height: 17px; }
 .trajectory { margin: 20px 0 8px; padding: 0; }
@@ -439,3 +439,21 @@ p.small.muted { margin-bottom: 12px; }
 .tj-label { font-size: 12px; font-weight: 600; fill: var(--color-ink); }
 .tj-window { font-size: 11px; fill: var(--color-ink-muted); }
 .code-block { margin: 12px 0 0; padding: 16px 18px; background: var(--color-paper-cool); font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 18px; overflow-x: auto; white-space: pre; max-height: 360px; }
+
+/* ---- Connector inventory: deployed connectors with health steps, and the rest as deployable ---------------- */
+.deployments { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 8px 32px; }
+.deploy { border-top: 1px solid var(--color-ink); padding: 18px 0 24px; min-width: 0; }
+.deploy-failing { border-top-color: var(--viz-crimson); }
+.deploy-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+.deploy-head h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 600; line-height: 26px; margin: 0; }
+.deploy p { margin: 2px 0; }
+.deploy details summary { cursor: pointer; font-weight: 600; color: var(--color-navy-action); font-size: 14px; margin-top: 12px; }
+.health-steps { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+.health-step { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.health-step > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.deploy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.deploy ol:not(.health-steps) { padding-left: 20px; margin: 8px 0 0; }
+.deploy ol:not(.health-steps) li { margin-bottom: 6px; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+.chip { font: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid var(--color-hairline); background: var(--color-canvas); color: var(--color-ink); cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-paper-warm); font-weight: 600; }

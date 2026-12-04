@@ -159,6 +159,27 @@ test("demo-only mode: both demo accounts sign in with the fixed password and see
   assert.ok((await call(env, "GET", "/api/me", { cookie: pe })).data.guidance);
 });
 
+test("Lewis's fund dashboard at /fund/ is served only to the PE demo account", async () => {
+  const env = demoOnlyEnv();
+  for (const path of ["/fund", "/fund/", "/fund/assets/index.js"]) {
+    const r = await call(env, "GET", path);
+    assert.equal(r.status, 303, path);
+    assert.equal(r.res.headers.get("Location"), "/login", path);
+  }
+  const pe = await signIn(env, DEMO_PE, DEFAULT_DEMO_PASSWORD);
+  const page = await call(env, "GET", "/fund/", { cookie: pe });
+  assert.equal(page.text, "asset:/fund/index.html");
+  assert.equal(page.res.headers.get("Cache-Control"), "private, no-store");
+  assert.equal((await call(env, "GET", "/fund/assets/index.js", { cookie: pe })).text, "asset:/fund/assets/index.js");
+  assert.equal((await call(env, "GET", "/fund", { cookie: pe })).res.headers.get("Location"), "/fund/");
+  const co = await signIn(env, DEMO_CO, CONTOSO_DEMO_PASSWORD);
+  for (const path of ["/fund", "/fund/", "/fund/assets/index.js"]) {
+    const r = await call(env, "GET", path, { cookie: co });
+    assert.equal(r.status, 303, path);
+    assert.equal(r.res.headers.get("Location"), "/", path);
+  }
+});
+
 test("demo-only mode: wrong password, other emails, and signup are refused without touching storage", async () => {
   const env = demoOnlyEnv();
   assert.equal((await call(env, "POST", "/api/login", { body: { email: DEMO_PE, password: "wrong" } })).status, 401);

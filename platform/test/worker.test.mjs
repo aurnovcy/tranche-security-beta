@@ -61,7 +61,7 @@ const inputs = (company) => ({ packageLock: fx(company, "package-lock.json"), tl
 
 test("without a session, pages and private scripts redirect to the login page", async () => {
   const env = makeEnv();
-  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
+  for (const path of ["/", "/app", "/app.js", "/resilience.js", "/quantum.js", "/connectors.js", "/dossier.js", "/portfolio.js", "/ui.js", "/app.html", "/anything-else"]) {
     const r = await call(env, "GET", path);
     assert.equal(r.status, 303, path);
     assert.equal(r.res.headers.get("Location"), "/login", path);
@@ -542,6 +542,7 @@ test("user-facing copy avoids the style guide's banned vocabulary", async () => 
   const files = ["login.html", "login.js", "app.js", "portfolio.js"].map((f) => readFileSync(join(ROOT, "platform", "public", f), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "resilience.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "quantum.js"), "utf8"));
+  files.push(readFileSync(join(ROOT, "company-dashboard", "connectors.js"), "utf8"));
   files.push(readFileSync(join(ROOT, "company-dashboard", "dossier.js"), "utf8"));
   files.push(JSON.stringify(demo.GUIDANCE));
   for (const text of files) {
@@ -566,7 +567,7 @@ test("the login page prints the public demo passwords", () => {
   assert.match(html, /Password: <strong class="mono">tranche-demo-2026<\/strong>/);
 });
 
-test("the quantum guide matches the engine, and the home page offers the quantum view", async () => {
+test("the quantum guide matches the engine, and the home page has no view picker", async () => {
   const env = makeEnv();
   const co = await signIn(env, DEMO_CO, "demo-pass-123");
   const me = (await call(env, "GET", "/api/me", { cookie: co })).data;
@@ -586,7 +587,7 @@ test("the quantum guide matches the engine, and the home page offers the quantum
   assert.deepEqual(q.guidance.trajectory.map((t) => t.score), [25, 41, 71, 75, 88, 100]);
   assert.match(g.steps[2].text, /top three moves reach 81/);
   const ws = (await call(env, "GET", "/api/workspace", { cookie: co })).data;
-  const mine = ws.connectors.filter((c) => c.feeds.includes("Tranche Security: Quantum"));
+  const mine = ws.connectors.filter((c) => c.feeds.includes("Quantum Readiness"));
   assert.match(g.steps[3].text, new RegExp(`${mine.length} connectors were built for this view and ${mine.filter((c) => c.tiedTo?.includes("SBOM")).length} read or write the SBOM`));
 
   const pe = await signIn(env, DEMO_PE, "demo-pass-123");
@@ -603,6 +604,32 @@ test("the quantum guide matches the engine, and the home page offers the quantum
   assert.match(gp.steps[2].text, /from 32 to 100. Wave 1 alone reaches 55/);
 
   const html = readFileSync(join(ROOT, "platform", "public", "login.html"), "utf8");
-  assert.match(html, /name="mode" value="quantum"/);
-  assert.match(html, /name="mode" value="resilience" checked/);
+  assert.doesNotMatch(html, /name="mode"|Choose a view/);
+  const js = readFileSync(join(ROOT, "platform", "public", "login.js"), "utf8");
+  assert.doesNotMatch(js, /tranche-mode|saveMode|modeInputs/);
+});
+
+test("connector inventory: deployments, health steps, and an empty inventory for real accounts", async () => {
+  const env = makeEnv();
+  const co = await signIn(env, DEMO_CO, "demo-pass-123");
+  const a = (await call(env, "GET", "/api/companies/co-contoso", { cookie: co })).data;
+  const inv = a.connectorInventory;
+  assert.deepEqual(inv.summary, { catalog: 53, deployed: 10, healthy: 6, degraded: 2, failing: 1, deploying: 1, available: 43 });
+  assert.equal(inv.asOf, "2026-12-03T00:00:00.000Z");
+  for (const d of inv.deployments) {
+    assert.deepEqual(d.steps.map((s) => s.key), ["credentials", "permissions", "reachable", "freshness", "match"], d.connectorId);
+    assert.equal(d.state === "healthy", d.steps.every((s) => s.status === "ok"), d.connectorId);
+  }
+  const gh = inv.deployments.find((d) => d.connectorId === "github");
+  assert.equal(gh.records, a.sbom.components.length);
+  const kf = inv.deployments.find((d) => d.connectorId === "keyfactor");
+  assert.equal(kf.state, "failing");
+  assert.equal(kf.steps[0].status, "fail");
+  assert.equal(kf.nextSync, null);
+  const pe = await signIn(env, DEMO_PE, "demo-pass-123");
+  const ws = (await call(env, "GET", "/api/workspace", { cookie: pe })).data;
+  assert.deepEqual(Object.keys(ws.connectorFleet).sort(), ["pc-001", "pc-002", "pc-003", "pc-004"]);
+  assert.equal(ws.connectorFleet["pc-003"].summary.failing, 1);
+  const { buildInventory } = await import("../../customer-agents/connectors/inventory.mjs");
+  assert.equal(buildInventory("someone-else", {}, "2026-12-03T00:00:00Z").summary.available, 53);
 });

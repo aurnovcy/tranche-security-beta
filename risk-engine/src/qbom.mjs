@@ -1,4 +1,4 @@
-// Tranche Security: Quantum. A Quantum Cryptographic Bill of Materials (QBOM) built from the SBOM and the TLS scan,
+// Quantum Readiness. A Quantum Cryptographic Bill of Materials (QBOM) built from the SBOM and the TLS scan,
 // and a Quantum Readiness Index (QRI) that is measured from it.
 //
 // The QBOM is a CycloneDX 1.6 document. The SBOM says which libraries a company ships. A catalog says which
@@ -257,7 +257,7 @@ export function qbomFromSbom(sbom, cbom, { name = "Company", now = new Date(), p
     metadata: {
       timestamp: now.toISOString(),
       component: { type: "application", name },
-      tools: { components: [{ type: "application", name: "Tranche Security: Quantum", version: "0.1" }] },
+      tools: { components: [{ type: "application", name: "Quantum Readiness", version: "0.1" }] },
       properties: [{ name: "tranche:planning-year", value: String(planningYear) }, { name: "tranche:method", value: "Libraries derived from the SBOM, protocols and certificates observed by TLS scan" }],
     },
     components,

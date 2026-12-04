@@ -43,7 +43,7 @@ async function boot(env, cookie) {
     return worker.fetch(new Request(ORIGIN + path, { method: init.method ?? "GET", headers, body: init.body }), env);
   };
   const base = join(ROOT, "platform", "public");
-  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "quantum.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
+  const files = [join(ROOT, "design", "ui.js"), join(ROOT, "company-dashboard", "resilience.js"), join(ROOT, "company-dashboard", "connectors.js"), join(ROOT, "company-dashboard", "quantum.js"), join(ROOT, "company-dashboard", "dossier.js"), join(base, "portfolio.js"), join(base, "app.js")];
   for (const f of files) await import(`${f}?run=${++counter}`);
   return { root, redirects };
 }
@@ -115,7 +115,7 @@ test("demo company: Contoso on its own, with the resilience tabs and the evidenc
     ["Third Party Risk", "Supplier resilience"],
     ["Quantum Safe", "Post-quantum readiness"],
     ["Compensating Controls", "Network exposure"],
-    ["Connectors", "Connect data sources"],
+    ["Connectors", "10 deployed of 53"],
   ];
   for (const [tab, expected] of tabs) {
     await byText(root, "button", tab).fire("click");
@@ -134,7 +134,7 @@ test("demo company: Contoso on its own, with the resilience tabs and the evidenc
   const controls = findAll(root, (n) => n.attrs?.id === "panel-controls")[0];
   for (const heading of ["Network perimeter", "Micro-segmentation by environment", "Isolation of recovery systems", "Legacy and end-of-support infrastructure"]) assert.match(textOf(controls), new RegExp(heading));
   const connectors = findAll(root, (n) => n.attrs?.id === "panel-connectors")[0];
-  assert.match(textOf(connectors), /53 connectors/);
+  assert.match(textOf(connectors), /10 deployed of 53/);
   for (const name of ["GitHub", "ServiceNow", "CrowdStrike", "Palo Alto Networks", "Cloudflare", "VMware vCenter", "Illumio", "Snyk", "Okta"]) assert.match(textOf(connectors), new RegExp(name));
 });
 
@@ -246,12 +246,14 @@ test("the standalone local dashboard still renders from data.js", async () => {
   delete globalThis.TRANCHE_DATA;
 });
 
-test("Tranche Security: Quantum is a separate tab for the company demo and the PE demo", async () => {
+test("Quantum Readiness is a separate tab for the company demo and the PE demo", async () => {
   const env = makeEnv();
   const co = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
   await until(() => textOf(co.root).includes("Contoso"));
-  const tab = byText(co.root, "button", "Tranche Security: Quantum");
-  assert.ok(tab, "the company view has the Quantum tab");
+  const tab = byText(co.root, "button", "Quantum Readiness");
+  assert.ok(tab, "the company view has the Quantum Readiness tab");
+  assert.ok(byText(co.root, "button", "Cyber Resiliency"), "the Dossier tab is now Cyber Resiliency");
+  assert.ok(!byText(co.root, "button", "Dossier"));
   await tab.fire("click");
   await until(() => textOf(co.root).includes("quantum readiness 25 of 100"));
   const t = textOf(co.root);
@@ -270,7 +272,7 @@ test("Tranche Security: Quantum is a separate tab for the company demo and the P
 
   const pe = await boot(env, await login(env, "demo-pe@demo.tranche.example", "demo-pass-123"));
   await until(() => textOf(pe.root).includes("Portfolio ledger"));
-  await byText(pe.root, "button", "Tranche Security: Quantum").fire("click");
+  await byText(pe.root, "button", "Quantum Readiness").fire("click");
   await until(() => textOf(pe.root).includes("quantum readiness 32 of 100"));
   const p = textOf(pe.root);
   assert.match(p, /Fund III \(demo\): quantum readiness 32 of 100, exposed against a target of 75/);
@@ -284,30 +286,60 @@ test("Tranche Security: Quantum is a separate tab for the company demo and the P
   assertClean(pe.root, "portco quantum");
 });
 
-test("choosing quantum on the home page opens the quantum-only experience", async () => {
-  const store = { "tranche-mode": "quantum" };
-  globalThis.sessionStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
-  try {
-    const env = makeEnv();
-    const co = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
-    await until(() => textOf(co.root).includes("quantum readiness 25 of 100"));
-    const t = textOf(co.root);
-    assert.match(t, /Demo · Quantum view/);
-    assert.match(t, /Contoso's quantum readiness is 25 against a target of 75/);
-    assert.ok(!t.includes("Resilience brief") && !t.includes("Dossier"), "the resilience views are not shown in quantum mode");
-    assert.ok(byText(co.root, "button", "Switch to cyber resilience view"));
-    assertClean(co.root, "quantum mode");
-    await byText(co.root, "button", "Switch to cyber resilience view").fire("click");
-    await until(() => textOf(co.root).includes("resilience 49 of 100"));
-    assert.equal(store["tranche-mode"], "resilience");
-    assert.ok(byText(co.root, "button", "Switch to quantum view"));
+test("quantum readiness is an internal tab with its own guide, and there is no view switch", async () => {
+  const env = makeEnv();
+  const co = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
+  await until(() => textOf(co.root).includes("resilience 49 of 100"));
+  assert.match(textOf(co.root), /Demo · Company view/);
+  assert.ok(!byText(co.root, "button", "Switch to quantum view"), "no view switch in the header");
+  await byText(co.root, "button", "Quantum Readiness").fire("click");
+  await until(() => textOf(co.root).includes("quantum readiness 25 of 100"));
+  assert.match(textOf(co.root), /Demo · Quantum view/);
+  assert.match(textOf(co.root), /Contoso's quantum readiness is 25 against a target of 75/);
+  assert.ok(byText(co.root, "button", "Cyber Resiliency"), "the other internal tab is still there");
+  await byText(co.root, "button", "Cyber Resiliency").fire("click");
+  await until(() => textOf(co.root).includes("resilience 49 of 100"));
+});
 
-    store["tranche-mode"] = "quantum";
-    const pe = await boot(env, await login(env, "demo-pe@demo.tranche.example", "demo-pass-123"));
-    await until(() => textOf(pe.root).includes("Fund III (demo): quantum readiness 32 of 100"));
-    assert.match(textOf(pe.root), /Fund III's quantum readiness is 32 against a target of 75/);
-    assert.ok(!textOf(pe.root).includes("Portfolio ledger"));
-  } finally {
-    delete globalThis.sessionStorage;
-  }
+test("connectors list deployed inventory with health steps, and the rest as deployable", async () => {
+  const env = makeEnv();
+  const co = await boot(env, await login(env, "info@contoso.com", "demo-pass-123"));
+  await until(() => textOf(co.root).includes("Contoso: resilience 49 of 100"));
+  await byText(co.root, "button", "Connectors").fire("click");
+  const panel = () => textOf(findAll(co.root, (n) => n.tag === "section" && n.attrs.role === "tabpanel" && !n.hidden)[0]);
+  const t = panel();
+  assert.match(t, /10 deployed of 53/);
+  assert.match(t, /Deployed · 10/);
+  assert.match(t, /Available to deploy · 43/);
+  assert.match(t, /Health steps · 5 of 5 passing/);
+  assert.match(t, /Credentials valid/);
+  assert.match(t, /Permissions read-only and scoped/);
+  assert.match(t, /The OAuth client secret was rejected/);
+  assert.match(t, /API key expires in 9 days/);
+  assert.match(t, /Deployment checklist/);
+  const disabled = findAll(co.root, (n) => n.tag === "button" && textOf(n) === "Run health check");
+  assert.ok(disabled.length === 10 && disabled.every((b) => b.attrs.disabled !== undefined), "actions are shown but disabled in the demo");
+  await byText(co.root, "button", "Needs attention").fire("click");
+  assert.doesNotMatch(panel(), /Available to deploy ·/);
+  assert.match(panel(), /Deployed · 4/);
+  await byText(co.root, "button", "Available to deploy").fire("click");
+  assert.doesNotMatch(panel(), /Health steps/);
+  assertClean(co.root, "connector inventory");
+
+  await byText(co.root, "button", "Quantum Readiness").fire("click");
+  await until(() => textOf(co.root).includes("quantum readiness 25 of 100"));
+  await byText(co.root, "button", "Quantum connectors").fire("click");
+  assert.match(panel(), /5 deployed of 24/);
+  assert.match(panel(), /Deployed · 5/);
+  assert.match(panel(), /Dependency-Track|Dependency Track/);
+
+  const pe = await boot(env, await login(env, "demo-pe@demo.tranche.example", "demo-pass-123"));
+  await until(() => textOf(pe.root).includes("Portfolio ledger"));
+  await byText(pe.root, "button", "Quantum Readiness").fire("click");
+  await until(() => textOf(pe.root).includes("quantum readiness 32 of 100"));
+  await byText(pe.root, "button", "Quantum connectors").fire("click");
+  assert.match(textOf(pe.root), /Connector fleet|Quantum connectors/);
+  assert.match(textOf(pe.root), /By connector/);
+  assert.match(textOf(pe.root), /By company/);
+  assertClean(pe.root, "connector fleet");
 });

@@ -13,3 +13,27 @@ export const TAB_NOTES = {
   controls: "Perimeter, segmentation, isolation of recovery systems and end-of-support platforms.",
   connectors: "Setup guides for the tools a company already runs.",
 };
+
+// The landing page's positioning line (the kicker above the headline). Hand-written on purpose: positioning is a
+// judgment for June and the team, not something to read out of the app's code. The headline is in the template.
+export const POSITIONING = "Cyber resilience for private equity portfolios";
+
+// Drift check (drift.mjs): every view the live site shows, and where the landing page covers it. A value is the id of
+// a section in landing.template.html, or "not marketed". A view with no entry here, or an entry for a view that no
+// longer exists, is named by the drift check, so nothing reaches the live site without a decision about the page.
+// Company dossier tabs are covered by TAB_NOTES above.
+export const COVERAGE = {
+  // Signed-in app views (design/names.js)
+  "view:start": "access",
+  "view:portfolio": "funds",
+  "view:fund": "funds",
+  "view:dossier": "companies",
+  "view:quantum": "quantum",
+  "view:add": "not marketed",
+  // Lewis's fund dashboard at /fund/ (pe-dashboard/src/App.tsx)
+  "fundview:overview": "funds",
+  "fundview:breach": "funds",
+  "fundview:deadlines": "funds",
+  "fundview:plan": "funds",
+  "fundview:ic": "funds",
+};

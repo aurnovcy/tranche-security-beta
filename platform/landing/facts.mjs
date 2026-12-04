@@ -1,14 +1,13 @@
 // Landing page facts, read from the product itself on every build.
 //
-// Nothing on the public landing page that describes the product is typed by hand: the positioning line, the pillar
-// names and questions, the tab names, the connector count and every number in the figures come from the files below.
-// When a teammate changes the product and pushes to main, Cloudflare runs build.mjs, which re-reads these sources
-// and regenerates the page. If a source changes shape so a fact can no longer be read, landingFacts() throws, the
-// build fails, and Cloudflare keeps the previous version live.
+// The pillar names and questions, the view and tab names, the connector count and every number in the figures come
+// from the files below. The positioning and the lines that sell each feature are hand-written in copy.mjs and the
+// template. When a teammate changes the product and pushes to main, Cloudflare runs build.mjs, which re-reads these
+// sources and regenerates the page. If a fact can no longer be read, landingFacts() throws and build.mjs ships the
+// last good page instead (landing/fallback.html), so a product deploy is never blocked by the landing page.
 //
-//   Positioning      platform/public/login.html (the sign-in page's h1)
 //   Pillars          risk-engine/src/resilience.mjs (names, order) and company-dashboard/resilience.js (questions)
-//   Tabs             platform/public/app.js (top-level views) and company-dashboard/dossier.js (company tabs)
+//   Views and tabs   design/names.js, which the app reads too
 //   Company figures  the engine run on the Contoso demo (risk-engine/demo-company/contoso)
 //   Fund figures     the engine run on the Fund III demo (risk-engine/fixtures)
 //   Connectors       customer-agents/connectors/registry.mjs
@@ -22,14 +21,14 @@ import { PILLARS, PILLAR_LABEL } from "../../risk-engine/src/resilience.mjs";
 import { CONNECTORS } from "../../customer-agents/connectors/registry.mjs";
 import { ONBOARDING } from "../../customer-agents/connectors/onboarding.mjs";
 import { DEMO_AS_OF, DEMO_ACCOUNTS } from "../worker/demo.mjs";
+import { POSITIONING } from "./copy.mjs";
+import "../../design/names.js";
 
 const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
 
 export function sources() {
   return {
-    loginHtml: read("platform", "public", "login.html"),
-    appJs: read("platform", "public", "app.js"),
-    dossierJs: read("company-dashboard", "dossier.js"),
+    names: globalThis.TrancheNames,
     resilienceJs: read("company-dashboard", "resilience.js"),
     contoso: loadCompany(join(DEMO_COMPANY_DIR, "contoso")),
     fund: readdirSync(FUND_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))
@@ -44,18 +43,6 @@ function need(value, what) {
     throw new Error(`Landing page: could not read ${what} from the product. The page was not regenerated.`);
   }
   return value;
-}
-
-const strip = (html) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-
-/** Pairs like ["brief", "Resilience brief"] from a JS array literal assigned to `name`. */
-function pairsAfter(src, marker, what) {
-  const at = src.indexOf(marker);
-  need(at >= 0 ? at : null, what);
-  const body = src.slice(at, src.indexOf("]];", at) + 2);
-  const pairs = [...body.matchAll(/\[\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\]/g)].map((m) => ({ id: m[1], label: m[2] }));
-  need(pairs.length || null, what);
-  return pairs;
 }
 
 function blurbs(resilienceJs) {
@@ -73,17 +60,15 @@ const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "e
 const word = (n) => WORDS[n] ?? String(n);
 
 export function landingFacts(src = sources(), now = new Date(DEMO_AS_OF)) {
-  // Positioning, from the sign-in page.
-  const h1 = need(strip((src.loginHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || ""), "the sign-in page headline");
+  const names = need(src.names, "design/names.js");
 
   // Pillars: names and order from the engine, the question each one answers from the product's own views.
   const blurb = blurbs(src.resilienceJs);
   const pillarNames = PILLARS.map((k) => ({ key: k, label: need(PILLAR_LABEL[k], `the label for ${k}`), question: need(blurb[k], `the question for ${k}`) }));
 
-  // Tabs, as the product names them.
-  const quantumView = (src.appJs.match(/const Q = \[\s*"quantum"\s*,\s*"([^"]+)"\s*\]/) || [])[1];
-  const companyTabs = pairsAfter(src.dossierJs, "const tabNames = [", "the company tabs");
-  const evidenceFrom = (src.dossierJs.match(/EVIDENCE_FROM = "([^"]+)"/) || [])[1];
+  // Views and tabs, as the product names them.
+  const companyTabs = need(names.companyTabs, "the company tabs").map(([id, label]) => ({ id, label }));
+  const evidenceFrom = names.evidenceFrom;
   const split = companyTabs.findIndex((t) => t.id === evidenceFrom);
   const resilienceTabs = split > 0 ? companyTabs.slice(0, split) : companyTabs;
   const evidenceTabs = split > 0 ? companyTabs.slice(split) : [];
@@ -109,11 +94,11 @@ export function landingFacts(src = sources(), now = new Date(DEMO_AS_OF)) {
 
   return {
     asOf: shortDate(now),
-    positioning: h1,
+    positioning: POSITIONING,
     pillars,
     pillarCount: pillars.length,
     pillarCountWord: word(pillars.length),
-    views: { quantum: need(quantumView, "the quantum view name") },
+    views: { quantum: need(names.views?.quantum, "the quantum view name"), fund: need(names.views?.fund, "the fund view name") },
     resilienceTabs,
     evidenceTabs,
     contoso: {

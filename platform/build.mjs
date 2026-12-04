@@ -1,13 +1,14 @@
 // Build step. Zero dependencies, Node 18+.
 //   1. Bundles the demo companies (from risk-engine/fixtures and risk-engine/demo-company) into worker/demo-data.generated.mjs
 //   2. Copies the web app files into dist/, which Cloudflare serves as static assets
-//   3. Regenerates the public landing page from the product (platform/landing), so it never drifts from the app
+//   3. Regenerates the public landing page from the product (platform/landing), so it never drifts from the app.
+//      If it cannot, it ships the last good page (platform/landing/fallback.html) and warns, and the deploy goes on.
 //   4. (Command line and dev server only) Builds Lewis's fund dashboard, pe-dashboard/, into dist/fund/. The Worker
 //      serves it at /fund/ to the PE demo account. It needs npm, so the tests skip it.
 //
 // Run:  node platform/build.mjs
 
-import { mkdirSync, rmSync, copyFileSync, writeFileSync, readdirSync } from "node:fs";
+import { mkdirSync, rmSync, copyFileSync, writeFileSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { existsSync } from "node:fs";
@@ -45,6 +46,7 @@ export function build() {
   const copies = [
     [join(ROOT, "design", "editorial.css"), "editorial.css"],
     [join(ROOT, "design", "ui.js"), "ui.js"],
+    [join(ROOT, "design", "names.js"), "names.js"],
     [join(ROOT, "company-dashboard", "resilience.js"), "resilience.js"],
     [join(ROOT, "company-dashboard", "posture.js"), "posture.js"],
     [join(ROOT, "company-dashboard", "quantum.js"), "quantum.js"],
@@ -53,15 +55,35 @@ export function build() {
   ];
   for (const f of readdirSync(join(PLATFORM, "public"))) copies.push([join(PLATFORM, "public", f), f]);
   for (const [from, name] of copies) copyFileSync(from, join(dist, name));
-  // Throws if the product no longer provides a fact the page uses, so the build fails and the last good page stays live.
   // The landing page reads the demo accounts, which import the file written above. A fresh checkout (as on
   // Cloudflare) does not have that file yet, so the page is rendered in a separate step, after it exists.
-  const renderer = pathToFileURL(join(PLATFORM, "landing", "render.mjs")).href;
-  const landing = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
-    `import { renderLanding } from ${JSON.stringify(renderer)}; const { html, warnings } = renderLanding(); process.stdout.write(JSON.stringify({ html, warnings }));`,
-  ], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] }));
+  // If the page cannot be generated (the product no longer provides a fact it uses), the build ships the last good
+  // page, platform/landing/fallback.html, and warns, so a product deploy is never blocked by the landing page.
+  const landing = renderLandingPage();
   writeFileSync(join(dist, "landing.html"), landing.html);
-  return { demoCompanies: companies.length, distFiles: [...copies.map(([, n]) => n), "landing.html"], landingWarnings: landing.warnings };
+  return { demoCompanies: companies.length, distFiles: [...copies.map(([, n]) => n), "landing.html"], landingWarnings: landing.warnings, landingFallback: landing.fallback };
+}
+
+function renderLandingPage() {
+  const landing = (name) => pathToFileURL(join(PLATFORM, "landing", name)).href;
+  try {
+    const out = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+      `import { renderLanding } from ${JSON.stringify(landing("render.mjs"))};
+       import { driftReport } from ${JSON.stringify(landing("drift.mjs"))};
+       const { html, warnings } = renderLanding();
+       try { warnings.push(...driftReport().problems.map((p) => "Drift: " + p)); } catch (e) { warnings.push("Drift check could not run: " + e.message); }
+       process.stdout.write(JSON.stringify({ html, warnings }));`,
+    ], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }));
+    return { ...out, fallback: false };
+  } catch (err) {
+    const lines = String(err.stderr || err.message || err).split("\n");
+    const why = (lines.find((l) => /^\w*Error\b/.test(l.trim())) || lines.find((l) => l.trim()) || "unknown error").trim();
+    return {
+      html: readFileSync(join(PLATFORM, "landing", "fallback.html"), "utf8"),
+      warnings: [`The landing page could not be regenerated (${why}). Shipped the last good page, platform/landing/fallback.html. Fix the landing page, then refresh the fallback with: node platform/landing/render.mjs --snapshot`],
+      fallback: true,
+    };
+  }
 }
 
 // Builds pe-dashboard (Vite + React) into dist/fund/ with /fund/ as its base path. Its data is the committed

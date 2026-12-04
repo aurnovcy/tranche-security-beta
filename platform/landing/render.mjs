@@ -4,7 +4,8 @@
 //                {{{pillarChart}}}     a block of markup built below from the facts
 // Any placeholder that does not resolve stops the build, so a stale or broken page never ships.
 //
-// Run on its own:  node platform/landing/render.mjs        (prints the facts and writes platform/dist/landing.html)
+// Run on its own:  node platform/landing/render.mjs             (prints the facts and writes platform/dist/landing.html)
+//                  node platform/landing/render.mjs --snapshot  (refreshes landing/fallback.html, the last good page)
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -69,11 +70,19 @@ export function renderLanding({ facts = landingFacts(), template = readFileSync(
   return { html, facts, warnings };
 }
 
+export const FALLBACK = join(HERE, "fallback.html");
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { html, facts, warnings } = renderLanding();
-  const dist = join(HERE, "..", "dist");
-  mkdirSync(dist, { recursive: true });
-  writeFileSync(join(dist, "landing.html"), html);
-  console.log(JSON.stringify(facts, null, 2));
+  if (process.argv.includes("--snapshot")) {
+    // Refresh the page the build ships if the landing page ever cannot be regenerated.
+    writeFileSync(FALLBACK, html);
+    console.log(`Wrote ${FALLBACK}`);
+  } else {
+    const dist = join(HERE, "..", "dist");
+    mkdirSync(dist, { recursive: true });
+    writeFileSync(join(dist, "landing.html"), html);
+    console.log(JSON.stringify(facts, null, 2));
+  }
   for (const m of warnings) console.warn(`Warning: ${m}`);
 }

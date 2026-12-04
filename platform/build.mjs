@@ -7,9 +7,9 @@
 
 import { mkdirSync, rmSync, copyFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { ROOT, loadCompany } from "../risk-engine/src/assess.mjs";
-import { renderLanding } from "./landing/render.mjs";
+import { execFileSync } from "node:child_process";
 
 const PLATFORM = resolve(dirname(fileURLToPath(import.meta.url)));
 
@@ -51,7 +51,12 @@ export function build() {
   for (const f of readdirSync(join(PLATFORM, "public"))) copies.push([join(PLATFORM, "public", f), f]);
   for (const [from, name] of copies) copyFileSync(from, join(dist, name));
   // Throws if the product no longer provides a fact the page uses, so the build fails and the last good page stays live.
-  const landing = renderLanding();
+  // The landing page reads the demo accounts, which import the file written above. A fresh checkout (as on
+  // Cloudflare) does not have that file yet, so the page is rendered in a separate step, after it exists.
+  const renderer = pathToFileURL(join(PLATFORM, "landing", "render.mjs")).href;
+  const landing = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+    `import { renderLanding } from ${JSON.stringify(renderer)}; const { html, warnings } = renderLanding(); process.stdout.write(JSON.stringify({ html, warnings }));`,
+  ], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] }));
   writeFileSync(join(dist, "landing.html"), landing.html);
   return { demoCompanies: companies.length, distFiles: [...copies.map(([, n]) => n), "landing.html"], landingWarnings: landing.warnings };
 }

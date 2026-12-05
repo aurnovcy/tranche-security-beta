@@ -1,0 +1,86 @@
+{
+ "about": "Deterministic checks the re-test replays after every merge. 'regression' checks hold what buyers rely on and must always pass. Each fix PR from a buyer-simulation run adds its own 'fix' checks and an entry in 'fixes' with status 'shipped'; once merged, a failing fix check turns the run red. A fix listed as 'proposed' only shows as pending.",
+ "checks": [
+  {
+   "id": "reg-company-brief",
+   "kind": "regression",
+   "what": "Company demo still states the score, its weakest pillar and the formula",
+   "steps": [
+    [
+     "login",
+     "company"
+    ]
+   ],
+   "expect": [
+    "49",
+    "Recoverability",
+    "Resilience = 100"
+   ]
+  },
+  {
+   "id": "reg-company-plan",
+   "kind": "regression",
+   "what": "Plan and targets still ranks the restore test first",
+   "steps": [
+    [
+     "login",
+     "company"
+    ],
+    [
+     "click",
+     "Plan and targets"
+    ]
+   ],
+   "expect": [
+    "restore test",
+    "+9"
+   ]
+  },
+  {
+   "id": "reg-fund-overview",
+   "kind": "regression",
+   "what": "Fund view still names Harbor and the fund headline",
+   "steps": [
+    [
+     "fund"
+    ]
+   ],
+   "expect": [
+    "Harbor Financial Services",
+    "1 of 4 portcos meets the resilience target of 70"
+   ]
+  },
+  {
+   "id": "reg-fund-deadlines",
+   "kind": "regression",
+   "what": "Fund deadlines still show the Windows Server 2016 cliff",
+   "steps": [
+    [
+     "fund",
+     "deadlines"
+    ]
+   ],
+   "expect": [
+    "Windows Server 2016",
+    "Jan 12, 2027",
+    "46 systems"
+   ]
+  },
+  {
+   "id": "reg-fund-ic",
+   "kind": "regression",
+   "what": "IC one-pager still prints",
+   "steps": [
+    [
+     "fund",
+     "ic"
+    ]
+   ],
+   "expect": [
+    "Print / save as PDF",
+    "Decisions for the committee"
+   ]
+  }
+ ],
+ "fixes": {}
+}

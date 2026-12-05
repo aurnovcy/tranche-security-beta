@@ -1,215 +1,245 @@
 <!DOCTYPE html>
 <!-- Template for the public landing page. platform/landing/render.mjs fills it from the product on every build.
      Double braces hold a fact read from the product (see facts.mjs); triple braces hold a block built from those facts.
-     Edit the prose freely; do not type product numbers or tab names here, or they will drift. -->
+     Edit the copy freely; do not type product numbers or tab names here, or they will drift.
+     Screenshots (platform/public/shot-*.jpg) are taken from the demo with platform/landing/screens.mjs. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Tranche Security measures how fast each company in a private equity portfolio absorbs, contains and recovers from a bad day, and shows the moves that lift the score.">
+<meta name="description" content="Tranche Security shows how fast each company in a private equity portfolio would recover from a cyberattack, and which fixes raise its resilience most for the effort.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Tranche Security · {{positioning}}</title>
-<link rel="stylesheet" href="/editorial.css">
 <link rel="stylesheet" href="/landing.css">
 </head>
 <body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="22" height="22">Tranche Security</a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="#product">Product</a>
+      <a href="#funds">For funds</a>
+      <a href="#companies">For companies</a>
+      <a href="/login">Sign in</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="#access">Request access</a>
+  </div>
+</header>
+
 <main>
-  <header class="masthead">
-    <div class="site-head">
-      <a class="brand kicker" href="/"><img class="logo-mark" src="/favicon.svg" alt="">Tranche Security</a>
-      <nav class="site-nav" aria-label="Site">
-        <a href="#how">How it works</a>
-        <a href="#funds">For funds</a>
-        <a href="#companies">For companies</a>
-        <a href="#quantum">Quantum</a>
-        <a href="/login">Sign in</a>
-      </nav>
-    </div>
-  </header>
-
-  <section class="hero editorial-grid" aria-labelledby="hero-title">
-    <div class="lead">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-copy">
       <p class="kicker">{{positioning}}</p>
-      <h1 id="hero-title" class="display">Cyber resilience, measured in time.</h1>
-      <p class="standfirst lede">Tranche scores how fast each company you own absorbs, contains and recovers from a bad day, then shows the moves that lift the score, company by company and across the fund.</p>
-      <div class="cta-row">
+      <h1 id="hero-title">Cyber resilience for every company in your fund.</h1>
+      <p class="lede">Tranche shows how fast each portfolio company would recover from an attack, and which fixes raise its score most for the effort.</p>
+      <div class="cta">
         <a class="btn btn-primary" href="#access">Request access</a>
-        <a class="linkbtn arrow" href="/login">Explore the demo</a>
+        <a class="btn btn-ghost" href="/login">Explore the demo</a>
       </div>
-      <p class="small muted">The demo is read-only and uses invented companies.</p>
+      <p class="note">The demo is read-only and uses invented companies.</p>
     </div>
-
-    <figure class="briefing fig" aria-labelledby="fig1-title">
-      <p class="kicker neutral">Figure 1</p>
-      <p id="fig1-title" class="headline">{{contoso.name}} scores {{contoso.score}} against a target of {{contoso.target}}, and {{contoso.weakestLower}} is the weakest pillar</p>
-      <p class="small muted">Resilience pillars for {{contoso.name}}, a fictional company. Each pillar is measured in time.</p>
-      <ol class="ranked">
-        {{{pillarChart}}}
-      </ol>
-      <p class="legend"><span><i class="key-target"></i>Target, {{contoso.target}}</span><span><i class="key-flag"></i>Weakest pillar</span></p>
-      <p class="small">The top {{contoso.movesWord}} moves in the plan lift {{contoso.name}} from {{contoso.score}} to {{contoso.projected}}.</p>
-      <figcaption class="source">Source: Tranche demo, {{contoso.name}} (fictional), scored as of {{asOf}}.</figcaption>
-    </figure>
-  </section>
-
-  <section class="section" id="why" aria-labelledby="why-title">
-    <p class="kicker">Why now</p>
-    <h2 id="why-title" class="headline big">Long holds, aging systems and two deadlines</h2>
-    <div class="three">
-      <article>
-        <p class="headline">Holds are running long</p>
-        <p>Software companies are staying in portfolios longer than funds planned. The question for an owner is no longer whether a company will have a bad day, but how fast it gets back up.</p>
-      </article>
-      <article>
-        <p class="headline">Support is running out</p>
-        <p>{{fund.legacy.label}} leaves extended support on {{fund.legacy.date}}. After that, every server still running it is a cost the next buyer will price.</p>
-      </article>
-      <article>
-        <p class="headline">Today's encryption has an end date</p>
-        <p>NIST's transition plan sets dates to retire the public-key algorithms most companies rely on. Data recorded today can be decrypted later, so the clock has already started.</p>
-      </article>
+    <div class="wrap">
+      <figure class="frame frame-hero">
+        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="/shot-fund-overview.jpg" alt="The fund view in Tranche: every company's resilience score side by side, with the fund average." loading="eager">
+        <figcaption class="chip">{{fund.name}} average {{fund.average}}, from {{fund.lowest.score}} to {{fund.highest.score}}</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-title">
-    <p class="kicker">How it works</p>
-    <h2 id="how-title" class="headline big">One score, {{pillarCountWord}} pillars, each measured in time</h2>
-    <ol class="steps-ed">
-      {{{pillarSteps}}}
-    </ol>
-    <p class="small muted after-steps">Every move in the plan shows the exact score gain, the effort and an owner, so the first item on the list is the cheapest resilience to buy.</p>
-  </section>
-
-  <section class="section editorial-grid" id="funds" aria-labelledby="funds-title">
-    <div class="lead">
-      <p class="kicker">For funds</p>
-      <h2 id="funds-title" class="headline big">See the risk that only shows up across companies</h2>
-      <p>A security tool sees one company. The fund view shows where your holdings share the same exposure, so one program or one supplier conversation covers several companies at once.</p>
-      <ul class="bulletins">
-        <li><strong>Fund plan.</strong> Every move at every company, ranked by resilience gained per unit of effort, with the moves that repeat across companies grouped into fund programs.</li>
-        <li><strong>IC one-pager.</strong> The fund's resilience on one printed page for the investment committee.</li>
-        <li><strong>Deadlines.</strong> Every platform, certificate and package with an end date, across the fund on one calendar, so a deadline shared by several companies becomes one program.</li>
-        <li><strong>Resilience by company.</strong> Every company side by side on the {{pillarCountWord}} pillars, with the ones that look safe on a risk score but fall short on resilience called out, and a click through to each dossier.</li>
-        <li><strong>Supplier concentration.</strong> Which suppliers sit under several companies, and a breach scenario that shows what a compromise at one of them would reach.</li>
-        <li><strong>Quantum readiness across the fund.</strong> Which companies are furthest from post-quantum encryption, and which fixes they share.</li>
-      </ul>
-      <p class="small muted">Useful in diligence on a target, in the 100-day plan, through the hold and in the exit story.</p>
-    </div>
-    <figure class="briefing fig" aria-labelledby="fig2-title">
-      <p class="kicker neutral">Figure 2</p>
-      <p id="fig2-title" class="headline">What {{fund.name}}'s average hides</p>
-      <div class="figures stack-figures">
-        <div class="figure"><div class="label">Fund average resilience</div><div class="value">{{fund.average}}</div><div class="small muted">The simple mean of {{fund.companiesWord}} companies. {{fund.lowest.name}} scores {{fund.lowest.score}} and {{fund.highest.name}} scores {{fund.highest.score}}.</div></div>
-        <div class="figure"><div class="label">Companies on one supplier</div><div class="value">{{fund.supplier.companies}} of {{fund.companies}}</div><div class="small muted">{{fund.supplier.vendor}} supplies {{fund.supplier.share}}% of the fund.</div></div>
-        <div class="figure"><div class="label">Servers leaving support</div><div class="value">{{fund.legacy.systems}}</div><div class="small muted">{{fund.legacy.label}} at {{fund.legacy.companies}} companies on {{fund.legacy.date}}, so one migration program covers all of them.</div></div>
+  <section class="outcomes" id="outcomes" aria-labelledby="outcomes-title">
+    <div class="wrap">
+      <h2 id="outcomes-title" class="section-title">What a fund gets</h2>
+      <div class="grid-3">
+        <article class="card">
+          <span class="card-n">01</span>
+          <h3>See every company's resilience</h3>
+          <p>One score per company on {{pillarCountWord}} pillars, each measured in time, side by side.</p>
+        </article>
+        <article class="card">
+          <span class="card-n">02</span>
+          <h3>Know which fix moves the score most</h3>
+          <p>Every move ranked by the score it adds for the effort, with an owner.</p>
+        </article>
+        <article class="card">
+          <span class="card-n">03</span>
+          <h3>Get ready for the quantum deadline</h3>
+          <p>Which encryption has to change at each company, and in what order.</p>
+        </article>
       </div>
-      <figcaption class="source">Source: Tranche demo, {{fund.name}}, {{fund.companiesWord}} fictional companies, as of {{asOf}}.</figcaption>
-    </figure>
+    </div>
   </section>
 
-  <section class="section editorial-grid" id="companies" aria-labelledby="companies-title">
-    <div class="lead">
-      <p class="kicker">For companies</p>
-      <h2 id="companies-title" class="headline big">A plan your engineering team can act on</h2>
-      <p>The company view gives the CTO a short list of moves instead of a thousand findings, each with the score it adds.</p>
-      <ul class="bulletins">
-        {{{resilienceTabs}}}
-      </ul>
-      <p class="small muted">One level down sits the evidence: {{{evidenceTabs}}}. The connector guides cover {{connectors.total}} tools a company may already run.</p>
-    </div>
-    <aside class="briefing">
-      <div class="callout">
-        <p class="headline">What Tranche needs, and what it does not</p>
-        <ul>
-          <li>Read-only access to {{setup.cloud}}, with {{setup.context}} for business context.</li>
-          <li>An agent that runs on your own machine, so cloud credentials never leave it. The workspace receives only certificate and TLS facts, over a sync token you can revoke.</li>
-          <li>Or a lockfile or SBOM and a TLS scan, uploaded by hand. Never your source code.</li>
-        </ul>
+  <div class="product" id="product">
+    <section class="feature" id="fund-plan" aria-labelledby="fund-plan-title">
+      <div class="wrap feature-in">
+        <div class="feature-copy">
+          <p class="eyebrow">Fund plan</p>
+          <h2 id="fund-plan-title">Spend the next dollar where it buys the most resilience.</h2>
+          <p>Every move at every company, ranked by score per effort, with shared moves grouped into fund programs.</p>
+        </div>
+        <figure class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="/shot-fund-plan.jpg" alt="The fund plan: moves across the fund's companies, ranked by resilience gained per unit of effort." loading="lazy">
+          <figcaption class="chip">Top {{contoso.movesWord}} moves lift {{contoso.name}} from {{contoso.score}} to {{contoso.projected}}</figcaption>
+        </figure>
       </div>
-      <p class="small muted">Passwords are hashed, sessions are signed and expire after eight hours, and one customer can never read another's companies.</p>
-    </aside>
-  </section>
+    </section>
 
-  <section class="section editorial-grid" id="quantum" aria-labelledby="quantum-title">
-    <div class="lead">
-      <p class="kicker">{{views.quantum}}</p>
-      <h2 id="quantum-title" class="headline big">Quantum readiness, as a number you can count</h2>
-      <p>A tab in both the company and the fund view. It turns each company's SBOM into a Quantum CBOM, scores readiness from counted ratios, and sets the order to migrate in.</p>
-      <ul class="bulletins">
-        <li><strong>Readiness index.</strong> Counted ratios, from key exchange and harvest-now exposure to crypto-agility and inventory completeness.</li>
-        <li><strong>Quantum CBOM.</strong> Crypto libraries, algorithms, certificates and protocols derived from the SBOM, downloadable as CycloneDX.</li>
-        <li><strong>Migration guidance.</strong> Waves in order, each with the points it adds.</li>
-      </ul>
-      <p class="small muted">Across {{fund.name}}, the index is {{fund.quantum.score}}, and {{fund.quantum.below}} of {{fund.companies}} companies are below target.</p>
-    </div>
-    <figure class="briefing fig" aria-labelledby="fig3-title">
-      <p class="kicker neutral">Figure 3</p>
-      <p id="fig3-title" class="headline">{{contoso.name}}'s quantum readiness is {{contoso.quantum.score}} against a target of {{contoso.quantum.target}}</p>
-      <p class="small muted">The index after each migration step lands.</p>
-      <ol class="ranked">
-        {{{quantumChart}}}
-      </ol>
-      <p class="small">{{contoso.quantum.hndl}} of {{contoso.name}}'s {{contoso.quantum.endpoints}} endpoints carry data that must stay confidential past {{contoso.quantum.planningYear}}.</p>
-      <figcaption class="source">Source: Tranche demo, {{contoso.name}} (fictional), as of {{asOf}}.</figcaption>
-    </figure>
-  </section>
+    <section class="feature feature-flip" id="deadlines" aria-labelledby="deadlines-title">
+      <div class="wrap feature-in">
+        <div class="feature-copy">
+          <p class="eyebrow">Deadlines</p>
+          <h2 id="deadlines-title">Every end-of-support date in the fund, on one calendar.</h2>
+          <p>A deadline shared by several companies becomes one program instead of several surprises.</p>
+        </div>
+        <figure class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="/shot-fund-deadlines.jpg" alt="Fund deadlines: platforms, certificates and packages with an end date, across the fund." loading="lazy">
+          <figcaption class="chip">{{fund.legacy.label}} at {{fund.legacy.companies}} companies, {{fund.legacy.date}}</figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <section class="section" id="access" aria-labelledby="access-title">
-    <div class="editorial-grid">
-      <div class="lead">
-        <p class="kicker">Request access</p>
-        <h2 id="access-title" class="headline big">Open a workspace for your fund or your company</h2>
-        <p class="standfirst">Workspaces are opened by invitation during the beta. Tell us who you are and where you would use it, and we will send an invite code.</p>
-        <form id="access-form" class="access-form" novalidate>
-          <div class="radio-row" role="radiogroup" aria-label="Workspace for">
-            <label><input type="radio" name="kind" value="pe" checked> A private equity firm</label>
-            <label><input type="radio" name="kind" value="company"> A company</label>
+    <section class="feature" id="ic-page" aria-labelledby="ic-title">
+      <div class="wrap feature-in">
+        <div class="feature-copy">
+          <p class="eyebrow">IC one-pager</p>
+          <h2 id="ic-title">The fund's resilience on one page for the investment committee.</h2>
+          <p>Scores, gaps to target and the plan, ready to print.</p>
+        </div>
+        <figure class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img src="/shot-fund-ic.jpg" alt="The IC one-pager: the fund's resilience summarized on one printable page." loading="lazy">
+          <figcaption class="chip">{{fund.supplier.companies}} of {{fund.companies}} companies rely on {{fund.supplier.vendor}}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="feature feature-flip" id="company-view" aria-labelledby="company-title">
+      <div class="wrap feature-in">
+        <div class="feature-copy">
+          <p class="eyebrow">Company view</p>
+          <h2 id="company-title">A short plan the CTO can act on.</h2>
+          <p>A few moves instead of a thousand findings, each with the score it adds.</p>
+        </div>
+        <figure class="frame frame-panel">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <!-- Drawn from the engine's live result for the Contoso demo, so it changes when the product does. -->
+          <div class="panel-app">
+            <p class="panel-app-kicker">{{contoso.name}} · Resilience brief</p>
+            <p class="panel-app-score"><strong>{{contoso.score}}</strong><span>target {{contoso.target}}</span></p>
+            <ul class="pillar-bars">
+              {{{pillarChart}}}
+            </ul>
+            <p class="panel-app-foot">{{contoso.weakest}} caps the score. The top {{contoso.movesWord}} moves lift it to {{contoso.projected}}.</p>
           </div>
-          <label class="field"><span>Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
-          <label class="field"><span>Work email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
-          <label class="field"><span id="org-label">Firm name</span><input type="text" name="org" autocomplete="organization" maxlength="120" required></label>
-          <label class="field"><span>Role</span>
-            <select name="role" required>
-              <option value="">Choose one</option>
-              <option value="portops">Operating partner or portfolio operations</option>
-              <option value="deal">Deal team</option>
-              <option value="cto">CTO or engineering lead</option>
-              <option value="security">Security or IT</option>
-              <option value="other">Other</option>
-            </select>
-          </label>
-          <label class="field"><span>Where would you use it first?</span>
-            <select name="situation" required>
-              <option value="">Choose one</option>
-              <option value="diligence">Diligence on a target</option>
-              <option value="hold">A company we already own</option>
-              <option value="exit">Preparing a company for exit</option>
-              <option value="exploring">Just exploring</option>
-            </select>
-          </label>
-          <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-          <button class="btn btn-primary" type="submit">Request access</button>
-          <p class="form-error" id="access-error" role="alert"></p>
-          <p class="form-ok" id="access-ok" role="status" hidden></p>
-        </form>
+          <figcaption class="sr-only">{{contoso.name}} scores {{contoso.score}} against a target of {{contoso.target}}</figcaption>
+        </figure>
       </div>
-      <aside class="briefing">
-        <p class="kicker neutral">Not ready to share anything?</p>
-        <p class="headline">Explore the demo first</p>
-        <p class="small muted">Two read-only accounts show the product with invented data: {{contoso.name}}, a single company, and {{fund.name}}, a {{fund.companiesWord}}-company fund. The sign-in page lists both, with their passwords.</p>
-        <p><a class="linkbtn arrow" href="/login">Explore the demo</a></p>
-      </aside>
+    </section>
+  </div>
+
+  <section class="readers" id="readers" aria-labelledby="readers-title">
+    <div class="wrap">
+      <h2 id="readers-title" class="section-title">Built for both sides of the deal</h2>
+      <div class="grid-2">
+        <section class="panel" id="funds" aria-labelledby="funds-title">
+          <p class="eyebrow">For funds</p>
+          <h3 id="funds-title">Operating partners and deal teams</h3>
+          <ul class="list">
+            <li><strong>Fund plan</strong><span>Moves across the fund, ranked by score per effort.</span></li>
+            <li><strong>IC one-pager</strong><span>The fund's resilience on one printed page.</span></li>
+            <li><strong>Deadlines</strong><span>Every end-of-support date across the fund.</span></li>
+            <li><strong>Resilience by company</strong><span>Every company side by side on the {{pillarCountWord}} pillars.</span></li>
+            <li><strong>Supplier concentration</strong><span>Which suppliers sit under several companies.</span></li>
+            <li><strong>{{views.quantum}}</strong><span>Who is furthest from post-quantum encryption.</span></li>
+          </ul>
+          <p class="panel-foot">For diligence, the 100-day plan, the hold and the exit.</p>
+        </section>
+        <section class="panel" id="companies" aria-labelledby="companies-title">
+          <p class="eyebrow">For companies</p>
+          <h3 id="companies-title">CTOs and security leads</h3>
+          <ul class="list">
+            {{{resilienceTabs}}}
+          </ul>
+          <p class="panel-foot">Plus the evidence: {{{evidenceTabs}}}, with setup guides for {{connectors.total}} tools.</p>
+        </section>
+      </div>
     </div>
   </section>
 
-  <footer class="site-foot">
-    <p class="small muted">Tranche Security (beta). A prototype built for Launching Technology Ventures at Harvard Business School. All demo data is invented.</p>
-    <p class="small"><a href="/login">Sign in</a></p>
-  </footer>
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title" class="section-title">How it works</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><strong>Connect</strong><span>Read-only cloud, or an SBOM</span></li>
+        <li><span class="step-n">2</span><strong>Score</strong><span>{{pillarCountWord}} pillars, each in time</span></li>
+        <li><span class="step-n">3</span><strong>Rank</strong><span>Fixes by score per effort</span></li>
+        <li><span class="step-n">4</span><strong>Report</strong><span>Fund plan and IC page</span></li>
+      </ol>
+      <p class="how-note">Read-only access to {{setup.cloud}}, with {{setup.context}} for business context. Never your source code.</p>
+    </div>
+  </section>
+
+  <section class="access" id="access" aria-labelledby="access-title">
+    <div class="wrap access-in">
+      <div class="access-copy">
+        <p class="eyebrow">Request access</p>
+        <h2 id="access-title">Open a workspace for your fund or your company.</h2>
+        <p>Workspaces open by invitation during the beta. Tell us who you are and we will send an invite code.</p>
+        <div class="demo-card">
+          <p class="demo-title">Not ready to share anything?</p>
+          <p>Two read-only demo accounts use invented data: {{contoso.name}}, one company, and {{fund.name}}, a {{fund.companiesWord}}-company fund.</p>
+          <a class="link-arrow" href="/login">Explore the demo</a>
+        </div>
+      </div>
+      <form id="access-form" class="form-card" novalidate>
+        <div class="seg" role="radiogroup" aria-label="Workspace for">
+          <label><input type="radio" name="kind" value="pe" checked><span>Private equity firm</span></label>
+          <label><input type="radio" name="kind" value="company"><span>Company</span></label>
+        </div>
+        <label class="field"><span>Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+        <label class="field"><span>Work email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+        <label class="field"><span id="org-label">Firm name</span><input type="text" name="org" autocomplete="organization" maxlength="120" required></label>
+        <label class="field"><span>Role</span>
+          <select name="role" required>
+            <option value="">Choose one</option>
+            <option value="portops">Operating partner or portfolio ops</option>
+            <option value="deal">Deal team</option>
+            <option value="cto">CTO or engineering lead</option>
+            <option value="security">Security or IT</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label class="field"><span>Where would you use it first?</span>
+          <select name="situation" required>
+            <option value="">Choose one</option>
+            <option value="diligence">Diligence on a target</option>
+            <option value="hold">A company we already own</option>
+            <option value="exit">Preparing a company for exit</option>
+            <option value="exploring">Just exploring</option>
+          </select>
+        </label>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="btn btn-primary btn-block" type="submit">Request access</button>
+        <p class="form-error" id="access-error" role="alert"></p>
+        <p class="form-ok" id="access-ok" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
 </main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="18" height="18">Tranche Security</a>
+    <p>Beta. A prototype built for Launching Technology Ventures at Harvard Business School. All demo data is invented.</p>
+    <a href="/login">Sign in</a>
+  </div>
+</footer>
 <script src="/landing.js"></script>
 </body>
 </html>

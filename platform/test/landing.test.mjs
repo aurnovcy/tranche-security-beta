@@ -31,8 +31,10 @@ test("every placeholder resolves, and the figures are the engine's own numbers",
   assert.match(t, new RegExp(`Contoso scores ${r.score} against a target of ${r.target}`));
   assert.match(t, new RegExp(`from ${r.score} to ${r.plan.projected}`));
   for (const k of Object.keys(r.pillars)) assert.match(html, new RegExp(`bar-value">${r.pillars[k].score}<`));
+  assert.match(t, new RegExp(`One score per company on ${["zero", "one", "two", "three", "four", "five", "six"][Object.keys(r.pillars).length]} pillars`));
   const fund = src.fund.map((x) => assess({ ...x, now: NOW }).resilience.score);
-  assert.match(html, new RegExp(`value">${Math.round(fund.reduce((a, b) => a + b, 0) / fund.length)}<`));
+  const avg = Math.round(fund.reduce((a, b) => a + b, 0) / fund.length);
+  assert.match(t, new RegExp(`Fund III average ${avg}, from ${Math.min(...fund)} to ${Math.max(...fund)}`));
 });
 
 test("a product change reaches the page with no edit to the page", () => {
@@ -62,9 +64,9 @@ test("renamed, removed and new tabs follow the product, and a new tab asks for i
     n.companyTabs.splice(n.companyTabs.findIndex(([id]) => id === "plan") + 1, 0, ["tabletop", "Tabletop exercise"]);
   });
   const { html, warnings } = page(src);
-  assert.match(html, /<strong>Support runway\.<\/strong>/);
-  assert.doesNotMatch(html, /<strong>Services\.<\/strong>/);
-  assert.match(html, /<strong>Tabletop exercise\.<\/strong><\/li>/);
+  assert.match(html, /<strong>Support runway<\/strong>/);
+  assert.doesNotMatch(html, /<strong>Services<\/strong>/);
+  assert.match(html, /<strong>Tabletop exercise<\/strong><\/li>/);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /Tabletop exercise/);
 });
@@ -78,7 +80,7 @@ test("the setup sources follow the product's onboarding list", () => {
 
 test("when the product stops providing a fact, the page is not regenerated", () => {
   assert.throws(() => page(withNames((n) => { delete n.companyTabs; })), /could not read the company tabs/);
-  const bad = readFileSync(TEMPLATE, "utf8").replace("{{asOf}}", "{{contoso.retiredField}}");
+  const bad = readFileSync(TEMPLATE, "utf8").replace("{{contoso.score}}", "{{contoso.retiredField}}");
   assert.throws(() => renderLanding({ template: bad }), /no longer provides: contoso.retiredField/);
 });
 
@@ -91,11 +93,18 @@ test("links go only to the sign-in page or to sections that exist", () => {
   }
 });
 
-test("the fund section leads with the fund views that are live at /fund/", () => {
-  const t = text(page().html);
-  const at = (s) => t.indexOf(s);
-  for (const s of ["Fund plan.", "IC one-pager.", "Deadlines.", "Resilience by company."]) assert.ok(at(s) > 0, s);
-  assert.ok(at("Fund plan.") < at("Resilience by company.") && at("IC one-pager.") < at("Supplier concentration."));
+test("the page is a product page: the fund views that are live at /fund/ each get a screen, in order", () => {
+  const { html } = page();
+  const at = (s) => html.indexOf(s);
+  const order = ['id="top"', 'id="outcomes"', 'id="fund-plan"', 'id="deadlines"', 'id="ic-page"', 'id="company-view"', 'id="funds"', 'id="companies"', 'id="how"', 'id="access"'];
+  for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
+  for (const shot of ["fund-overview", "fund-plan", "fund-deadlines", "fund-ic"]) {
+    assert.match(html, new RegExp(`<img src="/shot-${shot}\\.jpg" alt="[^"]+"`));
+    assert.ok(existsSync(new URL(`../public/shot-${shot}.jpg`, import.meta.url).pathname), `platform/public/shot-${shot}.jpg`);
+  }
+  // No essay elements: no numbered figures, captions with sources, or long paragraphs.
+  assert.doesNotMatch(html, /Figure \d|class="source"/);
+  for (const [, p] of html.matchAll(/<p[^>]*>([^<]*)<\/p>/g)) assert.ok(p.split(/\s+/).length <= 40, p);
 });
 
 test("drift check: everything the live site shows has a landing page decision", () => {

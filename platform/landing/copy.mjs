@@ -1,13 +1,14 @@
-// The human-written lines the landing page puts next to each product tab. Tab names themselves come from the product
+// The human-written lines the landing page puts next to each product tab (one short line each, for the For companies
+// panel; evidence tabs are listed by name only). Tab names themselves come from the product
 // (see facts.mjs), so a renamed tab shows its new name and a removed tab drops off the page by itself.
 // A new tab with no line here still appears, by name only, and the build prints a reminder to write its line.
 
 export const TAB_NOTES = {
-  brief: "The score against a target, pillar by pillar, and what caps it.",
-  services: "Each service's outage tolerance, next to the restore tests that show whether it can be met.",
-  runway: "Which systems already run without security updates, which lose them next, and the ways to buy time.",
-  drill: "Pick an entry point and see which crown-jewel workloads an intruder could reach.",
-  plan: "Every move with its exact score gain, its effort and an owner.",
+  brief: "The score against its target, and what caps it.",
+  services: "Each service's outage tolerance, tested by restores.",
+  runway: "Which systems lose security updates, and when.",
+  drill: "What an intruder could reach from an entry point.",
+  plan: "Every move with its score gain, effort and owner.",
   thirdparty: "Which suppliers the company depends on, and how sound each one is.",
   quantum: "Where each endpoint stands on the move to post-quantum encryption.",
   controls: "Perimeter, segmentation, isolation of recovery systems and end-of-support platforms.",
@@ -27,13 +28,13 @@ export const COVERAGE = {
   "view:start": "access",
   "view:portfolio": "funds",
   "view:fund": "funds",
-  "view:dossier": "companies",
-  "view:quantum": "quantum",
+  "view:dossier": "company-view",
+  "view:quantum": "outcomes",
   "view:add": "not marketed",
   // Lewis's fund dashboard at /fund/ (pe-dashboard/src/App.tsx)
-  "fundview:overview": "funds",
+  "fundview:overview": "top",
   "fundview:breach": "funds",
-  "fundview:deadlines": "funds",
-  "fundview:plan": "funds",
-  "fundview:ic": "funds",
+  "fundview:deadlines": "deadlines",
+  "fundview:plan": "fund-plan",
+  "fundview:ic": "ic-page",
 };

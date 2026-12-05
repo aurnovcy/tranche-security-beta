@@ -30,7 +30,7 @@ function tabList(tabs, warnings) {
   return tabs.map((tab) => {
     const note = TAB_NOTES[tab.id];
     if (!note) warnings.push(`New tab "${tab.label}" (${tab.id}) has no line in platform/landing/copy.mjs, so the landing page lists it by name only.`);
-    return `<li><strong>${esc(tab.label)}.</strong>${note ? ` ${esc(note)}` : ""}</li>`;
+    return `<li><strong>${esc(tab.label)}</strong>${note ? `<span>${esc(note)}</span>` : ""}</li>`;
   }).join("\n        ");
 }
 

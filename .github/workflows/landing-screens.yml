@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   screens:
-    runs-on: ubuntu-latest
+    # Playwright's browser install supports Ubuntu 24.04, not yet the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -35,10 +36,11 @@ jobs:
         run: |
           node platform/dev-server.mjs > "$RUNNER_TEMP/app.log" 2>&1 &
           for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:8787/ && break; sleep 1; done
-      - name: Photograph the landing page and the product
-        run: |
-          node platform/landing/screens.mjs landing "$RUNNER_TEMP/screens/landing"
-          node platform/landing/screens.mjs product "$RUNNER_TEMP/screens/product"
+      - name: Photograph the product screens the page shows
+        run: node platform/landing/screens.mjs product "$RUNNER_TEMP/screens/product"
+      - name: Photograph the landing page (fails if it scrolls sideways on a phone)
+        if: always()
+        run: node platform/landing/screens.mjs landing "$RUNNER_TEMP/screens/landing"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

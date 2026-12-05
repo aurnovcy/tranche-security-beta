@@ -195,6 +195,30 @@ picture { display: block; }
 .pillar-bars .target { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
 .pillar-bars .bar-value { grid-area: value; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
 .panel-app-foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--body); }
+/* Hero: the live fund view (landing.js swaps today's scores for the scores after the top three fixes). */
+.live-app { padding: 18px 18px 20px; text-align: left; }
+.live-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 18px; }
+.kpi { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #f7f8fb; }
+.kpi-label, .kpi-note { display: block; font-size: 12.5px; color: var(--muted); }
+.kpi strong { display: block; font-size: 32px; line-height: 1.15; color: var(--ink); letter-spacing: -0.02em; }
+.live .after { display: none; }
+.live.is-after .now { display: none; }
+.live.is-after .after { display: inline; }
+.live.is-after .kpi strong { color: var(--navy); }
+.live .bar-fill { transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.live .bar-fill.after-fill { background: #a9c3e6; }
+.live-legend { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.live-legend .leg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.key { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: #c8323c; }
+.key-after { background: #a9c3e6; margin-left: 8px; }
+.key-target { width: 2px; height: 12px; background: var(--ink); margin-left: 8px; }
+.live-toggle { display: none; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.live.js-live .live-toggle { display: flex; }
+.live-toggle button { font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.live-toggle button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.live-toggle button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .live .bar-fill { transition: none; } }
+@media (min-width: 960px) { .live .frame { max-width: 760px; margin-inline: auto; } }
 .w-0 { width: 0%; }
 .w-1 { width: 1%; }
 .w-2 { width: 2%; }

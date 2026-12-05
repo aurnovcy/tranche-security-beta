@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Tranche Security estimates how quickly each company in a private equity portfolio could recover from a cyberattack, and ranks the fixes that raise its resilience most for the effort.">
+<meta name="description" content="Tranche Security helps private equity firms measure cyber resilience across the portfolio: how quickly each portfolio company could recover from an attack, and which fixes to prioritize.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -35,23 +35,39 @@
     <div class="wrap hero-copy">
       <p class="kicker">Cyber resilience for private equity portfolios</p>
       <h1 id="hero-title">Cyber resilience for every company in your fund.</h1>
-      <p class="lede">Tranche estimates how quickly each portfolio company could recover from an attack and ranks the fixes that raise its resilience most for the effort, from the 100-day plan to exit.</p>
+      <p class="lede">Tranche measures how quickly each portfolio company could recover from a cyberattack and gives you a prioritized remediation plan for every company, from the 100-day plan to exit.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#access">Request access</a>
         <a class="btn btn-ghost" href="/login">Explore the demo</a>
       </div>
-      <p class="note">The demo is read-only and uses invented companies. <a href="#companies">Running a portfolio company? See what you get.</a></p>
+      <p class="note">The demo is read-only and uses fictional companies. <a href="#companies">Run a portfolio company? See what CTOs get.</a></p>
     </div>
     <div class="wrap">
-      <figure class="shot shot-hero">
+      <!-- The live fund view: Fund III's scores from the engine, today and after each company's top three fixes.
+           landing.js plays it once and adds the toggle; without script, or with reduced motion, it shows today's view. -->
+      <figure class="shot shot-hero live" id="live">
         <div class="frame">
           <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <picture>
-            <source media="(max-width: 639px)" srcset="/shot-fund-overview-phone.jpg" width="429" height="320">
-            <img src="/shot-fund-overview.jpg" alt="The fund view in Tranche: every company's resilience score side by side, with the fund average." width="1234" height="492" loading="eager">
-          </picture>
+          <div class="live-app">
+            <p class="panel-app-kicker">Fund III · Resilience by portfolio company</p>
+            <div class="live-kpis" aria-live="polite">
+              <p class="kpi"><span class="kpi-label">Fund average</span><strong><span class="now">47</span><span class="after">70</span></strong><span class="kpi-note">target 70</span></p>
+              <p class="kpi"><span class="kpi-label">At target</span><strong><span class="now">1</span><span class="after">2</span> of 4</strong><span class="kpi-note">portfolio companies</span></p>
+            </div>
+            <ul class="pillar-bars live-bars">
+          <li><span class="r-label">Harbor Financial Services <span class="muted">Biggest gap: Recoverability</span></span><span class="bar-track"><span class="bar-fill after-fill w-18" data-now="w-18" data-after="w-62"></span><span class="bar-fill flag w-18"></span><span class="target t-70"></span></span><span class="bar-value"><span class="now">18</span><span class="after">62</span></span></li>
+          <li><span class="r-label">Acme Health <span class="muted">Biggest gap: Exposure</span></span><span class="bar-track"><span class="bar-fill after-fill w-41" data-now="w-41" data-after="w-55"></span><span class="bar-fill flag w-41"></span><span class="target t-70"></span></span><span class="bar-value"><span class="now">41</span><span class="after">55</span></span></li>
+          <li><span class="r-label">Northwind Logistics <span class="muted">Biggest gap: Durability</span></span><span class="bar-track"><span class="bar-fill after-fill w-59" data-now="w-59" data-after="w-77"></span><span class="bar-fill flag w-59"></span><span class="target t-70"></span></span><span class="bar-value"><span class="now">59</span><span class="after">77</span></span></li>
+          <li><span class="r-label">Lumen Retail <span class="muted">Biggest gap: Durability</span></span><span class="bar-track"><span class="bar-fill after-fill w-71" data-now="w-71" data-after="w-87"></span><span class="bar-fill w-71"></span><span class="target t-70"></span></span><span class="bar-value"><span class="now">71</span><span class="after">87</span></span></li>
+            </ul>
+            <p class="live-legend"><span class="leg"><span class="key key-now"></span>Today</span> <span class="leg"><span class="key key-after"></span>Gain from the top three fixes</span> <span class="leg"><span class="key key-target"></span>Target 70</span></p>
+            <div class="live-toggle" role="group" aria-label="Show scores">
+              <button type="button" data-show="now" aria-pressed="true">Today</button>
+              <button type="button" data-show="after" aria-pressed="false">After the top three fixes</button>
+            </div>
+          </div>
         </div>
-        <figcaption class="caption">Fund III average 47, from 18 to 71, against a target of 70. Invented demo data.</figcaption>
+        <figcaption class="caption">Fund III average 47, from 18 to 71, against a target of 70. Fictional demo data.</figcaption>
       </figure>
     </div>
   </section>
@@ -59,9 +75,9 @@
   <section class="proof" id="proof" aria-labelledby="proof-title">
     <div class="wrap proof-in">
       <div class="proof-copy">
-        <p class="eyebrow">Why resilience</p>
-        <h2 id="proof-title">A low risk score is not a fast recovery.</h2>
-        <p>A risk score counts open findings. It does not see where the backups sit, so a company can look safe and still score lowest on recovery.</p>
+        <p class="eyebrow">Beyond risk ratings</p>
+        <h2 id="proof-title">A good risk rating does not mean a company can recover.</h2>
+        <p>Risk ratings count open findings. They do not show whether backups are isolated or which systems are about to lose support, so a company can rate as low risk and still be the least prepared to recover.</p>
       </div>
       <!-- Drawn from the engine's live result for the Fund III demo: the company with a low risk score and the lowest resilience. -->
       <div class="compare">
@@ -70,29 +86,29 @@
           <p class="stat"><span class="stat-label">Risk score</span><strong>21</strong><span class="stat-note">low risk</span></p>
           <p class="stat stat-flag"><span class="stat-label">Resilience</span><strong>18</strong><span class="stat-note">target 70</span></p>
         </div>
-        <p class="compare-why"><strong>Recoverability caps it.</strong> Backup vault is on the production network.</p>
+        <p class="compare-why"><strong>Biggest gap: Recoverability.</strong> Backup vault is on the production network.</p>
       </div>
     </div>
   </section>
 
   <section class="outcomes" id="outcomes" aria-labelledby="outcomes-title">
     <div class="wrap">
-      <h2 id="outcomes-title" class="section-title">What a fund gets</h2>
+      <h2 id="outcomes-title" class="section-title">Manage cyber resilience across the portfolio</h2>
       <div class="grid-3">
         <article class="card">
           <span class="card-n">01</span>
-          <h3>See every company's resilience</h3>
-          <p>One score per company on four pillars, side by side, with the gap that caps each one.</p>
+          <h3>Benchmark every portfolio company</h3>
+          <p>One resilience score per company on four pillars, with the biggest gap at each one.</p>
         </article>
         <article class="card">
           <span class="card-n">02</span>
-          <h3>Know which fix moves the score most</h3>
-          <p>Every move ranked by the score it adds for the effort, with an owner.</p>
+          <h3>Prioritize remediation</h3>
+          <p>Every fix ranked by the resilience it adds for the effort, with an owner.</p>
         </article>
         <article class="card">
           <span class="card-n">03</span>
-          <h3>Plan the move to post-quantum encryption</h3>
-          <p>Which encryption has to change at each company, and in what order.</p>
+          <h3>Prepare for post-quantum cryptography</h3>
+          <p>See which encryption each company needs to replace, and in what order.</p>
         </article>
       </div>
     </div>
@@ -102,16 +118,19 @@
     <section class="feature feature-wide" id="fund-plan" aria-labelledby="fund-plan-title">
       <div class="wrap feature-in">
         <div class="feature-copy">
-          <p class="eyebrow">Fund plan</p>
-          <h2 id="fund-plan-title">Put the next week of work where it buys the most resilience.</h2>
-          <p>Every move at every company, ranked by score per effort. A move several companies share becomes one fund program.</p>
+          <p class="eyebrow">Fund remediation plan</p>
+          <h2 id="fund-plan-title">Focus remediation where it improves resilience most.</h2>
+          <p>Tranche ranks every fix at every portfolio company by resilience gained per unit of effort. Fixes that several companies share roll up into one fund-wide program.</p>
         </div>
         <figure class="shot">
           <div class="frame">
             <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-            <img src="/shot-fund-plan.jpg" alt="The fund plan: where the top three moves take each company, against the target." width="1234" height="476" loading="lazy">
+            <picture>
+              <source media="(max-width: 639px)" srcset="/shot-fund-plan-phone.jpg" width="495" height="374">
+              <img src="/shot-fund-plan.jpg" alt="The fund plan: where the top three moves take each company, against the target." width="1234" height="476" loading="lazy">
+            </picture>
           </div>
-          <figcaption class="caption">Three moves at each company would lift Fund III from 47 to 70.</figcaption>
+          <figcaption class="caption">Three fixes at each company would raise Fund III from 47 to 70.</figcaption>
         </figure>
       </div>
     </section>
@@ -119,16 +138,19 @@
     <section class="feature feature-flip" id="deadlines" aria-labelledby="deadlines-title">
       <div class="wrap feature-in">
         <div class="feature-copy">
-          <p class="eyebrow">Deadlines</p>
-          <h2 id="deadlines-title">Every end-of-support date in the fund, on one calendar.</h2>
-          <p>A date shared by several companies becomes one program: plan one migration and negotiate extended updates once.</p>
+          <p class="eyebrow">End-of-support deadlines</p>
+          <h2 id="deadlines-title">Track end-of-support deadlines across the portfolio.</h2>
+          <p>See which platforms lose vendor support, when, and at which companies. When several companies share a deadline, plan one migration and negotiate extended support once.</p>
         </div>
         <figure class="shot">
           <div class="frame">
             <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-            <img src="/shot-fund-deadlines.jpg" alt="Fund deadlines: systems already out of support and the dates still to come, across the fund." width="984" height="423" loading="lazy">
+            <picture>
+              <source media="(max-width: 639px)" srcset="/shot-fund-deadlines-phone.jpg" width="495" height="423">
+              <img src="/shot-fund-deadlines.jpg" alt="Fund deadlines: systems already out of support and the dates still to come, across the fund." width="984" height="423" loading="lazy">
+            </picture>
           </div>
-          <figcaption class="caption">Windows Server 2016 leaves support on January 12, 2027 at 3 companies, 46 systems in all.</figcaption>
+          <figcaption class="caption">Windows Server 2016 reaches end of support on January 12, 2027 at 3 companies, across 46 systems.</figcaption>
         </figure>
       </div>
     </section>
@@ -136,14 +158,17 @@
     <section class="feature" id="ic-page" aria-labelledby="ic-title">
       <div class="wrap feature-in">
         <div class="feature-copy">
-          <p class="eyebrow">IC one-pager</p>
-          <h2 id="ic-title">The fund's resilience on one page for the investment committee.</h2>
-          <p>Scores, gaps to target, shared deadlines and the decisions to make, ready to print.</p>
+          <p class="eyebrow">IC reporting</p>
+          <h2 id="ic-title">IC-ready cyber reporting on one page.</h2>
+          <p>Scores, gaps to target, shared deadlines and open decisions in a one-page summary for the investment committee, ready to print or share.</p>
         </div>
         <figure class="shot">
           <div class="frame">
             <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-            <img src="/shot-fund-ic.jpg" alt="The IC one-pager: the fund's headline, summary and key figures on one printable page." width="820" height="425" loading="lazy">
+            <picture>
+              <source media="(max-width: 639px)" srcset="/shot-fund-ic-phone.jpg" width="610" height="265">
+              <img src="/shot-fund-ic.jpg" alt="The IC one-pager: the fund's headline, summary and key figures on one printable page." width="820" height="425" loading="lazy">
+            </picture>
           </div>
           <figcaption class="caption">1 of 4 companies at target today, 2 after the plan.</figcaption>
         </figure>
@@ -153,9 +178,9 @@
     <section class="feature feature-flip" id="company-view" aria-labelledby="company-title">
       <div class="wrap feature-in">
         <div class="feature-copy">
-          <p class="eyebrow">Company view</p>
-          <h2 id="company-title">A short plan the CTO can act on.</h2>
-          <p>A few moves instead of a thousand findings, each with the score it adds and the reason behind it.</p>
+          <p class="eyebrow">For portfolio companies</p>
+          <h2 id="company-title">Give each CTO a short, prioritized plan.</h2>
+          <p>Instead of a backlog of findings, each company gets a few fixes, each with the resilience it adds and the reason it matters.</p>
         </div>
         <figure class="shot">
           <div class="frame frame-panel">
@@ -170,7 +195,7 @@
         <li><span class="r-label">Recoverability <span class="muted">Disaster recovery site is on the production network.</span></span><span class="bar-track"><span class="bar-fill flag w-41"></span><span class="target t-70"></span></span><span class="bar-value">41</span></li>
         <li><span class="r-label">Durability <span class="muted">15 systems already run without security updates, and 31 more lose them in 40 days.</span></span><span class="bar-track"><span class="bar-fill w-42"></span><span class="target t-70"></span></span><span class="bar-value">42</span></li>
               </ul>
-              <p class="panel-app-foot">Recoverability caps the score. The top three moves take it from 49 to 66.</p>
+              <p class="panel-app-foot">Recoverability is the biggest gap. The top three fixes raise the score from 49 to 66.</p>
             </div>
           </div>
           <figcaption class="sr-only">Contoso scores 49 against a target of 70</figcaption>
@@ -182,8 +207,8 @@
       <div class="wrap feature-in">
         <div class="feature-copy">
           <p class="eyebrow">Quantum Readiness</p>
-          <h2 id="quantum-title">Know which encryption has to change, and in what order.</h2>
-          <p>NIST published its first post-quantum cryptography standards in August 2024. Tranche maps each company's encryption and orders the changes in waves.</p>
+          <h2 id="quantum-title">Plan the move to post-quantum cryptography.</h2>
+          <p>NIST published its first post-quantum cryptography standards in August 2024. Tranche maps each company's encryption and sequences the migration in waves, starting with the most exposed endpoints.</p>
         </div>
         <figure class="shot">
           <div class="frame frame-panel">
@@ -199,7 +224,7 @@
         <li><span class="r-label">Libraries <span class="muted">Public-key code moves to post-quantum</span></span><span class="bar-track"><span class="bar-fill teal w-88"></span><span class="target t-75"></span></span><span class="bar-value">88</span></li>
         <li><span class="r-label">Certificates <span class="muted">ML-DSA signatures</span></span><span class="bar-track"><span class="bar-fill teal w-100"></span><span class="target t-75"></span></span><span class="bar-value">100</span></li>
               </ul>
-              <p class="panel-app-foot">18 of 24 endpoints carry data that outlives 2030 over classical key exchange.</p>
+              <p class="panel-app-foot">18 of 24 endpoints carry data that must stay confidential past 2030 and still use classical key exchange.</p>
             </div>
           </div>
           <figcaption class="sr-only">Contoso scores 25 on quantum readiness against a target of 75</figcaption>
@@ -210,30 +235,30 @@
 
   <section class="readers" id="readers" aria-labelledby="readers-title">
     <div class="wrap">
-      <h2 id="readers-title" class="section-title">Built for the fund and its companies</h2>
+      <h2 id="readers-title" class="section-title">Built for the fund and its portfolio companies</h2>
       <div class="grid-2">
         <section class="panel" id="funds" aria-labelledby="funds-title">
           <p class="eyebrow">For funds</p>
           <h3 id="funds-title">Operating partners and deal teams</h3>
           <ul class="list">
-            <li><strong>Resilience by company</strong><span>Every company side by side on the four pillars.</span></li>
-            <li><strong>Breach scenarios</strong><span>Pick a supplier, or each company's worst way in, and see which companies it reaches.</span></li>
-            <li><strong>Supplier concentration</strong><span>Which suppliers sit under several companies.</span></li>
-            <li><strong>Quantum Readiness</strong><span>Who is furthest from post-quantum encryption.</span></li>
+            <li><strong>Resilience by company</strong><span>Benchmark every company on the same four pillars.</span></li>
+            <li><strong>Breach scenarios</strong><span>Model a supplier breach, or each company's most likely entry point, and see which companies are exposed.</span></li>
+            <li><strong>Supplier concentration</strong><span>Identify suppliers that several portfolio companies depend on.</span></li>
+            <li><strong>Quantum Readiness</strong><span>See which companies are furthest from post-quantum readiness.</span></li>
           </ul>
-          <p class="panel-foot">Plus the fund plan, deadlines and IC one-pager shown above.</p>
+          <p class="panel-foot">Plus the fund remediation plan, end-of-support deadlines and IC reporting shown above.</p>
         </section>
         <section class="panel" id="companies" aria-labelledby="companies-title">
           <p class="eyebrow">For companies</p>
           <h3 id="companies-title">CTOs and security leads</h3>
           <ul class="list">
-            <li><strong>Resilience brief</strong><span>The score against its target, and what caps it.</span></li>
-        <li><strong>Services</strong><span>Each service's outage tolerance, checked against your restore tests.</span></li>
+            <li><strong>Resilience brief</strong><span>Your resilience score against target, and the biggest gap.</span></li>
+        <li><strong>Services</strong><span>How long each service can be down, checked against your restore tests.</span></li>
         <li><strong>Runway</strong><span>Which systems lose security updates, and when.</span></li>
-        <li><strong>Breach drill</strong><span>What an intruder could reach from an entry point.</span></li>
-        <li><strong>Plan and targets</strong><span>Every move with its score gain, effort and owner.</span></li>
+        <li><strong>Breach drill</strong><span>What an attacker could reach from a given entry point.</span></li>
+        <li><strong>Plan and targets</strong><span>Every fix with its score impact, effort and owner.</span></li>
           </ul>
-          <p class="panel-foot">Plus the evidence: Third Party Risk, Quantum Safe, Compensating Controls and Connectors, and setup guides for 53 tools.</p>
+          <p class="panel-foot">Plus supporting evidence (Third Party Risk, Quantum Safe, Compensating Controls and Connectors) and setup guides for 53 tools.</p>
         </section>
       </div>
     </div>
@@ -243,18 +268,18 @@
     <div class="wrap">
       <h2 id="how-title" class="section-title">How it works</h2>
       <ol class="steps">
-        <li><span class="step-n">1</span><strong>Connect</strong><span>Read-only cloud, plus an SBOM and inventory</span></li>
-        <li><span class="step-n">2</span><strong>Score</strong><span>four pillars, each in time</span></li>
-        <li><span class="step-n">3</span><strong>Rank</strong><span>Fixes by score per effort</span></li>
-        <li><span class="step-n">4</span><strong>Report</strong><span>Fund plan and IC page</span></li>
+        <li><span class="step-n">1</span><strong>Connect</strong><span>Read-only cloud access, plus an SBOM and asset inventory</span></li>
+        <li><span class="step-n">2</span><strong>Score</strong><span>Resilience on four pillars</span></li>
+        <li><span class="step-n">3</span><strong>Rank</strong><span>Fixes prioritized by impact and effort</span></li>
+        <li><span class="step-n">4</span><strong>Report</strong><span>Fund plan and IC reporting</span></li>
       </ol>
       <section class="trust" id="trust" aria-labelledby="trust-title">
-        <h3 id="trust-title">What it reads, and what it never touches</h3>
+        <h3 id="trust-title">Security and data access</h3>
         <ul class="trust-list">
-          <li><strong>Reads</strong><span>Read-only access to AWS, Microsoft Azure or Google Cloud, with ServiceNow for business context: certificate and TLS settings, and service records.</span></li>
-          <li><strong>Never touches</strong><span>Source code, private keys, traffic, logs or stored data, and nothing that can change your account.</span></li>
-          <li><strong>Stays with you</strong><span>Cloud credentials stay on the machine that runs the agent. The workspace gets only the mapped facts, over a sync token you can revoke.</span></li>
-          <li><strong>You choose</strong><span>The rest comes from files you supply: a software bill of materials and an inventory of platforms, network segments, services and restore tests.</span></li>
+          <li><strong>What Tranche reads</strong><span>Read-only access to AWS, Microsoft Azure or Google Cloud, with ServiceNow for business context. Tranche reads certificate and TLS settings and service records.</span></li>
+          <li><strong>What it never accesses</strong><span>Source code, private keys, network traffic, logs or stored data. Tranche has no permissions that can change your environment.</span></li>
+          <li><strong>Your credentials stay with you</strong><span>Cloud credentials stay on the machine that runs the agent. Only the mapped findings sync to your workspace, over a token you can revoke at any time.</span></li>
+          <li><strong>You choose what to share</strong><span>Everything else comes from files you provide: a software bill of materials (SBOM) and an inventory of platforms, network segments, services and restore tests.</span></li>
         </ul>
       </section>
     </div>
@@ -264,11 +289,11 @@
     <div class="wrap access-in">
       <div class="access-copy">
         <p class="eyebrow">Request access</p>
-        <h2 id="access-title">Open a workspace for your fund or your company.</h2>
-        <p>Workspaces open by invitation during the beta. Tell us who you are and we will send an invite code.</p>
+        <h2 id="access-title">Get started with Tranche.</h2>
+        <p>Tranche is in private beta. Tell us about your firm or company and we will send you an invite code for your workspace.</p>
         <div class="demo-card">
-          <p class="demo-title">Not ready to share anything?</p>
-          <p>Two read-only demo accounts use invented data: Contoso, one company, and Fund III, a four-company fund.</p>
+          <p class="demo-title">Not ready to share data?</p>
+          <p>Try two read-only demo accounts with fictional data: Contoso, a single company, and Fund III, a four-company fund.</p>
           <a class="link-arrow" href="/login">Explore the demo</a>
         </div>
       </div>
@@ -311,7 +336,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <a class="brand" href="/"><img src="/favicon.svg" alt="" width="18" height="18">Tranche Security</a>
-    <p>Beta. A prototype built for Launching Technology Ventures at Harvard Business School. All demo data is invented.</p>
+    <p>Beta. A prototype built for Launching Technology Ventures at Harvard Business School. All demo data is fictional.</p>
     <a href="/login">Sign in</a>
   </div>
 </footer>

@@ -46,6 +46,12 @@ export function fragments(f, warnings = []) {
       const [head, ...rest] = s.label.split(" · ");
       return { label: head, note: rest.join(" · "), score: s.score, tone: i === 0 ? "flag" : s.score >= c.quantum.target ? "teal" : "" };
     }), c.quantum.target),
+    // The hero's live fund view. Each bar carries today's score and the score after the top three fixes; landing.js
+    // swaps between them, and the page reads correctly as today's view without it.
+    fundBars: f.fund.rows.map((r) => `<li><span class="r-label">${esc(r.name)} <span class="muted">Biggest gap: ${esc(r.gap)}</span></span>` +
+      `<span class="bar-track"><span class="bar-fill after-fill ${w(r.score)}" data-now="${w(r.score)}" data-after="${w(r.projected)}"></span>` +
+      `<span class="bar-fill ${r.score < f.fund.target ? "flag " : ""}${w(r.score)}"></span><span class="target ${t(f.fund.target)}"></span></span>` +
+      `<span class="bar-value"><span class="now">${esc(r.score)}</span><span class="after">${esc(r.projected)}</span></span></li>`).join("\n          "),
     resilienceTabs: tabList(f.resilienceTabs, warnings),
     evidenceTabs: listing(f.evidenceTabs.map((x) => esc(x.label))),
   };

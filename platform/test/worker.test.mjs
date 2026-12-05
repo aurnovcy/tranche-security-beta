@@ -78,7 +78,7 @@ test("signed out, the home page is the public landing page; signed in, it is the
   // Every file the landing page loads (images, phone variants in srcset, styles, icons) is served to a signed-out visitor.
   const page = readFileSync(join(ROOT, "platform", "dist", "landing.html"), "utf8");
   const files = [...page.matchAll(/(?:src|srcset|href)="(\/[\w.-]+\.(?:jpg|png|svg|ico|css|js))"/g)].map((m) => m[1]);
-  assert.ok(files.includes("/shot-fund-overview-phone.jpg"));
+  for (const f of ["/shot-fund-plan-phone.jpg", "/shot-fund-deadlines-phone.jpg", "/shot-fund-ic-phone.jpg"]) assert.ok(files.includes(f), f);
   for (const path of new Set(files)) assert.equal((await call(env, "GET", path)).status, 200, path);
   const cookie = await signIn(env, DEMO_PE, "demo-pass-123");
   assert.equal((await call(env, "GET", "/", { cookie })).text, "asset:/app.html");

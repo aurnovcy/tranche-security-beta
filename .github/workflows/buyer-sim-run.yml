@@ -5,14 +5,21 @@
 # Needs: an ANTHROPIC_API_KEY repository secret, and the repo setting "Allow GitHub Actions to create
 # and approve pull requests" (Settings > Actions > General), because the PRs are opened with this
 # workflow's own token. A person's merge still starts the re-test.
-# Each run calls the Anthropic API and is billed to that key.
+# Each run calls the Anthropic API and is billed to that key. "demo" (the default) runs three buyers
+# with one job each on Haiku, and the grader and the fix on Sonnet; "full" runs all five buyers and
+# twelve jobs on Opus and costs several times more.
 name: Buyer simulation
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "demo: 3 buyers, cheap models (default). full: 5 buyers, 12 jobs, Opus"
+        default: demo
+        type: choice
+        options: [demo, full]
       fixes:
         description: "How many fix pull requests to open"
-        default: "3"
+        default: "1"
         type: choice
         options: ["1", "2", "3"]
 concurrency:
@@ -25,7 +32,7 @@ permissions:
 jobs:
   simulate:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +43,7 @@ jobs:
       - name: Start the app, full mode, the fund view and the text browser
         run: bash buyer-sims/up.sh
       - name: Write the persona cards (answer keys stay out)
-        run: node buyer-sims/make-cards.mjs
+        run: node buyer-sims/make-cards.mjs ${{ inputs.mode == 'full' && '--full' || '' }}
       - name: Run the buyers, the grader and the fixes
         uses: anthropics/claude-code-action@v1
         env:
@@ -46,11 +53,12 @@ jobs:
           github_token: ${{ github.token }}
           prompt: |
             Read buyer-sims/run-prompt.md and follow it exactly.
+            Run mode: ${{ inputs.mode }}
             Fixes to open: ${{ inputs.fixes }}
           claude_args: >-
-            --model claude-opus-5-5
-            --max-turns 300
-            --allowedTools "Task,Bash,Read,Write,Edit,Glob,Grep"
+            --model ${{ inputs.mode == 'full' && 'claude-opus-5-5' || 'claude-sonnet-5-5' }}
+            --max-turns ${{ inputs.mode == 'full' && '300' || '120' }}
+            --allowedTools "Agent,Bash,Read,Write,Edit,Glob,Grep"
       - name: Keep the run (answers, traces, grades, issues)
         if: always()
         uses: actions/upload-artifact@v4

@@ -16,7 +16,7 @@ This is a test of whether a buyer can get a job done in the product. The persona
 
 ## Run it with one click
 
-GitHub > Actions > **Buyer simulation** > Run workflow (choose 1 to 3 fixes). The workflow (`.github/workflows/buyer-sim-run.yml`) starts the app, runs `run-prompt.md` through Claude Code, uploads the answers, traces and issue list, and the fix pull requests appear under Pull requests. Merging one starts **Buyer re-test**.
+GitHub > Actions > **Buyer simulation** > Run workflow. The default is the low-cost demo mode: three buyers with one job each on Haiku (`.claude/agents/sim-buyer.md`), the grader and one fix on Sonnet (`sim-grader.md`). Choose `full` for all five buyers and twelve jobs on Opus, and up to 3 fixes. The workflow (`.github/workflows/buyer-sim-run.yml`) starts the app, runs `run-prompt.md` through Claude Code, uploads the answers, traces and issue list, and the fix pull requests appear under Pull requests. Merging one starts **Buyer re-test**.
 
 It needs an `ANTHROPIC_API_KEY` repository secret and the repo setting "Allow GitHub Actions to create and approve pull requests". Each run is billed to that key.
 

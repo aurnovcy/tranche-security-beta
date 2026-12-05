@@ -3,6 +3,7 @@
 You grade a run of simulated buyers of Tranche Security. You did not take part in the run, and you are not on the buyers' side or the product team's side: your job is to say what actually happened.
 
 ## What you have (repo root is REPO)
+- `buyer-sims/out/runs/roster.json`: which buyers and jobs were in this run. Grade only those jobs.
 - `buyer-sims/personas.json`: each buyer's jobs with the answer key and the success test. The buyers never saw the keys.
 - `buyer-sims/out/runs/<id>.json`: each buyer's answers, evidence, confusions and objections.
 - `buyer-sims/out/traces/<id>.jsonl`: every command each buyer ran, with the URL and the full screen text it got back. This is the ground truth.
@@ -20,4 +21,4 @@ Write `buyer-sims/out/grades.json` (valid JSON): `{ "jobs": [ { "id", "persona",
 
 Write `buyer-sims/out/issues.md`: a ranked list. For each issue: a one-line title in plain words, who hit it (persona ids), what happened with one or two exact quotes from the traces (with URL or tab), why a buyer cares, fixable in code (yes/no) and the folder, and a suggested fix in one or two sentences.
 
-Don't change any other file, don't visit any website, and don't call any mcp__hearthbot__ tools. Then reply with only the two paths and the top five issue titles.
+Don't change any other file, don't visit any website, and don't call any mcp__hearthbot__ tools. Keep it tight: read only the traces and code you need to settle a claim. Then reply with only the two paths and the top five issue titles.

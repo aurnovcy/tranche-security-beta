@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<!-- Template for the public landing page. platform/landing/render.mjs fills it from the product on every build.
+     Double braces hold a fact read from the product (see facts.mjs); triple braces hold a block built from those facts.
+     Edit the prose freely; do not type product numbers or tab names here, or they will drift. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Tranche Security measures how fast each company in a private equity portfolio absorbs, contains and recovers from a bad day, and shows the moves that lift the score.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Tranche Security · Cyber resilience for private equity portfolios</title>
+<link rel="stylesheet" href="/editorial.css">
+<link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div class="site-head">
+      <a class="brand kicker" href="/"><img class="logo-mark" src="/favicon.svg" alt="">Tranche Security</a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="#how">How it works</a>
+        <a href="#funds">For funds</a>
+        <a href="#companies">For companies</a>
+        <a href="#quantum">Quantum</a>
+        <a href="/login">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero editorial-grid" aria-labelledby="hero-title">
+    <div class="lead">
+      <p class="kicker">Cyber resilience for private equity portfolios</p>
+      <h1 id="hero-title" class="display">Cyber resilience, measured in time.</h1>
+      <p class="standfirst lede">Tranche scores how fast each company you own absorbs, contains and recovers from a bad day, then shows the moves that lift the score, company by company and across the fund.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#access">Request access</a>
+        <a class="linkbtn arrow" href="/login">Explore the demo</a>
+      </div>
+      <p class="small muted">The demo is read-only and uses invented companies.</p>
+    </div>
+
+    <figure class="briefing fig" aria-labelledby="fig1-title">
+      <p class="kicker neutral">Figure 1</p>
+      <p id="fig1-title" class="headline">Contoso scores 49 against a target of 70, and recoverability is the weakest pillar</p>
+      <p class="small muted">Resilience pillars for Contoso, a fictional company. Each pillar is measured in time.</p>
+      <ol class="ranked">
+        <li><span class="r-label">Velocity <span class="muted">How fast fixes land</span></span><span class="bar-track"><span class="bar-fill w-71"></span><span class="target t-70"></span></span><span class="bar-value">71</span></li>
+        <li><span class="r-label">Exposure <span class="muted">How far an intruder can reach</span></span><span class="bar-track"><span class="bar-fill w-47"></span><span class="target t-70"></span></span><span class="bar-value">47</span></li>
+        <li><span class="r-label">Recoverability <span class="muted">How fast operations return</span></span><span class="bar-track"><span class="bar-fill flag w-41"></span><span class="target t-70"></span></span><span class="bar-value">41</span></li>
+        <li><span class="r-label">Durability <span class="muted">How long systems stay safe to run</span></span><span class="bar-track"><span class="bar-fill w-42"></span><span class="target t-70"></span></span><span class="bar-value">42</span></li>
+      </ol>
+      <p class="legend"><span><i class="key-target"></i>Target, 70</span><span><i class="key-flag"></i>Weakest pillar</span></p>
+      <p class="small">The top three moves in the plan lift Contoso from 49 to 66.</p>
+      <figcaption class="source">Source: Tranche demo, Contoso (fictional), scored as of Dec 3, 2026.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="why" aria-labelledby="why-title">
+    <p class="kicker">Why now</p>
+    <h2 id="why-title" class="headline big">Long holds, aging systems and two deadlines</h2>
+    <div class="three">
+      <article>
+        <p class="headline">Holds are running long</p>
+        <p>Software companies are staying in portfolios longer than funds planned. The question for an owner is no longer whether a company will have a bad day, but how fast it gets back up.</p>
+      </article>
+      <article>
+        <p class="headline">Support is running out</p>
+        <p>Windows Server 2016 leaves extended support on January 12, 2027. After that, every server still running it is a cost the next buyer will price.</p>
+      </article>
+      <article>
+        <p class="headline">Today's encryption has an end date</p>
+        <p>NIST's transition plan sets dates to retire the public-key algorithms most companies rely on. Data recorded today can be decrypted later, so the clock has already started.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <p class="kicker">How it works</p>
+    <h2 id="how-title" class="headline big">One score, four pillars, each measured in time</h2>
+    <ol class="steps-ed">
+      <li><span class="step-n">1</span><div><p class="headline">Velocity</p><p>How fast fixes land.</p></div></li>
+      <li><span class="step-n">2</span><div><p class="headline">Exposure</p><p>How far an intruder can reach.</p></div></li>
+      <li><span class="step-n">3</span><div><p class="headline">Recoverability</p><p>How fast operations return.</p></div></li>
+      <li><span class="step-n">4</span><div><p class="headline">Durability</p><p>How long systems stay safe to run.</p></div></li>
+    </ol>
+    <p class="small muted after-steps">Every move in the plan shows the exact score gain, the effort and an owner, so the first item on the list is the cheapest resilience to buy.</p>
+  </section>
+
+  <section class="section editorial-grid" id="funds" aria-labelledby="funds-title">
+    <div class="lead">
+      <p class="kicker">For funds</p>
+      <h2 id="funds-title" class="headline big">See the risk that only shows up across companies</h2>
+      <p>A security tool sees one company. The fund view shows where your holdings share the same exposure, so one program or one supplier conversation covers several companies at once.</p>
+      <ul class="bulletins">
+        <li><strong>Fund plan.</strong> Every move at every company, ranked by resilience gained per unit of effort, with the moves that repeat across companies grouped into fund programs.</li>
+        <li><strong>IC one-pager.</strong> The fund's resilience on one printed page for the investment committee.</li>
+        <li><strong>Deadlines.</strong> Every platform, certificate and package with an end date, across the fund on one calendar, so a deadline shared by several companies becomes one program.</li>
+        <li><strong>Resilience by company.</strong> Every company side by side on the four pillars, with the ones that look safe on a risk score but fall short on resilience called out, and a click through to each dossier.</li>
+        <li><strong>Supplier concentration.</strong> Which suppliers sit under several companies, and a breach scenario that shows what a compromise at one of them would reach.</li>
+        <li><strong>Quantum readiness across the fund.</strong> Which companies are furthest from post-quantum encryption, and which fixes they share.</li>
+      </ul>
+      <p class="small muted">Useful in diligence on a target, in the 100-day plan, through the hold and in the exit story.</p>
+    </div>
+    <figure class="briefing fig" aria-labelledby="fig2-title">
+      <p class="kicker neutral">Figure 2</p>
+      <p id="fig2-title" class="headline">What Fund III's average hides</p>
+      <div class="figures stack-figures">
+        <div class="figure"><div class="label">Fund average resilience</div><div class="value">47</div><div class="small muted">The simple mean of four companies. Harbor Financial Services scores 18 and Lumen Retail scores 71.</div></div>
+        <div class="figure"><div class="label">Companies on one supplier</div><div class="value">3 of 4</div><div class="small muted">OpenJS Foundation supplies 75% of the fund.</div></div>
+        <div class="figure"><div class="label">Servers leaving support</div><div class="value">46</div><div class="small muted">Windows Server 2016 at 3 companies on January 12, 2027, so one migration program covers all of them.</div></div>
+      </div>
+      <figcaption class="source">Source: Tranche demo, Fund III, four fictional companies, as of Dec 3, 2026.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section editorial-grid" id="companies" aria-labelledby="companies-title">
+    <div class="lead">
+      <p class="kicker">For companies</p>
+      <h2 id="companies-title" class="headline big">A plan your engineering team can act on</h2>
+      <p>The company view gives the CTO a short list of moves instead of a thousand findings, each with the score it adds.</p>
+      <ul class="bulletins">
+        <li><strong>Resilience brief.</strong> The score against a target, pillar by pillar, and what caps it.</li>
+        <li><strong>Services.</strong> Each service's outage tolerance, next to the restore tests that show whether it can be met.</li>
+        <li><strong>Runway.</strong> Which systems already run without security updates, which lose them next, and the ways to buy time.</li>
+        <li><strong>Breach drill.</strong> Pick an entry point and see which crown-jewel workloads an intruder could reach.</li>
+        <li><strong>Plan and targets.</strong> Every move with its exact score gain, its effort and an owner.</li>
+      </ul>
+      <p class="small muted">One level down sits the evidence: Third Party Risk, Quantum Safe, Compensating Controls and Connectors. The connector guides cover 53 tools a company may already run.</p>
+    </div>
+    <aside class="briefing">
+      <div class="callout">
+        <p class="headline">What Tranche needs, and what it does not</p>
+        <ul>
+          <li>Read-only access to AWS, Microsoft Azure or Google Cloud, with ServiceNow for business context.</li>
+          <li>An agent that runs on your own machine, so cloud credentials never leave it. The workspace receives only certificate and TLS facts, over a sync token you can revoke.</li>
+          <li>Or a lockfile or SBOM and a TLS scan, uploaded by hand. Never your source code.</li>
+        </ul>
+      </div>
+      <p class="small muted">Passwords are hashed, sessions are signed and expire after eight hours, and one customer can never read another's companies.</p>
+    </aside>
+  </section>
+
+  <section class="section editorial-grid" id="quantum" aria-labelledby="quantum-title">
+    <div class="lead">
+      <p class="kicker">Quantum Readiness</p>
+      <h2 id="quantum-title" class="headline big">Quantum readiness, as a number you can count</h2>
+      <p>A tab in both the company and the fund view. It turns each company's SBOM into a Quantum CBOM, scores readiness from counted ratios, and sets the order to migrate in.</p>
+      <ul class="bulletins">
+        <li><strong>Readiness index.</strong> Counted ratios, from key exchange and harvest-now exposure to crypto-agility and inventory completeness.</li>
+        <li><strong>Quantum CBOM.</strong> Crypto libraries, algorithms, certificates and protocols derived from the SBOM, downloadable as CycloneDX.</li>
+        <li><strong>Migration guidance.</strong> Waves in order, each with the points it adds.</li>
+      </ul>
+      <p class="small muted">Across Fund III, the index is 32, and 4 of 4 companies are below target.</p>
+    </div>
+    <figure class="briefing fig" aria-labelledby="fig3-title">
+      <p class="kicker neutral">Figure 3</p>
+      <p id="fig3-title" class="headline">Contoso's quantum readiness is 25 against a target of 75</p>
+      <p class="small muted">The index after each migration step lands.</p>
+      <ol class="ranked">
+        <li><span class="r-label">Today</span><span class="bar-track"><span class="bar-fill flag w-25"></span><span class="target t-75"></span></span><span class="bar-value">25</span></li>
+        <li><span class="r-label">Wave 1 <span class="muted">Hybrid key exchange on exposed endpoints</span></span><span class="bar-track"><span class="bar-fill w-41"></span><span class="target t-75"></span></span><span class="bar-value">41</span></li>
+        <li><span class="r-label">Wave 2 <span class="muted">TLS 1.3, then hybrid key exchange</span></span><span class="bar-track"><span class="bar-fill w-71"></span><span class="target t-75"></span></span><span class="bar-value">71</span></li>
+        <li><span class="r-label">Wave 3 <span class="muted">Remaining classical key exchange</span></span><span class="bar-track"><span class="bar-fill teal w-75"></span><span class="target t-75"></span></span><span class="bar-value">75</span></li>
+        <li><span class="r-label">Libraries <span class="muted">Public-key code moves to post-quantum</span></span><span class="bar-track"><span class="bar-fill teal w-88"></span><span class="target t-75"></span></span><span class="bar-value">88</span></li>
+        <li><span class="r-label">Certificates <span class="muted">ML-DSA signatures</span></span><span class="bar-track"><span class="bar-fill teal w-100"></span><span class="target t-75"></span></span><span class="bar-value">100</span></li>
+      </ol>
+      <p class="small">18 of Contoso's 24 endpoints carry data that must stay confidential past 2030.</p>
+      <figcaption class="source">Source: Tranche demo, Contoso (fictional), as of Dec 3, 2026.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="access" aria-labelledby="access-title">
+    <div class="editorial-grid">
+      <div class="lead">
+        <p class="kicker">Request access</p>
+        <h2 id="access-title" class="headline big">Open a workspace for your fund or your company</h2>
+        <p class="standfirst">Workspaces are opened by invitation during the beta. Tell us who you are and where you would use it, and we will send an invite code.</p>
+        <form id="access-form" class="access-form" novalidate>
+          <div class="radio-row" role="radiogroup" aria-label="Workspace for">
+            <label><input type="radio" name="kind" value="pe" checked> A private equity firm</label>
+            <label><input type="radio" name="kind" value="company"> A company</label>
+          </div>
+          <label class="field"><span>Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+          <label class="field"><span>Work email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          <label class="field"><span id="org-label">Firm name</span><input type="text" name="org" autocomplete="organization" maxlength="120" required></label>
+          <label class="field"><span>Role</span>
+            <select name="role" required>
+              <option value="">Choose one</option>
+              <option value="portops">Operating partner or portfolio operations</option>
+              <option value="deal">Deal team</option>
+              <option value="cto">CTO or engineering lead</option>
+              <option value="security">Security or IT</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="field"><span>Where would you use it first?</span>
+            <select name="situation" required>
+              <option value="">Choose one</option>
+              <option value="diligence">Diligence on a target</option>
+              <option value="hold">A company we already own</option>
+              <option value="exit">Preparing a company for exit</option>
+              <option value="exploring">Just exploring</option>
+            </select>
+          </label>
+          <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="btn btn-primary" type="submit">Request access</button>
+          <p class="form-error" id="access-error" role="alert"></p>
+          <p class="form-ok" id="access-ok" role="status" hidden></p>
+        </form>
+      </div>
+      <aside class="briefing">
+        <p class="kicker neutral">Not ready to share anything?</p>
+        <p class="headline">Explore the demo first</p>
+        <p class="small muted">Two read-only accounts show the product with invented data: Contoso, a single company, and Fund III, a four-company fund. The sign-in page lists both, with their passwords.</p>
+        <p><a class="linkbtn arrow" href="/login">Explore the demo</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <p class="small muted">Tranche Security (beta). A prototype built for Launching Technology Ventures at Harvard Business School. All demo data is invented.</p>
+    <p class="small"><a href="/login">Sign in</a></p>
+  </footer>
+</main>
+<script src="/landing.js"></script>
+</body>
+</html>

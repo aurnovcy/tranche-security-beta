@@ -1,0 +1,142 @@
+// The landing page is generated from the product on every build. These tests show that a change to the product
+// reaches the page with no hand edit, and that a change the page cannot follow stops the build instead.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { sources, landingFacts } from "../landing/facts.mjs";
+import { renderLanding, TEMPLATE, FALLBACK } from "../landing/render.mjs";
+import { POSITIONING, COVERAGE } from "../landing/copy.mjs";
+import { inventory, driftReport } from "../landing/drift.mjs";
+import { pageLines, changes } from "../landing/changes.mjs";
+import { assess } from "../../risk-engine/src/assess.mjs";
+import { DEMO_AS_OF } from "../worker/demo.mjs";
+
+const NOW = new Date(DEMO_AS_OF);
+const page = (src = sources()) => renderLanding({ facts: landingFacts(src) });
+const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const withNames = (change) => {
+  const src = sources();
+  src.names = structuredClone(src.names);
+  change(src.names);
+  return src;
+};
+
+test("every placeholder resolves, and the figures are the engine's own numbers", () => {
+  const src = sources();
+  const { html, warnings } = page(src);
+  assert.doesNotMatch(html, /\{\{|\}\}/);
+  assert.deepEqual(warnings, []);
+  const r = assess({ ...src.contoso, now: NOW }).resilience;
+  const t = text(html);
+  assert.match(t, new RegExp(`Contoso scores ${r.score} against a target of ${r.target}`));
+  assert.match(t, new RegExp(`from ${r.score} to ${r.plan.projected}`));
+  for (const k of Object.keys(r.pillars)) assert.match(html, new RegExp(`bar-value">${r.pillars[k].score}<`));
+  const fund = src.fund.map((x) => assess({ ...x, now: NOW }).resilience.score);
+  assert.match(html, new RegExp(`value">${Math.round(fund.reduce((a, b) => a + b, 0) / fund.length)}<`));
+});
+
+test("a product change reaches the page with no edit to the page", () => {
+  const before = text(page().html);
+  const src = sources();
+  src.contoso.controls.environments.find((e) => e.name === "Disaster recovery site").isolation = "logically-isolated";
+  const after = assess({ ...src.contoso, now: NOW }).resilience.score;
+  assert.notEqual(after, 49);
+  const t = text(page(src).html);
+  assert.match(t, new RegExp(`Contoso scores ${after} against`));
+  assert.doesNotMatch(t, /Contoso scores 49 against/);
+  assert.match(before, /Contoso scores 49 against/);
+});
+
+test("the positioning is hand-written landing copy, not read out of the app's code", () => {
+  const { html } = page();
+  assert.match(html, new RegExp(`<p class="kicker">${POSITIONING}</p>`));
+  assert.match(html, new RegExp(`<title>Tranche Security · ${POSITIONING}</title>`));
+  // The landing page reads names, not the app's source, so teammates can refactor app.js and dossier.js freely.
+  assert.deepEqual(Object.keys(sources()).sort(), ["connectors", "contoso", "fund", "names", "onboarding", "resilienceJs"]);
+  for (const f of ["../public/app.js", "../../company-dashboard/dossier.js"]) assert.match(readFileSync(new URL(f, import.meta.url), "utf8"), /window\.TrancheNames\./);
+});
+
+test("renamed, removed and new tabs follow the product, and a new tab asks for its line", () => {
+  const src = withNames((n) => {
+    n.companyTabs = n.companyTabs.filter(([id]) => id !== "services").map(([id, l]) => [id, id === "runway" ? "Support runway" : l]);
+    n.companyTabs.splice(n.companyTabs.findIndex(([id]) => id === "plan") + 1, 0, ["tabletop", "Tabletop exercise"]);
+  });
+  const { html, warnings } = page(src);
+  assert.match(html, /<strong>Support runway\.<\/strong>/);
+  assert.doesNotMatch(html, /<strong>Services\.<\/strong>/);
+  assert.match(html, /<strong>Tabletop exercise\.<\/strong><\/li>/);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /Tabletop exercise/);
+});
+
+test("the setup sources follow the product's onboarding list", () => {
+  const src = sources();
+  assert.match(text(page(src).html), /Read-only access to AWS, Microsoft Azure or Google Cloud, with ServiceNow for business context/);
+  src.onboarding = [...src.onboarding, { id: "oci", name: "Oracle Cloud", kind: "cloud" }];
+  assert.match(text(page(src).html), /Google Cloud or Oracle Cloud, with ServiceNow/);
+});
+
+test("when the product stops providing a fact, the page is not regenerated", () => {
+  assert.throws(() => page(withNames((n) => { delete n.companyTabs; })), /could not read the company tabs/);
+  const bad = readFileSync(TEMPLATE, "utf8").replace("{{asOf}}", "{{contoso.retiredField}}");
+  assert.throws(() => renderLanding({ template: bad }), /no longer provides: contoso.retiredField/);
+});
+
+test("links go only to the sign-in page or to sections that exist", () => {
+  const { html } = page();
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+    if (href.startsWith("#")) assert.ok(ids.has(href.slice(1)), href);
+    else assert.ok(["/", "/login", "/editorial.css", "/landing.css", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"].includes(href), href);
+  }
+});
+
+test("the fund section leads with the fund views that are live at /fund/", () => {
+  const t = text(page().html);
+  const at = (s) => t.indexOf(s);
+  for (const s of ["Fund plan.", "IC one-pager.", "Deadlines.", "Resilience by company."]) assert.ok(at(s) > 0, s);
+  assert.ok(at("Fund plan.") < at("Resilience by company.") && at("IC one-pager.") < at("Supplier concentration."));
+});
+
+test("drift check: everything the live site shows has a landing page decision", () => {
+  const { rows, problems } = driftReport();
+  assert.deepEqual(problems, []);
+  for (const k of ["view:fund", "fundview:plan", "fundview:ic", "fundview:deadlines", "tab:runway"]) assert.ok(rows.some((r) => r.key === k), k);
+});
+
+test("drift check names a new view with no decision and a decision for a view that is gone", () => {
+  const inv = inventory();
+  const items = [...inv.items.filter((i) => i.key !== "fundview:ic"), { key: "view:benchmarks", label: "Benchmarks", where: "App view" }];
+  const { problems } = driftReport({ items, fundViewsRead: true });
+  assert.equal(problems.length, 2);
+  assert.match(problems.join("\n"), /no landing page decision: App view "Benchmarks"/);
+  assert.match(problems.join("\n"), /still covers "fundview:ic"/);
+  assert.ok(COVERAGE["fundview:ic"]);
+});
+
+test("if the page cannot be regenerated, the build ships the last good page and the deploy goes on", () => {
+  const fallback = readFileSync(FALLBACK, "utf8");
+  assert.match(fallback, /<h1 id="hero-title"/);
+  assert.doesNotMatch(fallback, /\{\{|\}\}/);
+  const src = readFileSync(new URL("../build.mjs", import.meta.url), "utf8");
+  assert.match(src, /readFileSync\(join\(PLATFORM, "landing", "fallback\.html"\)/);
+});
+
+test("the change summary lists the sentences a product change adds to and removes from the page", () => {
+  const before = pageLines(page().html);
+  const src = sources();
+  src.contoso.controls.environments.find((e) => e.name === "Disaster recovery site").isolation = "logically-isolated";
+  const { removed, added } = changes(before, pageLines(page(src).html));
+  assert.ok(removed.some((l) => /Contoso scores 49 against/.test(l)));
+  assert.ok(added.some((l) => /Contoso scores \d+ against/.test(l)));
+  assert.ok(!added.some((l) => /<|\{\{/.test(l)));
+});
+
+test("the build regenerates the page, and the template is never served as is", () => {
+  // Other suites run build() at import, in parallel, so this checks the wiring rather than racing them for dist/.
+  const src = readFileSync(new URL("../build.mjs", import.meta.url), "utf8");
+  assert.match(src, /renderLanding\(\)/);
+  assert.match(src, /writeFileSync\(join\(dist, "landing.html"\), landing.html\)/);
+  assert.ok(!existsSync(new URL("../public/landing.html", import.meta.url).pathname));
+  assert.ok(!existsSync(new URL("../public/landing.template.html", import.meta.url).pathname));
+});

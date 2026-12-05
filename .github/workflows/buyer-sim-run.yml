@@ -1,0 +1,63 @@
+# One click runs the whole simulated-buyer loop: five buyers use the app, a separate grader ranks
+# what they hit, and Claude opens one pull request per fix. Merging a fix to main starts the
+# "Buyer re-test" workflow, which proves the fix on the screens buyers use.
+# Start it from GitHub: Actions > Buyer simulation > Run workflow.
+# Needs: an ANTHROPIC_API_KEY repository secret, and the repo setting "Allow GitHub Actions to create
+# and approve pull requests" (Settings > Actions > General), because the PRs are opened with this
+# workflow's own token. A person's merge still starts the re-test.
+# Each run calls the Anthropic API and is billed to that key.
+name: Buyer simulation
+on:
+  workflow_dispatch:
+    inputs:
+      fixes:
+        description: "How many fix pull requests to open"
+        default: "3"
+        type: choice
+        options: ["1", "2", "3"]
+concurrency:
+  group: buyer-simulation
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the app, full mode, the fund view and the text browser
+        run: bash buyer-sims/up.sh
+      - name: Write the persona cards (answer keys stay out)
+        run: node buyer-sims/make-cards.mjs
+      - name: Run the buyers, the grader and the fixes
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Read buyer-sims/run-prompt.md and follow it exactly.
+            Fixes to open: ${{ inputs.fixes }}
+          claude_args: >-
+            --model claude-opus-5-5
+            --max-turns 300
+            --allowedTools "Task,Bash,Read,Write,Edit,Glob,Grep"
+      - name: Keep the run (answers, traces, grades, issues)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buyer-simulation-${{ github.run_number }}
+          path: |
+            buyer-sims/out/runs/
+            buyer-sims/out/traces/
+            buyer-sims/out/grades.json
+            buyer-sims/out/issues.md

@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Tranche Security shows how fast each company in a private equity portfolio would recover from a cyberattack, and which fixes raise its resilience most for the effort.">
+<meta name="description" content="Tranche Security estimates how quickly each company in a private equity portfolio could recover from a cyberattack, and ranks the fixes that raise its resilience most for the effort.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -23,6 +23,7 @@
       <a href="#product">Product</a>
       <a href="#funds">For funds</a>
       <a href="#companies">For companies</a>
+      <a href="#trust">Security</a>
       <a href="/login">Sign in</a>
     </nav>
     <a class="btn btn-primary btn-sm" href="#access">Request access</a>
@@ -34,19 +35,43 @@
     <div class="wrap hero-copy">
       <p class="kicker">{{positioning}}</p>
       <h1 id="hero-title">Cyber resilience for every company in your fund.</h1>
-      <p class="lede">Tranche shows how fast each portfolio company would recover from an attack, and which fixes raise its score most for the effort.</p>
+      <p class="lede">Tranche estimates how quickly each portfolio company could recover from an attack and ranks the fixes that raise its resilience most for the effort, from the 100-day plan to exit.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#access">Request access</a>
         <a class="btn btn-ghost" href="/login">Explore the demo</a>
       </div>
-      <p class="note">The demo is read-only and uses invented companies.</p>
+      <p class="note">The demo is read-only and uses invented companies. <a href="#companies">Running a portfolio company? See what you get.</a></p>
     </div>
     <div class="wrap">
-      <figure class="frame frame-hero">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-        <img src="/shot-fund-overview.jpg" alt="The fund view in Tranche: every company's resilience score side by side, with the fund average." loading="eager">
-        <figcaption class="chip">{{fund.name}} average {{fund.average}}, from {{fund.lowest.score}} to {{fund.highest.score}}</figcaption>
+      <figure class="shot shot-hero">
+        <div class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <picture>
+            <source media="(max-width: 639px)" srcset="/shot-fund-overview-phone.jpg" width="429" height="320">
+            <img src="/shot-fund-overview.jpg" alt="The fund view in Tranche: every company's resilience score side by side, with the fund average." width="1234" height="492" loading="eager">
+          </picture>
+        </div>
+        <figcaption class="caption">{{fund.name}} average {{fund.average}}, from {{fund.lowest.score}} to {{fund.highest.score}}, against a target of {{fund.target}}. Invented demo data.</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section class="proof" id="proof" aria-labelledby="proof-title">
+    <div class="wrap proof-in">
+      <div class="proof-copy">
+        <p class="eyebrow">Why resilience</p>
+        <h2 id="proof-title">A low risk score is not a fast recovery.</h2>
+        <p>A risk score counts open findings. It does not see where the backups sit, so a company can look safe and still score lowest on recovery.</p>
+      </div>
+      <!-- Drawn from the engine's live result for the Fund III demo: the company with a low risk score and the lowest resilience. -->
+      <div class="compare">
+        <p class="compare-name">{{fund.lookSafe.name}}<span>{{fund.name}} demo</span></p>
+        <div class="compare-stats">
+          <p class="stat"><span class="stat-label">Risk score</span><strong>{{fund.lookSafe.risk}}</strong><span class="stat-note">{{fund.lookSafe.riskBand}} risk</span></p>
+          <p class="stat stat-flag"><span class="stat-label">Resilience</span><strong>{{fund.lookSafe.resilience}}</strong><span class="stat-note">target {{fund.target}}</span></p>
+        </div>
+        <p class="compare-why"><strong>{{fund.lookSafe.pillar}} caps it.</strong> {{fund.lookSafe.reason}}</p>
+      </div>
     </div>
   </section>
 
@@ -57,7 +82,7 @@
         <article class="card">
           <span class="card-n">01</span>
           <h3>See every company's resilience</h3>
-          <p>One score per company on {{pillarCountWord}} pillars, each measured in time, side by side.</p>
+          <p>One score per company on {{pillarCountWord}} pillars, side by side, with the gap that caps each one.</p>
         </article>
         <article class="card">
           <span class="card-n">02</span>
@@ -66,7 +91,7 @@
         </article>
         <article class="card">
           <span class="card-n">03</span>
-          <h3>Get ready for the quantum deadline</h3>
+          <h3>Plan the move to post-quantum encryption</h3>
           <p>Which encryption has to change at each company, and in what order.</p>
         </article>
       </div>
@@ -74,17 +99,19 @@
   </section>
 
   <div class="product" id="product">
-    <section class="feature" id="fund-plan" aria-labelledby="fund-plan-title">
+    <section class="feature feature-wide" id="fund-plan" aria-labelledby="fund-plan-title">
       <div class="wrap feature-in">
         <div class="feature-copy">
           <p class="eyebrow">Fund plan</p>
-          <h2 id="fund-plan-title">Spend the next dollar where it buys the most resilience.</h2>
-          <p>Every move at every company, ranked by score per effort, with shared moves grouped into fund programs.</p>
+          <h2 id="fund-plan-title">Put the next week of work where it buys the most resilience.</h2>
+          <p>Every move at every company, ranked by score per effort. A move several companies share becomes one fund program.</p>
         </div>
-        <figure class="frame">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="/shot-fund-plan.jpg" alt="The fund plan: moves across the fund's companies, ranked by resilience gained per unit of effort." loading="lazy">
-          <figcaption class="chip">Top {{contoso.movesWord}} moves lift {{contoso.name}} from {{contoso.score}} to {{contoso.projected}}</figcaption>
+        <figure class="shot">
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="/shot-fund-plan.jpg" alt="The fund plan: where the top three moves take each company, against the target." width="1234" height="476" loading="lazy">
+          </div>
+          <figcaption class="caption">Three moves at each company would lift {{fund.name}} from {{fund.average}} to {{fund.projectedAverage}}.</figcaption>
         </figure>
       </div>
     </section>
@@ -94,12 +121,14 @@
         <div class="feature-copy">
           <p class="eyebrow">Deadlines</p>
           <h2 id="deadlines-title">Every end-of-support date in the fund, on one calendar.</h2>
-          <p>A deadline shared by several companies becomes one program instead of several surprises.</p>
+          <p>A date shared by several companies becomes one program: plan one migration and negotiate extended updates once.</p>
         </div>
-        <figure class="frame">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="/shot-fund-deadlines.jpg" alt="Fund deadlines: platforms, certificates and packages with an end date, across the fund." loading="lazy">
-          <figcaption class="chip">{{fund.legacy.label}} at {{fund.legacy.companies}} companies, {{fund.legacy.date}}</figcaption>
+        <figure class="shot">
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="/shot-fund-deadlines.jpg" alt="Fund deadlines: systems already out of support and the dates still to come, across the fund." width="984" height="423" loading="lazy">
+          </div>
+          <figcaption class="caption">{{fund.legacy.label}} leaves support on {{fund.legacy.date}} at {{fund.legacy.companies}} companies, {{fund.legacy.systems}} systems in all.</figcaption>
         </figure>
       </div>
     </section>
@@ -109,12 +138,14 @@
         <div class="feature-copy">
           <p class="eyebrow">IC one-pager</p>
           <h2 id="ic-title">The fund's resilience on one page for the investment committee.</h2>
-          <p>Scores, gaps to target and the plan, ready to print.</p>
+          <p>Scores, gaps to target, shared deadlines and the decisions to make, ready to print.</p>
         </div>
-        <figure class="frame">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="/shot-fund-ic.jpg" alt="The IC one-pager: the fund's resilience summarized on one printable page." loading="lazy">
-          <figcaption class="chip">{{fund.supplier.companies}} of {{fund.companies}} companies rely on {{fund.supplier.vendor}}</figcaption>
+        <figure class="shot">
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="/shot-fund-ic.jpg" alt="The IC one-pager: the fund's headline, summary and key figures on one printable page." width="820" height="425" loading="lazy">
+          </div>
+          <figcaption class="caption">{{fund.atTarget}} of {{fund.companies}} companies at target today, {{fund.atTargetAfter}} after the plan.</figcaption>
         </figure>
       </div>
     </section>
@@ -124,20 +155,46 @@
         <div class="feature-copy">
           <p class="eyebrow">Company view</p>
           <h2 id="company-title">A short plan the CTO can act on.</h2>
-          <p>A few moves instead of a thousand findings, each with the score it adds.</p>
+          <p>A few moves instead of a thousand findings, each with the score it adds and the reason behind it.</p>
         </div>
-        <figure class="frame frame-panel">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <!-- Drawn from the engine's live result for the Contoso demo, so it changes when the product does. -->
-          <div class="panel-app">
-            <p class="panel-app-kicker">{{contoso.name}} · Resilience brief</p>
-            <p class="panel-app-score"><strong>{{contoso.score}}</strong><span>target {{contoso.target}}</span></p>
-            <ul class="pillar-bars">
-              {{{pillarChart}}}
-            </ul>
-            <p class="panel-app-foot">{{contoso.weakest}} caps the score. The top {{contoso.movesWord}} moves lift it to {{contoso.projected}}.</p>
+        <figure class="shot">
+          <div class="frame frame-panel">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <!-- Drawn from the engine's live result for the Contoso demo, so it changes when the product does. -->
+            <div class="panel-app">
+              <p class="panel-app-kicker">{{contoso.name}} · Resilience brief</p>
+              <p class="panel-app-score"><strong>{{contoso.score}}</strong><span>target {{contoso.target}}</span></p>
+              <ul class="pillar-bars">
+                {{{pillarChart}}}
+              </ul>
+              <p class="panel-app-foot">{{contoso.weakest}} caps the score. The top {{contoso.movesWord}} moves take it from {{contoso.score}} to {{contoso.projected}}.</p>
+            </div>
           </div>
           <figcaption class="sr-only">{{contoso.name}} scores {{contoso.score}} against a target of {{contoso.target}}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="feature" id="quantum" aria-labelledby="quantum-title">
+      <div class="wrap feature-in">
+        <div class="feature-copy">
+          <p class="eyebrow">{{views.quantum}}</p>
+          <h2 id="quantum-title">Know which encryption has to change, and in what order.</h2>
+          <p>NIST published its first post-quantum cryptography standards in August 2024. Tranche maps each company's encryption and orders the changes in waves.</p>
+        </div>
+        <figure class="shot">
+          <div class="frame frame-panel">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <!-- Drawn from the engine's live result for the Contoso demo. -->
+            <div class="panel-app">
+              <p class="panel-app-kicker">{{contoso.name}} · Quantum readiness, wave by wave</p>
+              <ul class="pillar-bars">
+                {{{quantumChart}}}
+              </ul>
+              <p class="panel-app-foot">{{contoso.quantum.hndl}} of {{contoso.quantum.endpoints}} endpoints carry data that outlives {{contoso.quantum.planningYear}} over classical key exchange.</p>
+            </div>
+          </div>
+          <figcaption class="sr-only">{{contoso.name}} scores {{contoso.quantum.score}} on quantum readiness against a target of {{contoso.quantum.target}}</figcaption>
         </figure>
       </div>
     </section>
@@ -145,20 +202,18 @@
 
   <section class="readers" id="readers" aria-labelledby="readers-title">
     <div class="wrap">
-      <h2 id="readers-title" class="section-title">Built for both sides of the deal</h2>
+      <h2 id="readers-title" class="section-title">Built for the fund and its companies</h2>
       <div class="grid-2">
         <section class="panel" id="funds" aria-labelledby="funds-title">
           <p class="eyebrow">For funds</p>
           <h3 id="funds-title">Operating partners and deal teams</h3>
           <ul class="list">
-            <li><strong>Fund plan</strong><span>Moves across the fund, ranked by score per effort.</span></li>
-            <li><strong>IC one-pager</strong><span>The fund's resilience on one printed page.</span></li>
-            <li><strong>Deadlines</strong><span>Every end-of-support date across the fund.</span></li>
             <li><strong>Resilience by company</strong><span>Every company side by side on the {{pillarCountWord}} pillars.</span></li>
+            <li><strong>Breach scenarios</strong><span>Pick a supplier, or each company's worst way in, and see which companies it reaches.</span></li>
             <li><strong>Supplier concentration</strong><span>Which suppliers sit under several companies.</span></li>
             <li><strong>{{views.quantum}}</strong><span>Who is furthest from post-quantum encryption.</span></li>
           </ul>
-          <p class="panel-foot">For diligence, the 100-day plan, the hold and the exit.</p>
+          <p class="panel-foot">Plus the fund plan, deadlines and IC one-pager shown above.</p>
         </section>
         <section class="panel" id="companies" aria-labelledby="companies-title">
           <p class="eyebrow">For companies</p>
@@ -166,7 +221,7 @@
           <ul class="list">
             {{{resilienceTabs}}}
           </ul>
-          <p class="panel-foot">Plus the evidence: {{{evidenceTabs}}}, with setup guides for {{connectors.total}} tools.</p>
+          <p class="panel-foot">Plus the evidence: {{{evidenceTabs}}}, and setup guides for {{connectors.total}} tools.</p>
         </section>
       </div>
     </div>
@@ -176,12 +231,20 @@
     <div class="wrap">
       <h2 id="how-title" class="section-title">How it works</h2>
       <ol class="steps">
-        <li><span class="step-n">1</span><strong>Connect</strong><span>Read-only cloud, or an SBOM</span></li>
+        <li><span class="step-n">1</span><strong>Connect</strong><span>Read-only cloud, plus an SBOM and inventory</span></li>
         <li><span class="step-n">2</span><strong>Score</strong><span>{{pillarCountWord}} pillars, each in time</span></li>
         <li><span class="step-n">3</span><strong>Rank</strong><span>Fixes by score per effort</span></li>
         <li><span class="step-n">4</span><strong>Report</strong><span>Fund plan and IC page</span></li>
       </ol>
-      <p class="how-note">Read-only access to {{setup.cloud}}, with {{setup.context}} for business context. Never your source code.</p>
+      <section class="trust" id="trust" aria-labelledby="trust-title">
+        <h3 id="trust-title">What it reads, and what it never touches</h3>
+        <ul class="trust-list">
+          <li><strong>Reads</strong><span>Read-only access to {{setup.cloud}}, with {{setup.context}} for business context: certificate and TLS settings, and service records.</span></li>
+          <li><strong>Never touches</strong><span>Source code, private keys, traffic, logs or stored data, and nothing that can change your account.</span></li>
+          <li><strong>Stays with you</strong><span>Cloud credentials stay on the machine that runs the agent. The workspace gets only the mapped facts, over a sync token you can revoke.</span></li>
+          <li><strong>You choose</strong><span>The rest comes from files you supply: a software bill of materials and an inventory of platforms, network segments, services and restore tests.</span></li>
+        </ul>
+      </section>
     </div>
   </section>
 

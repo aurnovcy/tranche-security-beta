@@ -5,7 +5,7 @@
 
 export const TAB_NOTES = {
   brief: "The score against its target, and what caps it.",
-  services: "Each service's outage tolerance, tested by restores.",
+  services: "Each service's outage tolerance, checked against your restore tests.",
   runway: "Which systems lose security updates, and when.",
   drill: "What an intruder could reach from an entry point.",
   plan: "Every move with its score gain, effort and owner.",
@@ -29,7 +29,7 @@ export const COVERAGE = {
   "view:portfolio": "funds",
   "view:fund": "funds",
   "view:dossier": "company-view",
-  "view:quantum": "outcomes",
+  "view:quantum": "quantum",
   "view:add": "not marketed",
   // Lewis's fund dashboard at /fund/ (pe-dashboard/src/App.tsx)
   "fundview:overview": "top",

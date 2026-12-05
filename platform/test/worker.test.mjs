@@ -75,6 +75,11 @@ test("signed out, the home page is the public landing page; signed in, it is the
   assert.equal(out.text, "asset:/landing.html");
   assert.match(out.res.headers.get("Cache-Control"), /no-store/);
   for (const path of ["/landing.js", "/landing.css"]) assert.equal((await call(env, "GET", path)).status, 200, path);
+  // Every file the landing page loads (images, phone variants in srcset, styles, icons) is served to a signed-out visitor.
+  const page = readFileSync(join(ROOT, "platform", "dist", "landing.html"), "utf8");
+  const files = [...page.matchAll(/(?:src|srcset|href)="(\/[\w.-]+\.(?:jpg|png|svg|ico|css|js))"/g)].map((m) => m[1]);
+  assert.ok(files.includes("/shot-fund-overview-phone.jpg"));
+  for (const path of new Set(files)) assert.equal((await call(env, "GET", path)).status, 200, path);
   const cookie = await signIn(env, DEMO_PE, "demo-pass-123");
   assert.equal((await call(env, "GET", "/", { cookie })).text, "asset:/app.html");
 });

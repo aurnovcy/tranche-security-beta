@@ -131,7 +131,7 @@ const WRITER_SYSTEM = `${PRODUCT}
 A push to the product just changed something a buyer would notice. Update the landing page so it stays current and true, then hand it to June, who approves the pull request with one click. Every customer-visible change gets a page update, small ones included.
 
 How to decide:
-- Map the change to the page: the hero (top), the three outcome cards (outcomes), one feature section per product screen (fund-plan, deadlines, ic-page, company-view), the funds and companies lists (funds, companies), the four-step strip (how), and the request form (access). Each is a <section id="..."> in landing.template.html.
+- Map the change to the page: the hero (top), the risk-score-versus-resilience comparison (proof), the three outcome cards (outcomes), one feature section per product screen (fund-plan, deadlines, ic-page, company-view, quantum), the funds and companies lists (funds, companies), the four-step strip and what the product reads (how, trust), and the request form (access). Each is a <section id="..."> in landing.template.html.
 - Keep the page a product page: short headlines, one line of copy per block, no long paragraphs. A new capability gets a card, a list line or a feature section, not prose. Screenshots (shot-*.jpg) are not yours to change; if one no longer matches the product, say so in flags_for_june.
 - Decide the action: auto-update (already handled by placeholders), rewrite, add to a section, add a section for a substantial new capability, or remove a claim.
 - A claim the product no longer backs comes off first. A false page is worse than a stale one.

@@ -26,7 +26,6 @@ jobs:
           node-version: 22
       - name: Install the app and a browser
         run: |
-          npm ci --prefix platform --no-audit --no-fund
           npm ci --prefix pe-dashboard --no-audit --no-fund
           mkdir -p "$RUNNER_TEMP/pw"
           npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.57.0

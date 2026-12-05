@@ -40,6 +40,7 @@ const env = {
         SIGNUP_CODE: pick("SIGNUP_CODE", () => randomBytes(6).toString("hex")),
       }
     : {}),
+  WAITLIST: new MemoryKV(), // landing page access requests, held in memory locally
   ASSETS: {
     async fetch(request) {
       const path = new URL(request.url).pathname;

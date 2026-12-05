@@ -1,0 +1,41 @@
+# Checks every pull request and every push to main the way Cloudflare will build it, and shows what the public
+# landing page will say differently. Cloudflare still deploys main on its own; this check never deploys anything.
+name: Site build and landing page
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build from a fresh checkout, as Cloudflare does (deploy dry run)
+        working-directory: platform
+        run: npx -y wrangler@4 versions upload --dry-run --outdir "$RUNNER_TEMP/wrangler"
+
+      - name: Tests
+        working-directory: platform
+        run: npm test
+
+      - name: Landing page coverage (drift check)
+        if: always()
+        run: node platform/landing/drift.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: What the landing page will say differently
+        if: always()
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node platform/landing/changes.mjs "$BASE" >> "$GITHUB_STEP_SUMMARY"

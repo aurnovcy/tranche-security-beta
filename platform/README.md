@@ -21,7 +21,7 @@ No install and no Cloudflare account. From the repo root, in PowerShell:
 ```powershell
 node platform\dev-server.mjs
 ```
-Open http://localhost:8787 and sign in with a demo account from the table above. This matches the deployed site: demo-only mode.
+Open http://localhost:8787 for the landing page, or http://localhost:8787/login to sign in with a demo account from the table above. This matches the deployed site: demo-only mode.
 
 To try workspace creation locally too, run full mode. It generates an invite code and prints it. Data lives in memory and is lost when you stop it.
 ```powershell
@@ -75,3 +75,15 @@ The fake DOM catches script errors, but it is not a browser. Open the app in a r
 - One customer cannot read another's companies. This is tested.
 
 Both demo accounts have a **Quantum Readiness** tab inside the signed-in app (the company tab is **Cyber Resiliency**). It is narrowed to quantum readiness: the index and its six components, the Quantum CBOM (downloadable as CycloneDX 1.6), migration guidance with the index after each step, and the quantum connectors. Four tabs are posture views adapted from cryptographic posture management: Asset discovery (stages and an asset graph), Root causes (fix once, close many, with red paths to affected assets), Agent verification (rule-based checks and recommendations a person approves), and Policy (rules mapped to NIST, CNSA 2.0, PCI DSS, and BSI). The PE view adds Shared root causes.
+
+## Landing page (self-updating)
+
+Signed-out visitors to `/` get the public landing page; signed-in users still get the app. The page is generated on every build by `platform/landing/render.mjs`, so it follows the product without hand edits:
+
+- **Facts come from the product** (`platform/landing/facts.mjs`): the pillar names and questions, the view and tab names, the connector count, and every number in the figures, computed by the engine on the Contoso and Fund III demos.
+- **Names live in one file**, `design/names.js`. The app (`app.js`, `dossier.js`) and the landing page both read it, so a rename shows up in both, and the app's code can be refactored without breaking the page.
+- **Prose and positioning are hand-written** in `platform/landing/landing.template.html` and `platform/landing/copy.mjs` (the positioning line, and one line per tab). A new tab appears by name with a build warning until it gets a line; a removed tab drops off.
+- **Drift check** (`node platform/landing/drift.mjs`): lists everything the live site shows (app views, dossier tabs, the fund dashboard's views at `/fund/`, onboarding sources, connectors) and the landing section that covers each, from `COVERAGE` in `copy.mjs`. Anything new without a decision, or a decision for something that is gone, is named in the build log, and the tests fail on it.
+- **If the page cannot be regenerated**, the build ships the last good page, `platform/landing/fallback.html`, with a warning, so a product deploy is never blocked by the landing page. Refresh it after landing changes with `node platform/landing/render.mjs --snapshot`.
+- **CI** (`.github/workflows/landing-page.yml`) runs on every pull request and push to main: a fresh-checkout deploy dry run, the tests, the drift check, and a summary of what the landing page will say differently (`platform/landing/changes.mjs`). It never deploys.
+- **Request access** stores each request in a `WAITLIST` KV namespace if one is bound, otherwise in `DATA` under its own `access:` keys (rate limits under `rl:a:`), so it never touches accounts. With neither bound, the form says requests are not open yet.

@@ -3,7 +3,7 @@
 // Usage: TrancheDossier.mount(rootElement, data, { embedded, initialIndex, audience, sourceNote })
 //   data = { generatedAt, connectors, companies: [{ assessment, sbom, cbom, coverage? }] }
 //   audience "company" labels it a company dossier (a standalone company); the default is a portco dossier.
-// Requires design/ui.js (window.TrancheUI) and company-dashboard/resilience.js (window.TrancheResilience).
+// Requires design/ui.js (window.TrancheUI), design/names.js (window.TrancheNames) and company-dashboard/resilience.js (window.TrancheResilience).
 (function () {
   const {
     h, round1, plural, lower1, bandTag, tierTag, readinessTag, quantumTag, severityTag, lifecycleTag, isolationTag,
@@ -31,9 +31,9 @@
     data.companies.forEach((c, i) => picker.append(h("option", { value: String(i), text: c.assessment.name })));
     picker.value = String(opts.initialIndex ?? 0);
 
-    const tabNames = [["brief", "Resilience brief"], ["services", "Services"], ["runway", "Runway"], ["drill", "Breach drill"], ["plan", "Plan and targets"],
-      ["thirdparty", "Third Party Risk"], ["quantum", "Quantum Safe"], ["controls", "Compensating Controls"], ["connectors", "Connectors"]];
-    const EVIDENCE_FROM = "thirdparty";
+    // Tab names and order live in design/names.js, which the landing page reads too.
+    const tabNames = window.TrancheNames.companyTabs;
+    const EVIDENCE_FROM = window.TrancheNames.evidenceFrom;
     const drillState = {};
     const panels = {};
     const tabButtons = {};

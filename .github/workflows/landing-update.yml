@@ -17,6 +17,8 @@ on:
       # The simulated buyers and agent definitions are team tooling, not the product.
       - "buyer-sims/**"
       - ".claude/**"
+  # Run it by hand (Actions > Landing page update > Run workflow) to check the setup; it reads main's last commit.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -37,11 +39,12 @@ jobs:
       BRANCH: landing-update
       BASE_SHA: ${{ github.event.before }}
       HEAD_SHA: ${{ github.sha }}
-      OUT: ${{ runner.temp }}/landing-update
     steps:
       - name: Check the API key is set
         id: key
         run: |
+          # The runner context is not available in job-level env, so the output folder is set here.
+          echo "OUT=$RUNNER_TEMP/landing-update" >> "$GITHUB_ENV"
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "Layer 2 is off: add the ANTHROPIC_API_KEY secret to turn it on." >> "$GITHUB_STEP_SUMMARY"
             echo "on=false" >> "$GITHUB_OUTPUT"
@@ -80,7 +83,7 @@ jobs:
 
       - name: Read the push and update the page (chain of judgment, steps 1 to 7)
         if: steps.key.outputs.on == 'true'
-        run: node platform/landing/update/run.mjs "$BASE_SHA" "$HEAD_SHA" "$OUT"
+        run: node platform/landing/update/run.mjs "${BASE_SHA:-$HEAD_SHA~1}" "$HEAD_SHA" "$OUT"
 
       - name: Commit to the update branch and open or update the PR (step 8)
         if: steps.key.outputs.on == 'true'

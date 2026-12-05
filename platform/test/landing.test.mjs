@@ -96,7 +96,7 @@ test("links go only to the sign-in page or to sections that exist", () => {
 test("the page is a product page: the fund views that are live at /fund/ each get a screen, in order", () => {
   const { html } = page();
   const at = (s) => html.indexOf(s);
-  const order = ['id="top"', 'id="outcomes"', 'id="fund-plan"', 'id="deadlines"', 'id="ic-page"', 'id="company-view"', 'id="funds"', 'id="companies"', 'id="how"', 'id="access"'];
+  const order = ['id="top"', 'id="proof"', 'id="outcomes"', 'id="fund-plan"', 'id="deadlines"', 'id="ic-page"', 'id="company-view"', 'id="quantum"', 'id="funds"', 'id="companies"', 'id="how"', 'id="trust"', 'id="access"'];
   for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
   for (const shot of ["fund-overview", "fund-plan", "fund-deadlines", "fund-ic"]) {
     assert.match(html, new RegExp(`<img src="/shot-${shot}\\.jpg" alt="[^"]+"`));
@@ -105,6 +105,43 @@ test("the page is a product page: the fund views that are live at /fund/ each ge
   // No essay elements: no numbered figures, captions with sources, or long paragraphs.
   assert.doesNotMatch(html, /Figure \d|class="source"/);
   for (const [, p] of html.matchAll(/<p[^>]*>([^<]*)<\/p>/g)) assert.ok(p.split(/\s+/).length <= 40, p);
+});
+
+test("each figure caption states a fact about the fund its screen shows, read from the engine", () => {
+  const src = sources();
+  const t = text(page(src).html);
+  const fund = src.fund.map((x) => assess({ ...x, now: NOW }));
+  const target = fund[0].resilience.target;
+  const avg = (xs) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
+  const now = fund.map((a) => a.resilience.score);
+  const after = fund.map((a) => a.resilience.plan.projected);
+  assert.match(t, new RegExp(`Three moves at each company would lift Fund III from ${avg(now)} to ${avg(after)}`));
+  assert.match(t, new RegExp(`${now.filter((x) => x >= target).length} of ${fund.length} companies at target today, ${after.filter((x) => x >= target).length} after the plan`));
+  // The Contoso demo is not in Fund III, so no fund screen's caption may cite it.
+  for (const [, cap] of page(src).html.matchAll(/<figcaption class="caption">([^<]*)<\/figcaption>/g)) assert.doesNotMatch(cap, /Contoso/);
+});
+
+test("the risk score versus resilience comparison is the engine's own result, and follows the product", () => {
+  const src = sources();
+  const fund = src.fund.map((x) => assess({ ...x, now: NOW }));
+  const safe = fund.filter((a) => a.resilience.band === "below" && ["low", "moderate"].includes(a.scores.band)).sort((a, b) => a.resilience.score - b.resilience.score)[0];
+  const { html } = page(src);
+  assert.match(html, new RegExp(`<p class="compare-name">${safe.name}<`));
+  assert.match(html, new RegExp(`Risk score</span><strong>${safe.scores.overall}</strong>`));
+  assert.match(html, new RegExp(`Resilience</span><strong>${safe.resilience.score}</strong>`));
+  assert.match(text(html), new RegExp(safe.resilience.pillars[safe.resilience.weakest].headline.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  // If no company looks safe while sitting below target, the claim no longer holds and the page is not regenerated.
+  const none = { ...src, fund: src.fund.filter((_, i) => !(fund[i].resilience.band === "below" && ["low", "moderate"].includes(fund[i].scores.band))) };
+  assert.ok(none.fund.length > 0 && none.fund.length < src.fund.length);
+  assert.throws(() => page(none), /low risk score and low resilience/);
+});
+
+test("the company panel shows the reason behind each pillar, and marks an estimate as one", () => {
+  const r = assess({ ...sources().contoso, now: NOW }).resilience;
+  const { html } = page();
+  for (const p of Object.values(r.pillars)) assert.ok(html.includes(p.headline.replace(/&/g, "&amp;")), p.headline);
+  const estimated = Object.values(r.pillars).filter((p) => p.measured === false).length;
+  assert.equal((html.match(/<span class="tag">Estimated<\/span>/g) || []).length, estimated);
 });
 
 test("drift check: everything the live site shows has a landing page decision", () => {

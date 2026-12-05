@@ -76,7 +76,14 @@ export function landingFacts(src = sources(), now = new Date(DEMO_AS_OF)) {
   // Company demo: Contoso.
   const c = assess({ ...src.contoso, now });
   const r = need(c.resilience, "Contoso's resilience");
-  const pillars = PILLARS.map((k, i) => ({ ...pillarNames[i], score: need(r.pillars[k]?.score, `Contoso's ${k} score`), weakest: r.weakest === k }));
+  const pillars = PILLARS.map((k, i) => ({
+    ...pillarNames[i],
+    score: need(r.pillars[k]?.score, `Contoso's ${k} score`),
+    weakest: r.weakest === k,
+    // The reason behind the score, as the product's own brief states it, and whether it was measured or estimated.
+    evidence: need(r.pillars[k]?.headline, `the reason behind Contoso's ${k} score`),
+    estimated: r.pillars[k]?.measured === false,
+  }));
   const weakest = need(pillars.find((p) => p.weakest), "Contoso's weakest pillar");
   const cliff = need(r.pillars.durability?.nextCliff, "Contoso's next end-of-support date");
   const q = need(c.qri, "Contoso's quantum readiness");
@@ -87,6 +94,13 @@ export function landingFacts(src = sources(), now = new Date(DEMO_AS_OF)) {
   const pv = portfolioView(fund);
   const scored = fund.map((a) => ({ name: a.name, score: need(a.resilience?.score, `${a.name}'s resilience`) })).sort((a, b) => a.score - b.score);
   const fundAvg = Math.round(scored.reduce((t, x) => t + x.score, 0) / scored.length);
+  const target = need(fund[0]?.resilience?.target, "the resilience target");
+  const projected = fund.map((a) => need(a.resilience.plan?.projected, `${a.name}'s projected score`));
+  // A company that looks safe on the findings-based risk score but sits below its resilience target: the contrast the
+  // product exists to show (the fund view flags the same companies). The lowest resilience among them goes on the page.
+  const lookSafe = need(fund.filter((a) => a.resilience.band === "below" && ["low", "moderate"].includes(a.scores?.band))
+    .sort((a, b) => a.resilience.score - b.resilience.score)[0], "a company with a low risk score and low resilience");
+  const lookSafeCap = lookSafe.resilience.pillars[lookSafe.resilience.weakest];
   const supplier = need([...pv.suppliers].sort((a, b) => b.share - a.share)[0], "the fund's largest supplier");
   const legacy = need([...pv.sharedLegacy].filter((l) => l.status === "ending-soon").sort((a, b) => b.systems - a.systems)[0], "the fund's shared end-of-support platform");
   const fq = need(pv.quantumReadiness, "the fund's quantum readiness");
@@ -128,6 +142,18 @@ export function landingFacts(src = sources(), now = new Date(DEMO_AS_OF)) {
       average: fundAvg,
       lowest: scored[0],
       highest: scored[scored.length - 1],
+      target,
+      projectedAverage: Math.round(projected.reduce((t, x) => t + x, 0) / projected.length),
+      atTarget: scored.filter((x) => x.score >= target).length,
+      atTargetAfter: projected.filter((x) => x >= target).length,
+      lookSafe: {
+        name: need(lookSafe.name, "the look-safe company's name"),
+        risk: need(lookSafe.scores.overall, `${lookSafe.name}'s risk score`),
+        riskBand: lookSafe.scores.band,
+        resilience: lookSafe.resilience.score,
+        pillar: need(PILLAR_LABEL[lookSafe.resilience.weakest], "the look-safe company's weakest pillar"),
+        reason: need(lookSafeCap?.headline, `what caps ${lookSafe.name}'s resilience`),
+      },
       supplier: { vendor: supplier.vendor, share: pct(supplier.share), companies: supplier.companies.length },
       legacy: { label: legacy.label, systems: legacy.systems, companies: legacy.companies.length, date: longDate(legacy.endOfSupport) },
       quantum: { score: need(fq.score, "the fund quantum index"), below: fq.ledger.filter((x) => x.score < fq.target).length },

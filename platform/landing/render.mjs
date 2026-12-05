@@ -21,7 +21,7 @@ const w = (n) => `w-${Math.max(0, Math.min(100, Math.round(n)))}`;
 const t = (n) => `t-${Math.max(0, Math.min(100, Math.round(n)))}`;
 
 function bars(rows, target) {
-  return rows.map((r) => `<li><span class="r-label">${esc(r.label)}${r.note ? ` <span class="muted">${esc(r.note)}</span>` : ""}</span>` +
+  return rows.map((r) => `<li><span class="r-label">${esc(r.label)}${r.tag ? ` <span class="tag">${esc(r.tag)}</span>` : ""}${r.note ? ` <span class="muted">${esc(r.note)}</span>` : ""}</span>` +
     `<span class="bar-track"><span class="bar-fill${r.tone ? ` ${r.tone}` : ""} ${w(r.score)}"></span><span class="target ${t(target)}"></span></span>` +
     `<span class="bar-value">${esc(r.score)}</span></li>`).join("\n        ");
 }
@@ -39,7 +39,8 @@ const listing = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join("
 export function fragments(f, warnings = []) {
   const c = f.contoso;
   return {
-    pillarChart: bars(f.pillars.map((p) => ({ label: p.label, note: p.question, score: p.score, tone: p.weakest ? "flag" : "" })), c.target),
+    // Each pillar with the product's own reason for its score, so a reader sees the evidence, not only the number.
+    pillarChart: bars(f.pillars.map((p) => ({ label: p.label, tag: p.estimated ? "Estimated" : "", note: p.evidence, score: p.score, tone: p.weakest ? "flag" : "" })), c.target),
     pillarSteps: f.pillars.map((p, i) => `<li><span class="step-n">${i + 1}</span><div><p class="headline">${esc(p.label)}</p><p>${esc(p.question)}.</p></div></li>`).join("\n      "),
     quantumChart: bars(c.quantum.trajectory.map((s, i) => {
       const [head, ...rest] = s.label.split(" · ");

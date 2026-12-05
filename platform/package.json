@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "node dev-server.mjs",
-    "test": "node --test test/landing.test.mjs test/worker.test.mjs test/views.test.mjs test/scan-tls.test.mjs ../risk-engine/test/assess.test.mjs ../risk-engine/test/readiness.test.mjs ../risk-engine/test/core.test.mjs",
+    "test": "node --test test/landing.test.mjs test/landing-update.test.mjs test/worker.test.mjs test/views.test.mjs test/scan-tls.test.mjs ../risk-engine/test/assess.test.mjs ../risk-engine/test/readiness.test.mjs ../risk-engine/test/core.test.mjs",
     "dev:cloudflare": "wrangler dev",
     "deploy": "wrangler deploy"
   },

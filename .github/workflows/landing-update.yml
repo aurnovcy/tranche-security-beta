@@ -1,0 +1,125 @@
+# Layer 2 of the self-updating landing page. On every push to main, Claude reads what changed and, when a buyer would
+# notice it, edits the landing copy and opens or updates one "Landing page update" pull request (branch landing-update).
+# Later pushes add commits to that same PR until it is merged, so related changes are reviewed together.
+# It never merges anything: merging the PR is the approval. See platform/landing/update/run.mjs.
+#
+# Setup (repo admin): add the secret ANTHROPIC_API_KEY, and under Settings > Actions > General tick
+# "Allow GitHub Actions to create and approve pull requests". Until the key is set, the job does nothing.
+name: Landing page update
+
+on:
+  push:
+    branches: [main]
+    # A push that only touches the landing page (such as merging the update PR) has nothing new to describe.
+    paths-ignore:
+      - "platform/landing/**"
+      - ".github/**"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One run at a time, in push order, so two pushes never write the update branch at once.
+concurrency:
+  group: landing-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: landing-update
+      BASE_SHA: ${{ github.event.before }}
+      HEAD_SHA: ${{ github.sha }}
+      OUT: ${{ runner.temp }}/landing-update
+    steps:
+      - name: Check the API key is set
+        id: key
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "Layer 2 is off: add the ANTHROPIC_API_KEY secret to turn it on." >> "$GITHUB_STEP_SUMMARY"
+            echo "on=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.on == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.on == 'true'
+        with:
+          node-version: 20
+
+      - name: Start from the open update PR, or from main
+        if: steps.key.outputs.on == 'true'
+        id: branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:$BRANCH" --jq '.[0].number // empty')
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+          if [ -n "$PR" ]; then
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git merge --no-edit origin/main
+          else
+            git checkout -B "$BRANCH" origin/main
+          fi
+
+      - name: Install the Claude SDK
+        if: steps.key.outputs.on == 'true'
+        run: npm ci --prefix platform/landing/update --no-audit --no-fund
+
+      - name: Read the push and update the page (chain of judgment, steps 1 to 7)
+        if: steps.key.outputs.on == 'true'
+        run: node platform/landing/update/run.mjs "$BASE_SHA" "$HEAD_SHA" "$OUT"
+
+      - name: Commit to the update branch and open or update the PR (step 8)
+        if: steps.key.outputs.on == 'true'
+        run: |
+          if [ ! -f "$OUT/commit-message.txt" ]; then
+            echo "No landing page change needed for $HEAD_SHA." >> "$GITHUB_STEP_SUMMARY"
+            jq -r '"- " + .triage.summary + "\n- Cost: " + .cost' "$OUT/result.json" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          OUTSIDE=$(git status --porcelain | awk '{print $2}' | grep -v '^platform/landing/' || true)
+          if [ -n "$OUTSIDE" ]; then
+            echo "Stopped: the update touched files outside platform/landing/:" >> "$GITHUB_STEP_SUMMARY"
+            echo "$OUTSIDE" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          git add platform/landing
+          git commit -F "$OUT/commit-message.txt"
+          # The branch belongs to this workflow. After its last PR was merged or closed it starts again from main,
+          # which can rewrite the old branch, so the lease only replaces the copy this job fetched.
+          git push --force-with-lease="$BRANCH" origin "$BRANCH"
+          PR="${{ steps.branch.outputs.pr }}"
+          if [ -z "$PR" ]; then
+            {
+              echo "Claude proposes these landing page changes so the page matches the product. Merging this PR publishes them; leave a comment to ask for a change."
+              echo
+              echo "Each section below is one product push. Later pushes add to this PR until it is merged."
+              echo
+              cat "$OUT/pr-section.md"
+              echo
+              echo "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+            } > "$OUT/body.md"
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Landing page update" -f head="$BRANCH" -f base=main -F body=@"$OUT/body.md" --jq '.html_url' >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body' > "$OUT/body.md"
+            # New sections go just above the footer line.
+            node -e '
+              const fs = require("fs");
+              const [bodyFile, sectionFile] = process.argv.slice(1);
+              const body = fs.readFileSync(bodyFile, "utf8"), section = fs.readFileSync(sectionFile, "utf8");
+              const at = body.lastIndexOf("🤖 Generated with");
+              fs.writeFileSync(bodyFile, at < 0 ? body + "\n" + section : body.slice(0, at) + section + "\n" + body.slice(at));
+            ' "$OUT/body.md" "$OUT/pr-section.md"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -F body=@"$OUT/body.md" --jq '.html_url' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat "$OUT/pr-section.md" >> "$GITHUB_STEP_SUMMARY"

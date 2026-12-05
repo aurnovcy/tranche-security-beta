@@ -30,6 +30,7 @@ test("every placeholder resolves, and the figures are the engine's own numbers",
   const t = text(html);
   assert.match(t, new RegExp(`Contoso scores ${r.score} against a target of ${r.target}`));
   assert.match(t, new RegExp(`from ${r.score} to ${r.plan.projected}`));
+  for (const k of Object.keys(r.pillars)) assert.match(html, new RegExp(`bar-value">${r.pillars[k].score}<`));
   assert.match(t, new RegExp(`One score per company on ${["zero", "one", "two", "three", "four", "five", "six"][Object.keys(r.pillars).length]} pillars`));
   const fund = src.fund.map((x) => assess({ ...x, now: NOW }).resilience.score);
   const avg = Math.round(fund.reduce((a, b) => a + b, 0) / fund.length);
@@ -97,7 +98,7 @@ test("the page is a product page: the fund views that are live at /fund/ each ge
   const at = (s) => html.indexOf(s);
   const order = ['id="top"', 'id="outcomes"', 'id="fund-plan"', 'id="deadlines"', 'id="ic-page"', 'id="company-view"', 'id="funds"', 'id="companies"', 'id="how"', 'id="access"'];
   for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
-  for (const shot of ["fund-overview", "fund-plan", "fund-deadlines", "fund-ic", "company-brief"]) {
+  for (const shot of ["fund-overview", "fund-plan", "fund-deadlines", "fund-ic"]) {
     assert.match(html, new RegExp(`<img src="/shot-${shot}\\.jpg" alt="[^"]+"`));
     assert.ok(existsSync(new URL(`../public/shot-${shot}.jpg`, import.meta.url).pathname), `platform/public/shot-${shot}.jpg`);
   }

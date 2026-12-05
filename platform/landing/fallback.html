@@ -126,10 +126,21 @@
           <h2 id="company-title">A short plan the CTO can act on.</h2>
           <p>A few moves instead of a thousand findings, each with the score it adds.</p>
         </div>
-        <figure class="frame">
+        <figure class="frame frame-panel">
           <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="/shot-company-brief.jpg" alt="A company's resilience brief: the score against its target, pillar by pillar." loading="lazy">
-          <figcaption class="chip">Contoso scores 49 against a target of 70</figcaption>
+          <!-- Drawn from the engine's live result for the Contoso demo, so it changes when the product does. -->
+          <div class="panel-app">
+            <p class="panel-app-kicker">Contoso · Resilience brief</p>
+            <p class="panel-app-score"><strong>49</strong><span>target 70</span></p>
+            <ul class="pillar-bars">
+              <li><span class="r-label">Velocity <span class="muted">How fast fixes land</span></span><span class="bar-track"><span class="bar-fill w-71"></span><span class="target t-70"></span></span><span class="bar-value">71</span></li>
+        <li><span class="r-label">Exposure <span class="muted">How far an intruder can reach</span></span><span class="bar-track"><span class="bar-fill w-47"></span><span class="target t-70"></span></span><span class="bar-value">47</span></li>
+        <li><span class="r-label">Recoverability <span class="muted">How fast operations return</span></span><span class="bar-track"><span class="bar-fill flag w-41"></span><span class="target t-70"></span></span><span class="bar-value">41</span></li>
+        <li><span class="r-label">Durability <span class="muted">How long systems stay safe to run</span></span><span class="bar-track"><span class="bar-fill w-42"></span><span class="target t-70"></span></span><span class="bar-value">42</span></li>
+            </ul>
+            <p class="panel-app-foot">Recoverability caps the score. The top three moves lift it to 66.</p>
+          </div>
+          <figcaption class="sr-only">Contoso scores 49 against a target of 70</figcaption>
         </figure>
       </div>
     </section>

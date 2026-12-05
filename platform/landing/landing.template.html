@@ -126,10 +126,18 @@
           <h2 id="company-title">A short plan the CTO can act on.</h2>
           <p>A few moves instead of a thousand findings, each with the score it adds.</p>
         </div>
-        <figure class="frame">
+        <figure class="frame frame-panel">
           <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="/shot-company-brief.jpg" alt="A company's resilience brief: the score against its target, pillar by pillar." loading="lazy">
-          <figcaption class="chip">{{contoso.name}} scores {{contoso.score}} against a target of {{contoso.target}}</figcaption>
+          <!-- Drawn from the engine's live result for the Contoso demo, so it changes when the product does. -->
+          <div class="panel-app">
+            <p class="panel-app-kicker">{{contoso.name}} · Resilience brief</p>
+            <p class="panel-app-score"><strong>{{contoso.score}}</strong><span>target {{contoso.target}}</span></p>
+            <ul class="pillar-bars">
+              {{{pillarChart}}}
+            </ul>
+            <p class="panel-app-foot">{{contoso.weakest}} caps the score. The top {{contoso.movesWord}} moves lift it to {{contoso.projected}}.</p>
+          </div>
+          <figcaption class="sr-only">{{contoso.name}} scores {{contoso.score}} against a target of {{contoso.target}}</figcaption>
         </figure>
       </div>
     </section>

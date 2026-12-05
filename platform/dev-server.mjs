@@ -21,7 +21,7 @@ const { default: worker } = await import("./worker/index.mjs");
 const { MemoryKV } = await import("./dev/memory-kv.mjs");
 const { DEMO_ACCOUNTS } = await import("./worker/demo.mjs");
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".png": "image/png" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".png": "image/png", ".jpg": "image/jpeg" };
 const generated = [];
 const pick = (name, make) => {
   if (process.env[name]) return process.env[name];

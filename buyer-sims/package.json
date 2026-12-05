@@ -1,0 +1,13 @@
+{
+  "name": "buyer-sims",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fund": "node serve-fund.mjs",
+    "browser": "node text-browser.mjs",
+    "retest": "node retest.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "25.0.1"
+  }
+}

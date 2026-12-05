@@ -4,15 +4,15 @@
 // A new tab with no line here still appears, by name only, and the build prints a reminder to write its line.
 
 export const TAB_NOTES = {
-  brief: "The score against its target, and what caps it.",
-  services: "Each service's outage tolerance, checked against your restore tests.",
+  brief: "Your resilience score against target, and the biggest gap.",
+  services: "How long each service can be down, checked against your restore tests.",
   runway: "Which systems lose security updates, and when.",
-  drill: "What an intruder could reach from an entry point.",
-  plan: "Every move with its score gain, effort and owner.",
-  thirdparty: "Which suppliers the company depends on, and how sound each one is.",
-  quantum: "Where each endpoint stands on the move to post-quantum encryption.",
-  controls: "Perimeter, segmentation, isolation of recovery systems and end-of-support platforms.",
-  connectors: "Setup guides for the tools a company already runs.",
+  drill: "What an attacker could reach from a given entry point.",
+  plan: "Every fix with its score impact, effort and owner.",
+  thirdparty: "Your critical suppliers, and how resilient each one is.",
+  quantum: "Where each endpoint stands on the path to post-quantum cryptography.",
+  controls: "Perimeter, segmentation, recovery-system isolation and end-of-support platforms.",
+  connectors: "Setup guides for the tools you already run.",
 };
 
 // The landing page's positioning line (the kicker above the headline). Hand-written on purpose: positioning is a

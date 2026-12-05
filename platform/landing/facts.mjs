@@ -146,6 +146,13 @@ export function landingFacts(src = sources(), now = new Date(DEMO_AS_OF)) {
       projectedAverage: Math.round(projected.reduce((t, x) => t + x, 0) / projected.length),
       atTarget: scored.filter((x) => x.score >= target).length,
       atTargetAfter: projected.filter((x) => x >= target).length,
+      // The hero's live fund view: each company today and after its top three fixes, lowest first, from the engine.
+      rows: fund.map((a) => ({
+        name: a.name,
+        score: a.resilience.score,
+        projected: a.resilience.plan.projected,
+        gap: need(PILLAR_LABEL[a.resilience.weakest], `${a.name}'s weakest pillar`),
+      })).sort((a, b) => a.score - b.score),
       lookSafe: {
         name: need(lookSafe.name, "the look-safe company's name"),
         risk: need(lookSafe.scores.overall, `${lookSafe.name}'s risk score`),

@@ -14,6 +14,9 @@ on:
     paths-ignore:
       - "platform/landing/**"
       - ".github/**"
+      # The simulated buyers and agent definitions are team tooling, not the product.
+      - "buyer-sims/**"
+      - ".claude/**"
 
 permissions:
   contents: write

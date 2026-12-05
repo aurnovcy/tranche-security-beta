@@ -42,7 +42,9 @@ export const DIFF_CHARS = 60_000;
 const TRIAGE_DIFF_CHARS = 24_000;
 // Left out of the diff Claude reads (still listed in the file summary). Demo data reaches the page as facts.
 const NOT_READ = [":(exclude)**/package-lock.json", ":(exclude)**/dist/**", ":(exclude)platform/landing/**", ":(exclude)risk-engine/out/**",
-  ":(exclude)*.png", ":(exclude)*.jpg", ":(exclude)*.svg", ":(exclude)*.ico", ":(exclude)*.woff2", ":(exclude)*.generated.mjs"];
+  ":(exclude)*.png", ":(exclude)*.jpg", ":(exclude)*.svg", ":(exclude)*.ico", ":(exclude)*.woff2", ":(exclude)*.generated.mjs",
+  // The simulated buyers and agent definitions are team tooling, not the product.
+  ":(exclude)buyer-sims/**", ":(exclude).claude/**"];
 
 const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
